@@ -1,0 +1,27 @@
+{
+  "name": "qualytiq-pipeline-lab",
+  "productName": "Qualytiq Pipeline Lab",
+  "version": "0.1.0",
+  "description": "Qualytiq AI yorum yanıt pipeline'larını OpenAI modelleriyle canlı test etme ve karşılaştırma uygulaması",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --dir",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg",
+    "test": "node test/engine.test.js"
+  },
+  "devDependencies": {
+    "electron": "^44.5.1",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.qualytiq.pipelinelab",
+    "productName": "Qualytiq Pipeline Lab",
+    "files": ["main.js", "preload.js", "src/**/*"],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg" },
+    "linux": { "target": "AppImage" }
+  }
+}
