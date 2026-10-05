@@ -203,8 +203,8 @@
     if (!S.loggedIn) return renderLogin();
     const total = S.history.reduce((a, r) => a + (r.cost || 0), 0);
     const side = h('aside', { class: 'side' },
-      h('div', { class: 'brand' }, h('b', null, 'Qualytiq'), h('div', null, 'Pipeline Lab · v0.1')),
-      NAV.map(([id, ic, label]) => h('button', { class: 'nav' + (S.view === id ? ' on' : ''), onclick: () => { S.view = id; renderApp(); } }, h('span', { class: 'ic' }, ic), label)),
+      h('div', { class: 'brand' }, h('b', null, 'Qualytiq'), h('div', null, 'Pipeline Lab')),
+      NAV.map(([id, ic, label]) => h('button', { class: 'nav' + (S.view === id ? ' on' : ''), onclick: () => { S.view = id; renderApp(); } }, label)),
       h('div', { class: 'foot' },
         h('div', null, S.settings.api.demoMode ? '● Demo modu (simülasyon)' : '● OpenAI bağlı'),
         h('div', { class: 'faint' }, 'Oturum harcaması: ' + usd(total, 4)),
@@ -255,15 +255,16 @@
   function viewTest() {
     const p = pipeById(S.selPipe);
     const { ta, stars, samples } = reviewInput();
-    const runBtn = h('button', { class: 'btn primary', style: { minWidth: '140px' }, disabled: S.running, onclick: () => runTest() }, S.running ? 'Çalışıyor…' : '▶  Pipeline\'dan geçir');
+    const runBtn = h('button', { class: 'btn primary', style: { minWidth: '140px' }, disabled: S.running, onclick: () => runTest() }, S.running ? 'Çalışıyor…' : 'Çalıştır');
     const stopBtn = S.running ? h('button', { class: 'btn', onclick: () => S.abort && S.abort.abort() }, 'Durdur') : null;
 
-    const pipes = h('div', { class: 'pipes' },
-      S.pipelines.map((x) => h('button', { class: 'pipebtn' + (x.id === p.id ? ' on' : ''), disabled: S.running, onclick: () => { S.selPipe = x.id; LS.set('qpl.selPipe', x.id); S.ctx = null; S.selStage = null; renderApp(); } },
-        h('b', null, x.name), h('small', null, `${x.stages.filter((s) => s.enabled).length} aşama · ${x.stages.filter((s) => s.enabled && QPL.STAGE_TYPES[s.type].llm).length} LLM aşaması${x.badge ? ' · ' + x.badge : ''}`))));
+    const pipes = h('div', { class: 'pipesel' },
+      h('select', { disabled: S.running, onchange: (e) => { S.selPipe = e.target.value; LS.set('qpl.selPipe', S.selPipe); S.ctx = null; S.selStage = null; renderApp(); } },
+        S.pipelines.map((x) => h('option', { value: x.id, selected: x.id === p.id }, x.name))),
+      h('span', { class: 'faint' }, `${p.stages.filter((s) => s.enabled).length} aşama · ${p.stages.filter((s) => s.enabled && QPL.STAGE_TYPES[s.type].llm).length} model çağrısı`));
 
     return h('div', null,
-      head('Test', 'Bir yorum girin, şemayı seçin ve yorumun pipeline\'dan nasıl geçtiğini canlı izleyin. Bir aşamaya tıklayarak gönderilen istemi, modelin ham yanıtını, token ve maliyeti görün; aynı panelden aşamanın ayarlarını değiştirin.'),
+      head('Test', 'Yorumu girin ve çalıştırın. Ayrıntı için akıştaki bir adıma tıklayın.'),
       h('div', { class: 'card', style: { marginBottom: '12px' } },
         h('div', { class: 'col' },
           pipes,
@@ -294,12 +295,8 @@
       const m = st.model ? modelInfo(st.model) : null;
       const lane = st.lane === 'escalation' ? 'escalation' : 'main';
       const col = lane === 'escalation' ? 2 : 1;
-      const meta = [];
-      if (m) meta.push(h('span', { class: 'chip' }, m.label));
-      else if (st.model) meta.push(h('span', { class: 'chip' }, st.model));
-      else meta.push(h('span', { class: 'chip' }, 'kod · ücretsiz'));
-      (st.runIf || []).filter((c) => c !== 'always').forEach((c) => meta.push(h('span', { class: 'chip' }, '⤷ ' + (QPL.RUN_IF[c] || c))));
-      if (step && step.calls && step.calls.length) meta.push(h('span', { class: 'chip' }, usd(step.cost, 5)), h('span', { class: 'chip' }, ms(step.ms)));
+      const cond = (st.runIf || []).filter((c) => c !== 'always').map((c) => (QPL.RUN_IF[c] || c).toLowerCase());
+      const modelLine = (m ? m.label : st.model || 'Kod') + (cond.length ? ' · ' + cond.join(', ') : '') + (step && step.calls && step.calls.length ? ` · ${usd(step.cost, 5)} · ${ms(step.ms)}` : '');
       const note = step && (step.error || (step.notes && step.notes.join(' · ')));
       nodes.push(
         h('div', {
@@ -309,22 +306,16 @@
           onclick: () => { S.selStage = st.id; renderApp(); },
         },
           h('div', { class: 'top' },
-            h('div', { class: 'ic' }, TYPE_ICON[st.type] || '•'),
-            h('div', { class: 'grow' }, h('div', { class: 'nm' }, `${i + 1} · ${st.name}`), h('div', { class: 'sub' }, T.label)),
+            h('div', { class: 'ic' }, i + 1),
+            h('div', { class: 'grow' }, h('div', { class: 'nm' }, st.name)),
             h('div', { class: 'st' }, status === 'running' ? h('span', { class: 'spin' }) : null, ' ', STATUS_TEXT[status])),
-          h('div', { class: 'meta' }, meta),
+          h('div', { class: 'model' }, modelLine),
           note ? h('div', { class: 'note' }, note) : null));
     });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'edges');
     return h('div', { class: 'card flowwrap' },
-      h('div', { class: 'row sp', style: { marginBottom: '10px' } },
-        h('h2', null, 'Pipeline akışı'),
-        h('div', { class: 'legend', style: { marginTop: 0 } },
-          h('span', null, h('i', { style: { background: 'var(--accent)' } }), 'LLM'),
-          h('span', null, h('i', { style: { background: 'var(--panel2)', border: '1px solid var(--line2)' } }), 'Kod'),
-          h('span', null, h('i', { style: { background: 'var(--good)' } }), 'Çalıştı'),
-          h('span', null, h('i', { style: { background: 'transparent', border: '1px dashed var(--faint)' } }), 'Atlandı'))),
+      h('h2', { style: { marginBottom: '10px' } }, 'Akış'),
       h('div', { class: 'flowhead' }, h('div', null, 'Ana hat'), h('div', null, 'Yükseltme hattı')),
       h('div', { class: 'flow', id: 'flow' }, svg, nodes));
   }
@@ -338,7 +329,7 @@
     const els = p.stages.map((s) => flow.querySelector(`[data-sid="${CSS.escape(s.id)}"]`));
     svg.setAttribute('width', base.width);
     svg.setAttribute('height', base.height);
-    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5363"/></marker><marker id="ahon" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fb97a"/></marker></defs>';
+    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c3c8d1"/></marker><marker id="ahon" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker></defs>';
     const ran = (id) => { const s = stepOf(id); return s && (s.status === 'done' || s.status === 'running' || s.status === 'error'); };
     for (let i = 0; i < els.length - 1; i++) {
       const a = els[i], b = els[i + 1];
@@ -356,7 +347,7 @@
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d);
       path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', on ? '#3fb97a' : '#3a4250');
+      path.setAttribute('stroke', on ? '#15803d' : '#d0d4db');
       path.setAttribute('stroke-width', on ? '2' : '1.3');
       if (!p.stages[i + 1].enabled || (stepOf(p.stages[i + 1].id) || {}).status === 'skipped') path.setAttribute('stroke-dasharray', '4 4');
       path.setAttribute('marker-end', on ? 'url(#ahon)' : 'url(#ah)');
@@ -371,7 +362,7 @@
     const f = c.final;
     const llmSteps = c.steps.filter((s) => s.calls && s.calls.length);
     const calls = llmSteps.reduce((a, s) => a + s.calls.length, 0);
-    const colors = ['#4f8cff', '#e0a83a', '#3fb97a', '#b07cff', '#e5534b', '#38b2c4', '#d07a3c'];
+    const colors = ['#2563eb', '#93b4f5', '#1e40af', '#c7d7fb', '#60a5fa', '#3b5bdb', '#a5b4fc'];
     const bar = h('div', { class: 'costbar' }, llmSteps.map((s, i) => h('span', { title: `${s.name}: ${usd(s.cost)}`, style: { width: (c.totalCost ? (s.cost / c.totalCost) * 100 : 0) + '%', background: colors[i % colors.length] } })));
     const legend = h('div', { class: 'legend' }, llmSteps.map((s, i) => h('span', null, h('i', { style: { background: colors[i % colors.length] } }), `${s.name} ${usd(s.cost)}`)));
     const quotas = [['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
@@ -552,7 +543,7 @@
       head('Karşılaştır', 'Aynı yorumu seçtiğiniz şemaların hepsinden sırayla geçirin; sonucu, yanıtı, maliyeti ve süreyi yan yana görün.'),
       h('div', { class: 'card', style: { marginBottom: '12px' } },
         h('div', { class: 'col' }, h('h3', null, 'Şemalar'), sel, h('div', { class: 'testtop' }, h('div', { class: 'col' }, ta, samples), h('div', { class: 'col' }, h('h3', null, 'Yıldız'), stars,
-          h('button', { class: 'btn primary', disabled: S.running || !S.cmpSel.length, onclick: runCompare }, S.running ? 'Çalışıyor…' : `▶  ${S.cmpSel.length} şemayı çalıştır`))))),
+          h('button', { class: 'btn primary', disabled: S.running || !S.cmpSel.length, onclick: runCompare }, S.running ? 'Çalışıyor…' : `${S.cmpSel.length} şemayı çalıştır`))))),
       rows.length
         ? h('div', { class: 'card' },
             h('table', { class: 't cmp' },
@@ -630,7 +621,7 @@
           const np = { id: 'custom-' + Date.now(), name: 'Yeni şema', badge: 'Özel', description: 'Kendi şemanız.', batchPricing: false, stages: ['rules', 'llm_analyze', 'factcheck', 'decision'].map(newStage) };
           np.stages[1].draftMode = 'always';
           S.pipelines.push(np); savePipes(); S.editPipe = np.id; renderApp();
-        } }, '+ Yeni')),
+        } }, 'Yeni')),
       S.pipelines.map((x) => h('div', { class: 'item' + (x.id === p.id ? ' on' : ''), onclick: () => { S.editPipe = x.id; S.editStage = null; renderApp(); } }, h('b', null, x.name), h('div', { class: 'faint', style: { fontSize: '11.5px' } }, `${x.stages.length} aşama${x.badge ? ' · ' + x.badge : ''}`))),
       h('div', { class: 'sep' }),
       h('div', { class: 'col' },
@@ -644,7 +635,7 @@
       p.stages.map((st, i) => h('div', { class: 'stagerow' + (S.editStage === st.id ? ' on' : '') },
         h('div', { class: 'n' }, i + 1),
         h('div', { style: { cursor: 'pointer' }, onclick: () => { S.editStage = S.editStage === st.id ? null : st.id; renderApp(); } },
-          h('div', { class: 'row' }, h('b', null, (TYPE_ICON[st.type] || '') + ' ' + st.name), !st.enabled ? h('span', { class: 'chip' }, 'kapalı') : null, st.lane === 'escalation' ? h('span', { class: 'chip' }, 'yükseltme hattı') : null),
+          h('div', { class: 'row' }, h('b', null, st.name), !st.enabled ? h('span', { class: 'chip' }, 'kapalı') : null, st.lane === 'escalation' ? h('span', { class: 'chip' }, 'yükseltme hattı') : null),
           h('div', { class: 'faint', style: { fontSize: '12px' } }, `${QPL.STAGE_TYPES[st.type].label}${st.model ? ' · ' + st.model : ''} · ${(st.runIf || []).map((c) => QPL.RUN_IF[c]).join(' + ')}`)),
         h('div', { class: 'row' },
           h('button', { class: 'btn ghost sm', title: 'Yukarı', disabled: i === 0, onclick: () => { [p.stages[i - 1], p.stages[i]] = [p.stages[i], p.stages[i - 1]]; savePipes(); renderApp(); } }, '↑'),
@@ -656,7 +647,7 @@
 
     return h('div', null,
       head('Şemalar', 'Hazır 5 şemayı inceleyin, değiştirin veya kendi şemanızı kurun. Değişiklikler anında kaydedilir ve Test ekranında kullanılır.',
-        h('button', { class: 'btn primary', onclick: () => { S.selPipe = p.id; LS.set('qpl.selPipe', p.id); S.ctx = null; S.view = 'test'; renderApp(); } }, '▶ Bu şemayla test et')),
+        h('button', { class: 'btn primary', onclick: () => { S.selPipe = p.id; LS.set('qpl.selPipe', p.id); S.ctx = null; S.view = 'test'; renderApp(); } }, 'Bu şemayla test et')),
       h('div', { class: 'editor' }, list,
         h('div', { class: 'col' },
           h('div', { class: 'card col' },
