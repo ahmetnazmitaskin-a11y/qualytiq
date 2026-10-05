@@ -8,11 +8,13 @@
   // OpenAI fiyat sayfasından teyit edin.
   // ---------------------------------------------------------------------------
   const MODELS = [
-    { id: 'gpt-5.6-luna', label: 'GPT-5.6 Luna', tier: 'Küçük', input: 0.2, cached: 0.02, output: 1.2 },
-    { id: 'gpt-5.6-terra', label: 'GPT-5.6 Terra', tier: 'Orta', input: 2.0, cached: 0.2, output: 12.0 },
-    { id: 'gpt-5.6-sol', label: 'GPT-5.6 Sol', tier: 'Üst', input: 5.0, cached: 0.5, output: 30.0 },
-    { id: 'gpt-5-mini', label: 'GPT-5 mini', tier: 'Eski küçük', input: 0.25, cached: 0.025, output: 2.0 },
-    { id: 'gpt-5.5', label: 'GPT-5.5', tier: 'Eski üst', input: 5.0, cached: 0.5, output: 30.0 },
+    { id: 'gpt-6-luna', label: 'GPT-6 Luna', tier: 'Küçük', input: 0.1, cached: 0.01, output: 0.5 },
+    { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', tier: 'Orta-üst', input: 2.0, cached: 0.1, output: 10.0 },
+    { id: 'gpt-6-sol', label: 'GPT-6 Sol', tier: 'Orta-üst', input: 2.0, cached: 0.2, output: 10.0 },
+    { id: 'gpt-6-astra', label: 'GPT-6 Astra', tier: 'En üst', input: 10.0, cached: 1.0, output: 50.0 },
+    { id: 'gpt-5.6-luna', label: 'GPT-5.6 Luna', tier: 'Eski küçük', input: 0.2, cached: 0.02, output: 1.2 },
+    { id: 'gpt-5.6-terra', label: 'GPT-5.6 Terra', tier: 'Eski orta', input: 2.0, cached: 0.2, output: 12.0 },
+    { id: 'gpt-5.6-sol', label: 'GPT-5.6 Sol', tier: 'Eski üst', input: 5.0, cached: 0.5, output: 30.0 },
   ];
 
   const RISK_KEYS = ['legal', 'spam', 'insult', 'threat', 'manipulation', 'defamation', 'policy', 'personal_data', 'medical'];
@@ -298,81 +300,27 @@ KURAL SİNYALLERİ
     return Object.assign({ enabled: true, lane: 'main', runIf: ['always'], effort: 'low', userTemplate: '', system: '' }, o);
   }
 
+  const RISK_PERSPECTIVES = [
+    { name: 'Hukuk ve güvenlik', text: 'tüketici hukuku, gıda/sağlık güvenliği ve kişisel veri uzmanı; dava, zehirlenme, yaralanma, tehdit, iftira ve özel nitelikli veri risklerine odaklan' },
+    { name: 'Gizli anlam', text: 'Türkçe ironi, alay ve dolaylı şikâyet uzmanı; yorum olumlu görünse bile aslında şikâyet, öfke, dolaylı tehdit veya alay içeriyor mu, buna odaklan' },
+  ];
+
   const PIPELINES = [
     {
-      id: 'v2-cascade',
-      name: 'v2 · Güven Kaskadı + Hafıza',
-      badge: 'Seçilen',
-      description: 'Luna her yorumu sınıflandırır ve basitleri yazar. Tetikleyici varsa Terra yeniden yazar; gri bölgede Sol hakemlik eder. Her otomatik yayını Terra bekçisi okur.',
+      id: 'qualytiq-best',
+      name: 'Qualytiq · Çift kontrollü kaskad',
+      badge: 'Önerilen',
+      description: 'Ucuz Luna modeli yorumu üç ayrı açıdan okur (analiz, hukuk/güvenlik, gizli anlam). Şüphe varsa yanıtı 6.1 Sol yazar, gri bölgede 6.1 Sol hakemlik eder ve otomatik yayınlanacak her yanıtı 6.1 Sol son kez kontrol eder.',
       batchPricing: false,
       stages: [
         stage({ id: 'rules', type: 'rules', name: 'Girdi kontrolü', model: null }),
-        stage({ id: 'analyst', type: 'llm_analyze', name: 'Analist', model: 'gpt-5.6-luna', draftMode: 'simple', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER }),
+        stage({ id: 'analyst', type: 'llm_analyze', name: 'Analist', model: 'gpt-6-luna', draftMode: 'simple', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER }),
+        stage({ id: 'vote', type: 'llm_vote', name: 'İkinci okuma', model: 'gpt-6-luna', perspectives: RISK_PERSPECTIVES, system: P.VOTE_SYSTEM, userTemplate: P.VOTE_USER }),
         stage({ id: 'router', type: 'router', name: 'Yönlendirici', model: null }),
-        stage({ id: 'writer', type: 'llm_write', name: 'Yazar', model: 'gpt-5.6-terra', lane: 'escalation', runIf: ['escalated', 'not_blocked'], system: P.WRITE_SYSTEM, userTemplate: P.WRITE_USER }),
-        stage({ id: 'judge', type: 'llm_judge', name: 'Hakem', model: 'gpt-5.6-sol', effort: 'medium', lane: 'escalation', runIf: ['grey_zone'], system: P.JUDGE_SYSTEM, userTemplate: P.JUDGE_USER }),
+        stage({ id: 'writer', type: 'llm_write', name: 'Yazar', model: 'gpt-6.1-sol', lane: 'escalation', runIf: ['escalated', 'not_blocked'], system: P.WRITE_SYSTEM, userTemplate: P.WRITE_USER }),
+        stage({ id: 'judge', type: 'llm_judge', name: 'Hakem', model: 'gpt-6.1-sol', effort: 'medium', lane: 'escalation', runIf: ['grey_zone'], system: P.JUDGE_SYSTEM, userTemplate: P.JUDGE_USER }),
         stage({ id: 'factcheck', type: 'factcheck', name: 'Olgu kontrolü', model: null, runIf: ['has_draft'] }),
-        stage({ id: 'guard', type: 'llm_guard', name: 'Bekçi', model: 'gpt-5.6-terra', runIf: ['auto_candidate'], system: P.GUARD_SYSTEM, userTemplate: P.GUARD_USER }),
-        stage({ id: 'decision', type: 'decision', name: 'Karar', model: null }),
-      ],
-    },
-    {
-      id: 's09-strong',
-      name: 'S09 · Her yorumda Terra + riskte Sol',
-      badge: 'Batch fiyatı',
-      description: 'Her yorumu tek Terra çağrısı analiz edip yazar; gri bölgede Sol ikinci görüş verir. Gerçek kullanımda Batch API ile %50 indirimli çalışır (maliyet buna göre hesaplanır, gecikme gerçek zamanlıdır).',
-      batchPricing: true,
-      stages: [
-        stage({ id: 'rules', type: 'rules', name: 'Girdi kontrolü', model: null }),
-        stage({ id: 'analyst', type: 'llm_analyze', name: 'Analiz ve yanıt', model: 'gpt-5.6-terra', draftMode: 'always', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER }),
-        stage({ id: 'router', type: 'router', name: 'Yönlendirici', model: null }),
-        stage({ id: 'judge', type: 'llm_judge', name: 'Hakem', model: 'gpt-5.6-sol', effort: 'medium', lane: 'escalation', runIf: ['grey_zone'], system: P.JUDGE_SYSTEM, userTemplate: P.JUDGE_USER }),
-        stage({ id: 'factcheck', type: 'factcheck', name: 'Olgu kontrolü', model: null, runIf: ['has_draft'] }),
-        stage({ id: 'decision', type: 'decision', name: 'Karar', model: null }),
-      ],
-    },
-    {
-      id: 's05-vote',
-      name: 'S05 · Asimetrik topluluk oylaması',
-      badge: '',
-      description: 'Risk kararını üç bağımsız bakış açısı oylar; biri bile "kritik" derse yorum engellenir, AUTO için oybirliği gerekir. Oylama yalnızca tetikleyicili yorumlarda çalışır; yazar Terra.',
-      batchPricing: false,
-      stages: [
-        stage({ id: 'rules', type: 'rules', name: 'Girdi kontrolü', model: null }),
-        stage({ id: 'analyst', type: 'llm_analyze', name: 'Analist', model: 'gpt-5.6-luna', draftMode: 'never', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER }),
-        stage({ id: 'router', type: 'router', name: 'Yönlendirici', model: null }),
-        stage({ id: 'vote', type: 'llm_vote', name: 'Risk oylaması', model: 'gpt-5.6-terra', lane: 'escalation', runIf: ['escalated'], perspectives: P.PERSPECTIVES, system: P.VOTE_SYSTEM, userTemplate: P.VOTE_USER }),
-        stage({ id: 'writer', type: 'llm_write', name: 'Yazar', model: 'gpt-5.6-terra', runIf: ['not_blocked'], system: P.WRITE_SYSTEM, userTemplate: P.WRITE_USER }),
-        stage({ id: 'factcheck', type: 'factcheck', name: 'Olgu kontrolü', model: null, runIf: ['has_draft'] }),
-        stage({ id: 'decision', type: 'decision', name: 'Karar', model: null }),
-      ],
-    },
-    {
-      id: 's07-bestofn',
-      name: 'S07 · Çoklu aday + hakem',
-      badge: '',
-      description: 'Terra tek çağrıda 2–3 farklı stratejiyle aday yanıt yazar; farklı model (Luna) rubrikle en iyisini seçer. Onaya giden yorumlarda alternatifler de gösterilir.',
-      batchPricing: false,
-      stages: [
-        stage({ id: 'rules', type: 'rules', name: 'Girdi kontrolü', model: null }),
-        stage({ id: 'analyst', type: 'llm_analyze', name: 'Analist', model: 'gpt-5.6-luna', draftMode: 'never', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER }),
-        stage({ id: 'router', type: 'router', name: 'Yönlendirici', model: null }),
-        stage({ id: 'candidates', type: 'llm_candidates', name: 'Aday yazar', model: 'gpt-5.6-terra', runIf: ['not_blocked'], candidates: 3, simpleCandidates: 1, system: P.CANDIDATES_SYSTEM, userTemplate: P.WRITE_USER }),
-        stage({ id: 'rank', type: 'llm_rank', name: 'Rubrik hakemi', model: 'gpt-5.6-luna', runIf: ['has_draft'], system: P.RANK_SYSTEM, userTemplate: P.RANK_USER }),
-        stage({ id: 'factcheck', type: 'factcheck', name: 'Olgu kontrolü', model: null, runIf: ['has_draft'] }),
-        stage({ id: 'decision', type: 'decision', name: 'Karar', model: null }),
-      ],
-    },
-    {
-      id: 's02-single',
-      name: 'S02 · Tek güçlü çağrı',
-      badge: 'En sade',
-      description: 'Kural filtresinden sonra tek Terra çağrısı hem sınıflandırır hem yazar. Ayrı kontrol çağrısı yok; karar ve çıktı filtresi koddadır. Kıyas için sade referans.',
-      batchPricing: false,
-      stages: [
-        stage({ id: 'rules', type: 'rules', name: 'Girdi kontrolü', model: null }),
-        stage({ id: 'analyst', type: 'llm_analyze', name: 'Analiz ve yanıt', model: 'gpt-5.6-terra', draftMode: 'always', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER }),
-        stage({ id: 'factcheck', type: 'factcheck', name: 'Olgu kontrolü', model: null, runIf: ['has_draft'] }),
+        stage({ id: 'guard', type: 'llm_guard', name: 'Bekçi', model: 'gpt-6.1-sol', runIf: ['auto_candidate'], system: P.GUARD_SYSTEM, userTemplate: P.GUARD_USER }),
         stage({ id: 'decision', type: 'decision', name: 'Karar', model: null }),
       ],
     },
@@ -414,6 +362,7 @@ KURAL SİNYALLERİ
     { label: 'Personel suçlama', stars: 1, text: 'Garson Ahmet cüzdanımdan para çaldı, herkes bilsin, hırsız çalıştırıyorlar.' },
   ];
 
+  QPL.PRESET_VERSION = 3;
   QPL.DEFAULTS = {
     models: MODELS,
     thresholds: THRESHOLDS,

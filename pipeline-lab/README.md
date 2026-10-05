@@ -32,15 +32,20 @@ npm run dist:mac   # macOS'ta çalıştırın → dist/ içinde .dmg
 | **Gelişmiş ayarlar** | Model kimlikleri ve fiyatları, karar eşikleri, risk sözlüğü, çıktı filtresi, risk matrisi, tüm istemler tek yerde, API seçenekleri. |
 | **Geçmiş & maliyet** | Son 60 çalıştırma, toplam harcama, şema bazında ortalama maliyet/süre ve sonuç dağılımı. Bir satıra tıklayınca o çalıştırma Test ekranında yeniden açılır. |
 
-## Hazır 5 şema
+## Hazır şema: Çift kontrollü kaskad
 
-| Şema | Fikir |
-| --- | --- |
-| v2 · Güven Kaskadı + Hafıza | Luna sınıflandırır ve basitleri yazar; tetikleyicide Terra yazar; gri bölgede Sol hakem; otomatik yayından önce Terra bekçisi. (Seçilen mimari) |
-| S09 · Her yorumda Terra + riskte Sol | Tek Terra çağrısı analiz eder ve yazar; maliyet Batch fiyatıyla (%50) hesaplanır. |
-| S05 · Asimetrik topluluk oylaması | Üç bakış açısı (hukukçu, müşteri hizmetleri, platform) bağımsız risk oyu verir; biri "kritik" derse engellenir. |
-| S07 · Çoklu aday + hakem | Terra 1–3 aday yazar, Luna rubrikle en iyisini seçer. |
-| S02 · Tek güçlü çağrı | Kıyas için en sade şema. |
+| Adım | Model | Ne zaman |
+| --- | --- | --- |
+| Girdi kontrolü | Kural | Her yorumda |
+| Analist | GPT-6 Luna | Her yorumda; basit yorumsa taslağı da yazar |
+| İkinci okuma (hukuk/güvenlik + gizli anlam) | GPT-6 Luna × 2 | Her yorumda |
+| Yazar | GPT-6.1 Sol | Şüphe varsa |
+| Hakem | GPT-6.1 Sol | Gri bölgedeki kritik risklerde |
+| Olgu kontrolü | Kural | Taslak varsa |
+| Bekçi | GPT-6.1 Sol | Otomatik yayınlanacak her yanıtta |
+| Karar | Kural | Her yorumda |
+
+Ucuz model yorumu üç ayrı açıdan okuduğu için risk ve ironi kaçırma azalır; pahalı model yalnızca gerektiğinde çalışır.
 
 ## Nasıl çalışır
 
@@ -53,7 +58,7 @@ npm run dist:mac   # macOS'ta çalıştırın → dist/ içinde .dmg
 
 ## Önemli notlar
 
-- **Model kimlikleri ve fiyatlar:** Varsayılanlar `gpt-5.6-luna`, `gpt-5.6-terra`, `gpt-5.6-sol` ve GPT-5.6 fiyat tablosudur. Kullanmadan önce OpenAI fiyat sayfasından teyit edin; hesabınızda kimlik farklıysa Gelişmiş ayarlar > Modeller'den değiştirin.
+- **Model kimlikleri ve fiyatlar:** Varsayılanlar `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-astra` (ve eski GPT-5.6 modelleri) ile arama sonuçlarından derlenen fiyatlardır. Kullanmadan önce OpenAI fiyat sayfasından teyit edin; hesabınızda kimlik farklıysa Gelişmiş ayarlar > Modeller'den değiştirin.
 - Bir model `reasoning_effort` parametresini desteklemezse Gelişmiş ayarlar > API'den kapatın.
 - Ayarlar, şemalar ve geçmiş bu bilgisayarda yerel olarak saklanır.
 

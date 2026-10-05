@@ -62,7 +62,7 @@
     pipelines: LS.get('qpl.pipelines', null) || clone(D.pipelines),
     history: LS.get('qpl.history', []),
     apiKey: '', loggedIn: false,
-    view: 'test', selPipe: LS.get('qpl.selPipe', 'v2-cascade'),
+    view: 'test', selPipe: LS.get('qpl.selPipe', 'qualytiq-best'),
     review: QPL.SAMPLE_REVIEWS[0].text, stars: 5,
     running: false, ctx: null, selStage: null, detailTab: 'summary',
     editPipe: null, editStage: null, advTab: 'models',
@@ -363,13 +363,13 @@
   function newStage(type) {
     const P = QPL.PROMPTS;
     const T = QPL.STAGE_TYPES[type];
-    const base = { id: type + '_' + Math.random().toString(36).slice(2, 6), type, name: T.label, enabled: true, lane: 'main', runIf: ['always'], effort: 'low', model: T.llm ? 'gpt-5.6-terra' : null, system: '', userTemplate: '' };
+    const base = { id: type + '_' + Math.random().toString(36).slice(2, 6), type, name: T.label, enabled: true, lane: 'main', runIf: ['always'], effort: 'low', model: T.llm ? 'gpt-6.1-sol' : null, system: '', userTemplate: '' };
     const map = {
-      llm_analyze: { name: 'Analist', model: 'gpt-5.6-luna', draftMode: 'simple', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER },
+      llm_analyze: { name: 'Analist', model: 'gpt-6-luna', draftMode: 'simple', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER },
       llm_write: { name: 'Yazar', system: P.WRITE_SYSTEM, userTemplate: P.WRITE_USER, runIf: ['not_blocked'] },
       llm_candidates: { name: 'Aday yazar', candidates: 3, simpleCandidates: 1, system: P.CANDIDATES_SYSTEM, userTemplate: P.WRITE_USER, runIf: ['not_blocked'] },
-      llm_rank: { name: 'Rubrik hakemi', model: 'gpt-5.6-luna', system: P.RANK_SYSTEM, userTemplate: P.RANK_USER, runIf: ['has_draft'] },
-      llm_judge: { name: 'Hakem', model: 'gpt-5.6-sol', effort: 'medium', lane: 'escalation', system: P.JUDGE_SYSTEM, userTemplate: P.JUDGE_USER, runIf: ['grey_zone'] },
+      llm_rank: { name: 'Rubrik hakemi', model: 'gpt-6-luna', system: P.RANK_SYSTEM, userTemplate: P.RANK_USER, runIf: ['has_draft'] },
+      llm_judge: { name: 'Hakem', model: 'gpt-6.1-sol', effort: 'medium', lane: 'escalation', system: P.JUDGE_SYSTEM, userTemplate: P.JUDGE_USER, runIf: ['grey_zone'] },
       llm_vote: { name: 'Risk oylaması', lane: 'escalation', perspectives: clone(P.PERSPECTIVES), system: P.VOTE_SYSTEM, userTemplate: P.VOTE_USER, runIf: ['escalated'] },
       llm_guard: { name: 'Bekçi', system: P.GUARD_SYSTEM, userTemplate: P.GUARD_USER, runIf: ['auto_candidate'] },
       rules: { name: 'Girdi kontrolü' },
@@ -595,6 +595,16 @@
 
   // ---------------------------------------------------------------------------
   (async function boot() {
+    // Yeni hazır şema ve model listesi sürümü: eski hazır şemalar kaldırılır, özel şemalar korunur
+    if (LS.get('qpl.presetVersion', 0) < QPL.PRESET_VERSION) {
+      const custom = S.pipelines.filter((p) => String(p.id).startsWith('custom-'));
+      S.pipelines = clone(D.pipelines).concat(custom);
+      S.settings.models = clone(D.models);
+      S.selPipe = D.pipelines[0].id;
+      savePipes(); saveSettings();
+      LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
+      LS.set('qpl.selPipe', S.selPipe);
+    }
     S.settings.riskMatrix = mergeDeep(clone(D.riskMatrix), S.settings.riskMatrix || {});
     if (!S.pipelines.find((p) => p.id === S.selPipe)) S.selPipe = S.pipelines[0].id;
     S.apiKey = await loadKey();
