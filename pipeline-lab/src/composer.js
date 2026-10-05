@@ -323,7 +323,7 @@
   function buildBrief(a, settings, mem, seed) {
     const biz = settings.business, cfg = settings.composer;
     const complaint = isComplaint(a);
-    const genomes = pickGenomes(a, biz, mem.genomes, seed).map((g) => genomeInstruction(g, a, biz));
+    const genomes = pickGenomes(a, biz, mem.genomes, seed, Math.max(1, Math.min(3, cfg.candidates || 2))).map((g) => genomeInstruction(g, a, biz));
     const asks = a.customer_asks || [];
     const demandWords = [];
     if (asks.includes('refund') || asks.includes('compensation')) demandWords.push('iade', 'para', 'refund');
@@ -608,11 +608,17 @@
           const sentences = passing.flatMap((r) => r.candidate.sentences.map((s) => ({ id: s.id, text: s.text })));
           const shuffled = sentences.slice().sort((x, y) => hashNum(seed + x.id) - hashNum(seed + y.id));
           const candView = passing.map((r) => ({ id: r.genome_id, genome: ctx.genomeCodes[r.genome_id], text: bodyOf(r.candidate), lock_report: r.violations.length ? r.violations : 'clean', deleted_sentences: r.deleted }));
+          // Hızlı yol: risksiz, sorusuz olumlu yorumda Karar Verici çağrılmaz; kararı kod verir
+          const fast = cfg.fastPraise && !isComplaint(a) && !(a.questions || []).length && RISK_KEYS.every((k) => (a.risks[k] || 0) < 0.1);
+          const decCall = fast
+            ? Promise.resolve({ ranking: passing.map((r) => ({ id: r.genome_id, understanding: 5, specificity: 4, naturalness: 4, voice: 4, restraint: 5, note: 'fast path' })), best: passing[0].genome_id, decision: 'AUTO', analysis_gaps: [], owner_notes: [], rationale: 'Risksiz olumlu yorum; hızlı yol: karar kod tarafından verildi.' })
+              .then((x) => { set('decider', { status: 'skipped', output: x, notes: ['Hızlı yol: risksiz olumlu yorumda çağrılmadı'] }); return x; })
+            : call('decider', 'decider', 'decide', Object.assign({ ledger: ledgerJSON, analysis: JSON.stringify(a, null, 2), candidates: JSON.stringify(candView, null, 2) }, baseVars), () => mockDecide(a, passing.map((r) => r.candidate), biz, stars), round > 1 ? 'Karar Verici · 2. tur' : null)
+              .then((x) => { set('decider', { status: 'done', output: x }); return x; });
           const [aud, dec] = await Promise.all([
             call('auditor', 'auditor', 'audit', { ledger: ledgerJSON, sentences: JSON.stringify(shuffled, null, 2) }, () => mockAudit(shuffled, biz), round > 1 ? 'Kör Denetçi · 2. tur' : null)
               .then((x) => { set('auditor', { status: 'done', output: x }); return x; }),
-            call('decider', 'decider', 'decide', Object.assign({ ledger: ledgerJSON, analysis: JSON.stringify(a, null, 2), candidates: JSON.stringify(candView, null, 2) }, baseVars), () => mockDecide(a, passing.map((r) => r.candidate), biz, stars), round > 1 ? 'Karar Verici · 2. tur' : null)
-              .then((x) => { set('decider', { status: 'done', output: x }); return x; }),
+            decCall,
           ]);
           verdicts = aud.verdicts || [];
           decision = dec;

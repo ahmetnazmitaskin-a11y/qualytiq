@@ -52,7 +52,7 @@ global.fetch = async (url, opts) => {
   let ctx = await QPL.runComposer({ review, stars: 2, settings, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   assert.deepStrictEqual(requests.map((r) => r.body.response_format.json_schema.name).slice(0, 2), ['understanding', 'compose']);
   assert.deepStrictEqual(requests.slice(2).map((r) => r.body.response_format.json_schema.name).sort(), ['audit', 'decide']);
-  assert.ok(requests.every((r) => r.body.model === 'gpt-6-luna' && r.body.reasoning_effort === 'xhigh' && r.body.response_format.json_schema.strict));
+  assert.ok(requests.every((r) => r.body.model === 'gpt-6-luna' && r.body.response_format.json_schema.strict));
   assert.strictEqual(requests[0].headers.Authorization, 'Bearer sk-test');
   assert.strictEqual(ctx.outcome, 'DRAFT_ONLY', 'kötü yorum taslak olmalı');
   assert.ok(ctx.cleanChoice, 'temiz aday seçilmeli: ' + JSON.stringify(ctx.reports.map((r) => r.violations)));
@@ -87,7 +87,7 @@ global.fetch = async (url, opts) => {
   assert.strictEqual(requests.length, 1, 'engellenen yorumda yazar çağrılmamalı');
 
   // 5) xhigh desteklenmezse high ile yeniden dener
-  xhighUnsupported = true; requests.length = 0;
+  xhighUnsupported = true; requests.length = 0; settings.roles.analyst.effort = 'xhigh';
   ctx = await QPL.runComposer({ review, stars: 2, settings, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   assert.strictEqual(ctx.nodes.analyst.calls[0].effort, 'high');
   xhighUnsupported = false;
@@ -110,4 +110,14 @@ global.fetch = async (url, opts) => {
     if (c.memory) mem = c.memory;
   }
   console.log('Tüm testler geçti.');
+})().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });
+// Hız: risksiz olumlu yorumda Karar Verici çağrılmaz, 2 aday yazılır
+(async () => {
+  await new Promise((r) => setTimeout(r, 1500));
+  const st = JSON.parse(JSON.stringify(QPL.DEFAULTS));
+  requests.length = 0;
+  const c = await QPL.runComposer({ review: 'Yemekler çok lezzetliydi, garsonlar çok ilgiliydi.', stars: 5, settings: st, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
+  assert.ok(!requests.some((r) => r.body.response_format.json_schema.name === 'decide'), 'hızlı yol');
+  assert.strictEqual(c.brief.genomes.length, 2);
+  console.log('Hız testi geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });

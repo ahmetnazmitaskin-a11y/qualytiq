@@ -75,6 +75,8 @@
 
   // Kompozisyon Motoru eşikleri (belgedeki başlangıç değerleri)
   const COMPOSER = {
+    candidates: 2,
+    fastPraise: true,
     genomeHistory: 20,
     openingsWindow: 15,
     closingsWindow: 10,
@@ -360,12 +362,12 @@ UNDERSTANDING (analysis):
 CANDIDATES (each with its genome and lock report):
 {{candidates}}`;
 
-  // Dört rol; Onarım, Yazar'ın onarım modudur. Hepsi Luna 6, en yüksek düşünme seviyesi.
+  // Dört rol; Onarım, Yazar'ın onarım modudur. Hız için düşünme seviyeleri role göre ayarlı.
   const ROLES = {
-    analyst: { label: 'Analist', model: 'gpt-6-luna', effort: 'xhigh', system: ANALYST_SYSTEM, user: ANALYST_USER },
-    writer: { label: 'Yazar ve Onarım', model: 'gpt-6-luna', effort: 'xhigh', system: WRITER_SYSTEM, user: WRITER_USER },
-    auditor: { label: 'Kör Denetçi', model: 'gpt-6-luna', effort: 'xhigh', system: AUDITOR_SYSTEM, user: AUDITOR_USER },
-    decider: { label: 'Karar Verici', model: 'gpt-6-luna', effort: 'xhigh', system: DECIDER_SYSTEM, user: DECIDER_USER },
+    analyst: { label: 'Analist', model: 'gpt-6-luna', effort: 'low', system: ANALYST_SYSTEM, user: ANALYST_USER },
+    writer: { label: 'Yazar ve Onarım', model: 'gpt-6-luna', effort: 'medium', system: WRITER_SYSTEM, user: WRITER_USER },
+    auditor: { label: 'Kör Denetçi', model: 'gpt-6-luna', effort: 'minimal', system: AUDITOR_SYSTEM, user: AUDITOR_USER },
+    decider: { label: 'Karar Verici', model: 'gpt-6-luna', effort: 'low', system: DECIDER_SYSTEM, user: DECIDER_USER },
   };
 
   const SAMPLE_REVIEWS = [
@@ -381,7 +383,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 5;
+  QPL.PRESET_VERSION = 6;
   QPL.DEFAULTS = {
     models: MODELS,
     roles: ROLES,
@@ -390,7 +392,7 @@ CANDIDATES (each with its genome and lock report):
     cliches: CLICHES,
     blockAt: BLOCK_AT,
     dictionary: DICTIONARY,
-    api: { baseUrl: 'https://api.openai.com/v1', timeoutSec: 240, demoMode: false, useReasoningEffort: true, useStrictSchema: true },
+    api: { baseUrl: 'https://api.openai.com/v1', timeoutSec: 90, demoMode: false, useReasoningEffort: true, useStrictSchema: true },
   };
   QPL.RISK_KEYS = RISK_KEYS;
   QPL.RISK_LABELS = RISK_LABELS;

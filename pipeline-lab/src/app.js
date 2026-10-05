@@ -68,6 +68,15 @@
     for (const k of Object.keys(over)) out[k] = base && typeof base[k] === 'object' && base[k] !== null && !Array.isArray(base[k]) ? mergeDeep(base[k], over[k]) : over[k];
     return out;
   }
+  if (LS.get('qpl.presetVersion', 0) === 5) {
+    // 0.6: yalnızca hız ayarları güncellenir; diğer ayarlar korunur
+    const cur = LS.get('qpl.settings', {});
+    for (const [k, r] of Object.entries(D.roles)) if (cur.roles && cur.roles[k]) cur.roles[k].effort = r.effort;
+    cur.composer = Object.assign({}, cur.composer || {}, { candidates: D.composer.candidates, fastPraise: true });
+    cur.api = Object.assign({}, cur.api || {}, { timeoutSec: D.api.timeoutSec });
+    LS.set('qpl.settings', cur);
+    LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
+  }
   if (LS.get('qpl.presetVersion', 0) < QPL.PRESET_VERSION) {
     const old = LS.get('qpl.settings', {});
     ['qpl.settings', 'qpl.pipelines', 'qpl.history', 'qpl.selPipe'].forEach((k) => localStorage.removeItem(k));
@@ -229,7 +238,7 @@
       s('text', { x: 24, y: 32, class: 'dg-title' }, 'Yanıt, kilitlerden geçmeden yayına çıkamaz'),
       s('g', null,
         s('rect', { x: 24, y: 48, width: 14, height: 14, rx: 3, class: 'dg-legend tone-ai' }),
-        s('text', { x: 46, y: 59, class: 'dg-small' }, 'Luna 6 çağrısı, en yüksek düşünme'),
+        s('text', { x: 46, y: 59, class: 'dg-small' }, 'Luna 6 çağrısı'),
         s('rect', { x: 290, y: 48, width: 14, height: 14, rx: 3, class: 'dg-legend tone-code' }),
         s('text', { x: 312, y: 59, class: 'dg-small' }, 'Kod, deterministik')),
       s('g', null, EDGES.map(([d, a, b]) => edge(d, a, b))),
@@ -479,6 +488,7 @@
   // GELİŞMİŞ
   // ---------------------------------------------------------------------------
   const CFG = [
+    ['candidates', 'Aday sayısı (1–3; az = hızlı)'],
     ['genomeHistory', 'Genom geçmişi (son N)'], ['openingsWindow', 'Açılış penceresi'], ['closingsWindow', 'Kapanış penceresi'], ['repliesWindow', 'Benzerlik penceresi (yanıt)'],
     ['wornMinCount', 'Yıpranmış ifade: en az tekrar'], ['wornTop', 'Yıpranmış ifade: en çok'], ['maxSharedFourGrams', 'Ortak 4 kelimelik dizi sınırı'], ['maxJaccard', 'Genel benzerlik sınırı (Jaccard)'], ['closingJaccard', 'Kapanış benzerlik sınırı'],
   ];
@@ -512,6 +522,7 @@
           row('Zaman aşımı (sn)', h('input', { type: 'number', value: a.timeoutSec, onchange: (e) => set('timeoutSec', +e.target.value) }), 'En yüksek düşünme seviyesinde çağrılar uzun sürebilir.'),
           row('Yapılandırılmış çıktı (strict JSON)', toggle(a.useStrictSchema, (v) => set('useStrictSchema', v))),
           row('Düşünme seviyesini gönder', toggle(a.useReasoningEffort, (v) => set('useReasoningEffort', v)), 'Desteklemeyen modellerde kapatın.'),
+          row('Hızlı yol (risksiz olumlu yorumda Karar Verici atlanır)', toggle(S.settings.composer.fastPraise, (v) => { S.settings.composer.fastPraise = v; saveSettings(); })),
           row('Demo modu', toggle(a.demoMode, (v) => { set('demoMode', v); render(); }), 'OpenAI çağrılmaz; model yanıtları simüle edilir, kilitler ve bellek gerçek çalışır.'),
         ]),
         group('Anahtar', [row(S.apiKey ? S.apiKey.slice(0, 7) + '•••' + S.apiKey.slice(-4) : 'Anahtar yok',
