@@ -68,8 +68,8 @@
     for (const k of Object.keys(over)) out[k] = base && typeof base[k] === 'object' && base[k] !== null && !Array.isArray(base[k]) ? mergeDeep(base[k], over[k]) : over[k];
     return out;
   }
-  if (LS.get('qpl.presetVersion', 0) === 5) {
-    // 0.6: yalnızca hız ayarları güncellenir; diğer ayarlar korunur
+  if (LS.get('qpl.presetVersion', 0) === 5 || LS.get('qpl.presetVersion', 0) === 6) {
+    // 0.6/0.7: yalnızca düşünme seviyesi ve aday sayısı güncellenir; diğer ayarlar korunur
     const cur = LS.get('qpl.settings', {});
     for (const [k, r] of Object.entries(D.roles)) if (cur.roles && cur.roles[k]) cur.roles[k].effort = r.effort;
     cur.composer = Object.assign({}, cur.composer || {}, { candidates: D.composer.candidates, fastPraise: true });
@@ -166,8 +166,8 @@
   // ---------------------------------------------------------------------------
   const NODES = [
     { id: 'analyst', x: 24, y: 80, w: 400, h: 56, tone: 'ai', name: '1 · Analist (Luna 6)', body: ['şikâyetler, yankı kelimeleri, çapalar, riskler'], role: 'analyst' },
-    { id: 'brief', x: 24, y: 168, w: 400, h: 56, tone: 'code', name: '2 · Brif Motoru (kod)', body: ['3 genom, izinli sözler, yankı bütçesi, yasaklı ifadeler'] },
-    { id: 'writer', x: 24, y: 256, w: 400, h: 56, tone: 'ai', name: '3 · Yazar (Luna 6)', body: ['3 aday yanıt, her cümle eylem etiketli'], role: 'writer' },
+    { id: 'brief', x: 24, y: 168, w: 400, h: 56, tone: 'code', name: '2 · Brif Motoru (kod)', body: ['genom, izinli sözler, yankı bütçesi, yasaklı ifadeler'] },
+    { id: 'writer', x: 24, y: 256, w: 400, h: 56, tone: 'ai', name: '3 · Yazar (Luna 6)', body: ['tek yanıt, her cümle eylem etiketli'], role: 'writer' },
     { id: 'locks', x: 24, y: 344, w: 400, h: 56, tone: 'code', name: '4 · Kod kilitleri', body: ['Söz · Yankı · Özgünlük; ihlalli cümle silinir'] },
     { id: 'auditor', x: 24, y: 432, w: 192, h: 72, tone: 'ai', name: '5a · Kör Denetçi', body: ['yalnızca cümleleri görür', 'vaat ve kusur arar'], role: 'auditor' },
     { id: 'decider', x: 232, y: 432, w: 192, h: 72, tone: 'ai', name: '5b · Karar Verici', body: ['tam bağlamla sıralar', 've karar verir'], role: 'decider' },
@@ -344,6 +344,7 @@
     }));
   }
 
+  const packageRows = (perReview) => QPL.PACKAGES.map(([name, n, price]) => h('div', { class: 'metric' }, h('b', null, usd(perReview * n, 2)), h('span', null, `${name} · ${num(n)} yanıt` + (price ? ` · gelirin %${((perReview * n / price) * 100).toFixed(1).replace('.', ',')}` : ''))));
   function resultView() {
     const c = S.ctx;
     if (!c) return null;
@@ -362,7 +363,8 @@
         h('div', { class: 'metric' }, h('b', null, usd(c.totalCost, 5)), h('span', null, 'Maliyet')),
         h('div', { class: 'metric' }, h('b', null, dur(c.ms)), h('span', null, 'Süre')),
         h('div', { class: 'metric' }, h('b', null, c.calls), h('span', null, 'Luna çağrısı')),
-        h('div', { class: 'metric' }, h('b', null, usd(c.totalCost * 10000, 0)), h('span', null, '10.000 yorum'))),
+        h('div', { class: 'metric' }, h('b', null, usd(c.totalCost * 2000, 2)), h('span', null, 'Pro kotası'))),
+        h('div', { class: 'gb metrics', style: { marginTop: '10px' } }, packageRows(c.totalCost)),
         c.demo ? h('div', { class: 'gf' }, 'Demo modu: yanıtlar simüle edildi; kilitler ve bellek gerçekten çalışır.') : null));
   }
 
@@ -488,7 +490,7 @@
   // GELİŞMİŞ
   // ---------------------------------------------------------------------------
   const CFG = [
-    ['candidates', 'Aday sayısı (1–3; az = hızlı)'],
+    ['candidates', 'Aday sayısı (1 = hızlı, en çok 3)'],
     ['genomeHistory', 'Genom geçmişi (son N)'], ['openingsWindow', 'Açılış penceresi'], ['closingsWindow', 'Kapanış penceresi'], ['repliesWindow', 'Benzerlik penceresi (yanıt)'],
     ['wornMinCount', 'Yıpranmış ifade: en az tekrar'], ['wornTop', 'Yıpranmış ifade: en çok'], ['maxSharedFourGrams', 'Ortak 4 kelimelik dizi sınırı'], ['maxJaccard', 'Genel benzerlik sınırı (Jaccard)'], ['closingJaccard', 'Kapanış benzerlik sınırı'],
   ];
@@ -546,7 +548,8 @@
         h('div', { class: 'metric' }, h('b', null, usd(total)), h('span', null, 'Toplam harcama')),
         h('div', { class: 'metric' }, h('b', null, hist.length), h('span', null, 'Çalıştırma')),
         h('div', { class: 'metric' }, h('b', null, hist.length ? usd(total / hist.length, 5) : '—'), h('span', null, 'Yorum başına')),
-        h('div', { class: 'metric' }, h('b', null, hist.length ? usd((total / hist.length) * 10000, 0) : '—'), h('span', null, '10.000 yorum tahmini')))),
+        h('div', { class: 'metric' }, h('b', null, hist.length ? usd((total / hist.length) * 2000, 2) : '—'), h('span', null, 'Pro kotası tahmini'))),
+        hist.length ? h('div', { class: 'gb metrics', style: { marginTop: '10px' } }, packageRows(total / hist.length)) : null),
       hist.length
         ? group('Çalıştırmalar', [h('table', { class: 'list' },
             h('tr', null, h('th', null, 'Tarih'), h('th', null, 'Yorum'), h('th', { style: { width: '40%' } }, 'Yanıt'), h('th', null, 'Sonuç'), h('th', null, 'Maliyet')),

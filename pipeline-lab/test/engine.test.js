@@ -118,6 +118,6 @@ global.fetch = async (url, opts) => {
   requests.length = 0;
   const c = await QPL.runComposer({ review: 'Yemekler çok lezzetliydi, garsonlar çok ilgiliydi.', stars: 5, settings: st, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   assert.ok(!requests.some((r) => r.body.response_format.json_schema.name === 'decide'), 'hızlı yol');
-  assert.strictEqual(c.brief.genomes.length, 2);
+  assert.strictEqual(c.brief.genomes.length, 1);
   console.log('Hız testi geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });

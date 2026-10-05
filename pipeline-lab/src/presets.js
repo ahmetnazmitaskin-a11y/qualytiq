@@ -75,7 +75,7 @@
 
   // Kompozisyon Motoru eşikleri (belgedeki başlangıç değerleri)
   const COMPOSER = {
-    candidates: 2,
+    candidates: 1,
     fastPraise: true,
     genomeHistory: 20,
     openingsWindow: 15,
@@ -364,10 +364,10 @@ CANDIDATES (each with its genome and lock report):
 
   // Dört rol; Onarım, Yazar'ın onarım modudur. Hız için düşünme seviyeleri role göre ayarlı.
   const ROLES = {
-    analyst: { label: 'Analist', model: 'gpt-6-luna', effort: 'low', system: ANALYST_SYSTEM, user: ANALYST_USER },
-    writer: { label: 'Yazar ve Onarım', model: 'gpt-6-luna', effort: 'medium', system: WRITER_SYSTEM, user: WRITER_USER },
-    auditor: { label: 'Kör Denetçi', model: 'gpt-6-luna', effort: 'minimal', system: AUDITOR_SYSTEM, user: AUDITOR_USER },
-    decider: { label: 'Karar Verici', model: 'gpt-6-luna', effort: 'low', system: DECIDER_SYSTEM, user: DECIDER_USER },
+    analyst: { label: 'Analist', model: 'gpt-6-luna', effort: 'high', system: ANALYST_SYSTEM, user: ANALYST_USER },
+    writer: { label: 'Yazar ve Onarım', model: 'gpt-6-luna', effort: 'high', system: WRITER_SYSTEM, user: WRITER_USER },
+    auditor: { label: 'Kör Denetçi', model: 'gpt-6-luna', effort: 'high', system: AUDITOR_SYSTEM, user: AUDITOR_USER },
+    decider: { label: 'Karar Verici', model: 'gpt-6-luna', effort: 'high', system: DECIDER_SYSTEM, user: DECIDER_USER },
   };
 
   const SAMPLE_REVIEWS = [
@@ -383,7 +383,9 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 6;
+  QPL.PRESET_VERSION = 7;
+  // Qualytiq paketleri (aylık AI yanıt kotası, USD)
+  QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
     models: MODELS,
     roles: ROLES,
