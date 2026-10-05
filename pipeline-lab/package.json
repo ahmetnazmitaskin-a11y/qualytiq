@@ -1,7 +1,7 @@
 {
   "name": "qualytiq-pipeline-lab",
   "productName": "Qualytiq Pipeline Lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Qualytiq AI yorum yanıt pipeline'larını OpenAI modelleriyle canlı test etme ve karşılaştırma uygulaması",
   "main": "main.js",
   "private": true,
