@@ -150,3 +150,16 @@ table.list input, table.list select { width: 100%; }
 .sheet { background: var(--bg); border-radius: 12px; width: min(760px, 92vw); max-height: 86vh; overflow: auto; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.6); border-right-color: transparent; border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px; }
 @keyframes sp { to { transform: rotate(360deg); } }
+
+/* Kesintisiz hat */
+.track { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 12px; padding-top: 4px; }
+.rail { position: absolute; left: calc(100% / var(--n) / 2); right: calc(100% / var(--n) / 2); top: 17px; height: 3px; background: #e3e3e8; border-radius: 3px; }
+.rail-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width .35s ease; width: 0; }
+.stop { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+.stop .node { align-self: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px #e3e3e8; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--label2); position: relative; z-index: 1; margin-bottom: 4px; transition: all .2s; }
+.stop .node.done { background: var(--green); box-shadow: 0 0 0 2px var(--green); color: #fff; }
+.stop .node.running { box-shadow: 0 0 0 2px var(--blue), 0 0 0 6px rgba(0,122,255,.18); color: var(--blue); animation: pulse 1s ease-in-out infinite; }
+.stop .node.error { background: var(--red); box-shadow: 0 0 0 2px var(--red); color: #fff; }
+.stop .node.skipped { opacity: .5; }
+.track .step { min-height: 0; text-align: center; padding: 10px; }
+.track .step .ft { justify-content: center; }

@@ -46,6 +46,7 @@
       rationale: str,
     }),
     guard: obj({ ok: bool, flags: strArr, reason: str }),
+    decide: obj({ decision: { type: 'string', enum: ['AUTO', 'DRAFT_ONLY', 'BLOCKED'] }, reasons: strArr, rationale: str }),
     vote: obj({ critical: num, category: str, reason: str }),
   };
   QPL.SCHEMAS = SCHEMAS;
@@ -322,6 +323,9 @@
       parsed = { decision: crit ? 'BLOCKED' : 'DRAFT_ONLY', critical_category: crit ? Object.keys(risks).sort((a, b) => risks[b] - risks[a])[0] : '', remove_flags: false, rationale: crit ? 'Ağır iddia ve hukuki süreç sinyali; otomatik taslak riskli.' : 'Kritik risk teyit edilmedi; insan onayıyla taslak üretilebilir.' };
     } else if (schemaName === 'guard') {
       parsed = irony ? { ok: false, flags: ['İronik yorum teşekkürle geçiştirilmiş'], reason: 'Yorum alaycı' } : { ok: true, flags: [], reason: 'Sorun bulunmadı' };
+    } else if (schemaName === 'decide') {
+      const pol = evaluatePolicy(ctx, settings);
+      parsed = { decision: pol.outcome === 'NO_ACTION' ? 'BLOCKED' : pol.outcome, reasons: pol.reasons.slice(0, 3), rationale: pol.outcome === 'AUTO' ? 'Yorum olumlu, yanıt kurallara uygun ve risk yok.' : 'Yorum veya yanıt insan kontrolü gerektiriyor.' };
     } else if (schemaName === 'vote') {
       const top = Math.max(...Object.values(risks));
       parsed = { critical: +(top * (0.9 + Math.random() * 0.1)).toFixed(2), category: Object.keys(risks).sort((a, b) => risks[b] - risks[a])[0], reason: top > 0.5 ? 'Kritik sinyal var' : 'Belirgin risk yok' };
@@ -467,6 +471,54 @@
     for (const k of RISK_KEYS) ctx.risks[k] = Math.max(ctx.risks[k] || 0, risks[k] || 0); // yapışkan: yalnızca yükselir
   }
 
+  // Basit olumlu yorum: metinsiz yüksek puan veya olumlu (az eleştirili), ironisiz, risksiz yorum
+  function isSimplePositive(ctx, settings) {
+    const t = settings.thresholds;
+    const s = ctx.signals;
+    const stars = ctx.stars || 0;
+    if (s.dictHits.length || s.injection || s.spam || s.phones.length || s.emails.length) return false;
+    if (s.emptyText) return stars >= 4;
+    const a = ctx.analysis;
+    if (!a || stars < 4) return false;
+    if (a.irony || a.rating_text_mismatch) return false;
+    if ((a.questions || []).length) return false;
+    const maxRisk = Math.max(0, ...QPL.RISK_KEYS.map((k) => (ctx.risks || {})[k] || 0));
+    if (maxRisk >= t.triggerOtherRisk) return false;
+    return a.sentiment === 'positive' || (a.sentiment === 'mixed' && maxRisk < t.triggerCriticalRisk && a.confidence >= t.triggerConfidence);
+  }
+  // Model çağrısı yapmadan kesin engel gerektiren durumlar
+  function hardBlock(ctx, settings) {
+    const s = ctx.signals;
+    const B = [];
+    if (s.injection) B.push('B01_PROMPT_INJECTION');
+    if (s.spam) B.push('B02_SPAM_AD');
+    if (s.specialPersonalData) B.push('B07_SPECIAL_PERSONAL_DATA');
+    const r = ctx.risks || {};
+    if (QPL.RISK_KEYS.some((k) => (r[k] || 0) >= settings.thresholds.riskCritical)) B.push('B_CRITICAL_RISK');
+    return B;
+  }
+  // Yapay zekâ kararını, kodla kesin kurallarla birleştirir: en kısıtlayıcı sonuç geçerlidir
+  function finalizeWithAI(ctx, settings) {
+    const rank = { AUTO: 0, DRAFT_ONLY: 1, BLOCKED: 2 };
+    const b = settings.business;
+    const t = settings.thresholds;
+    const reasons = [];
+    let out = ctx.aiDecision ? ctx.aiDecision.decision : 'DRAFT_ONLY';
+    if (!ctx.aiDecision) reasons.push('AI_NO_DECISION');
+    const raise = (o, code) => { reasons.push(code); if (rank[o] > rank[out]) out = o; };
+    for (const c of hardBlock(ctx, settings)) raise('BLOCKED', c);
+    if (ctx.generationFailed || !(ctx.draft || '').trim()) raise(out === 'BLOCKED' ? 'BLOCKED' : 'DRAFT_ONLY', 'A_NO_DRAFT');
+    if (ctx.factIssues && ctx.factIssues.length) raise('DRAFT_ONLY', 'F_OUTPUT_FILTER');
+    if (out === 'AUTO') {
+      if (!b.autoReplyEnabled) raise('DRAFT_ONLY', 'A1_AUTO_REPLY_OFF');
+      if (!ctx.stars || ctx.stars < b.autoMinStars) raise('DRAFT_ONLY', 'A3_STARS');
+      if ((b.approvedAiReplies || 0) < t.learningPeriodApprovals) raise('DRAFT_ONLY', 'D15_LEARNING_PERIOD');
+    }
+    const urgent = out === 'BLOCKED' && ['medical', 'threat', 'defamation'].some((k) => ((ctx.risks || {})[k] || 0) >= t.riskHigh);
+    return { outcome: out, reasons: [...new Set(reasons)], aiReasons: ctx.aiDecision ? ctx.aiDecision.reasons : [], aiRationale: ctx.aiDecision ? ctx.aiDecision.rationale : '', urgent };
+  }
+  QPL.finalizeWithAI = finalizeWithAI;
+
   function conditionMet(cond, ctx, settings) {
     switch (cond) {
       case 'always': return true;
@@ -477,6 +529,9 @@
       case 'no_draft': return !(ctx.draft && ctx.draft.trim());
       case 'not_blocked': return evaluatePolicy(ctx, settings, { preDraft: true }).outcome !== 'BLOCKED';
       case 'auto_candidate': return evaluatePolicy(ctx, settings).outcome === 'AUTO';
+      case 'simple_positive': return isSimplePositive(ctx, settings);
+      case 'needs_strong': return !isSimplePositive(ctx, settings);
+      case 'writable': return !hardBlock(ctx, settings).length;
       default: return true;
     }
   }
@@ -558,7 +613,7 @@
       emit('stage', step);
     }
 
-    if (!ctx.final) ctx.final = evaluatePolicy(ctx, settings);
+    if (!ctx.final) ctx.final = pipeline.stages.some((s) => s.type === 'llm_decide' && s.enabled) ? finalizeWithAI(ctx, settings) : evaluatePolicy(ctx, settings);
     ctx.ms = now() - t0;
     emit('done', ctx);
     return ctx;
@@ -703,6 +758,17 @@
           ctx.guard = r.parsed;
           step.output = r.parsed;
           step.notes.push(r.parsed.ok ? 'Temiz: yayınlanabilir' : 'İtiraz: ' + (r.parsed.flags || []).join('; '));
+          break;
+        }
+        case 'llm_decide': {
+          const issues = (ctx.factIssues || []).join('; ') || 'yok';
+          const r = await llm(st, 'decide', null, { fact_issues: issues });
+          pushCall(r);
+          ctx.aiDecision = r.parsed;
+          ctx.final = finalizeWithAI(ctx, settings);
+          step.output = { yapay_zeka: r.parsed, sonuc: ctx.final };
+          step.notes.push(`${r.parsed.decision} · ${r.parsed.rationale}`);
+          if (ctx.final.outcome !== r.parsed.decision) step.notes.push('Kesin kural nedeniyle sonuç: ' + ctx.final.outcome);
           break;
         }
         case 'decision': {

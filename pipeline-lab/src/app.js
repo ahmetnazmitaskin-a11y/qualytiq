@@ -12,7 +12,7 @@
       for (const [k, v] of Object.entries(attrs)) {
         if (v === undefined || v === null || v === false) continue;
         if (k === 'class') el.className = v;
-        else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+        else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; } }
         else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
         else if (k === 'value') el.value = v;
         else if (k === 'checked') el.checked = !!v;
@@ -62,7 +62,7 @@
     pipelines: LS.get('qpl.pipelines', null) || clone(D.pipelines),
     history: LS.get('qpl.history', []),
     apiKey: '', loggedIn: false,
-    view: 'test', selPipe: LS.get('qpl.selPipe', 'qualytiq-best'),
+    view: 'test', selPipe: LS.get('qpl.selPipe', 'qualytiq-simple'),
     review: QPL.SAMPLE_REVIEWS[0].text, stars: 5,
     running: false, ctx: null, selStage: null, detailTab: 'summary',
     editPipe: null, editStage: null, advTab: 'models',
@@ -125,6 +125,8 @@
     A3_STARS: 'Yıldız otomatik yayın sınırının altında',
     A7_LANGUAGE_CONFIDENCE: 'Dil tespiti belirsiz',
     A_NO_DRAFT: 'Taslak yok',
+    AI_NO_DECISION: 'Karar modeli yanıt vermedi',
+    B_CRITICAL_RISK: 'Kritik risk',
   };
   const reasonText = (c) => REASONS[c] || (c.startsWith('S_DICT_') ? 'Risk kelimesi bulundu' : c);
   const OUT = {
@@ -224,18 +226,42 @@
 
   function stepOf(id) { return S.ctx && S.ctx.steps ? S.ctx.steps.find((s) => s.id === id) : null; }
 
+  // Kesintisiz hat: aynı gruptaki adımlar (ör. iki yazar) aynı durakta alt alta durur
   function pipelineCards(p) {
-    return h('div', { class: 'pipeline' }, p.stages.map((st, i) => {
-      const step = stepOf(st.id);
-      const status = !st.enabled ? 'disabled' : step ? step.status : 'pending';
-      const llm = QPL.STAGE_TYPES[st.type].llm;
-      const meta = step && step.calls && step.calls.length ? `${usd(step.cost)} · ${dur(step.ms)}` : STATUS[status];
-      return h('div', { class: `step ${status} ${S.selStage === st.id ? 'sel' : ''}`, onclick: () => { S.selStage = S.selStage === st.id ? null : st.id; S.detailTab = 'summary'; render(); } },
-        h('div', { class: 'n' }, h('span', null, String(i + 1).padStart(2, '0')), h('span', { class: 'dot ' + status })),
-        h('div', { class: 'nm' }, st.name),
-        h('div', { class: 'md' }, llm ? modelName(st.model) : 'Kural'),
-        h('div', { class: 'ft' }, h('span', null, meta), st.lane === 'escalation' ? h('span', { class: 'tag' }, 'Yükseltme') : null));
-    }));
+    const cols = [];
+    p.stages.forEach((st, i) => {
+      const key = st.group || st.id;
+      const last = cols[cols.length - 1];
+      if (last && last.key === key) last.items.push([st, i]);
+      else cols.push({ key, items: [[st, i]] });
+    });
+    const statusOf = (st) => { const step = stepOf(st.id); return !st.enabled ? 'disabled' : step ? step.status : 'pending'; };
+    const colState = (c) => {
+      const ss = c.items.map(([st]) => statusOf(st));
+      if (ss.includes('running')) return 'running';
+      if (ss.includes('error')) return 'error';
+      if (ss.includes('done')) return 'done';
+      if (ss.every((x) => x === 'skipped' || x === 'disabled')) return S.ctx ? 'skipped' : 'pending';
+      return 'pending';
+    };
+    const states = cols.map(colState);
+    let reached = -1;
+    states.forEach((s, i) => { if (s === 'done' || s === 'running' || s === 'error' || (s === 'skipped' && S.ctx)) reached = i; });
+    const fill = cols.length > 1 ? Math.max(0, reached) / (cols.length - 1) : 0;
+    return h('div', { class: 'track', style: { '--n': cols.length } },
+      h('div', { class: 'rail' }, h('div', { class: 'rail-fill', style: { width: (fill * 100) + "%" } })),
+      cols.map((c, ci) => h('div', { class: 'stop' },
+        h('div', { class: 'node ' + states[ci] }, states[ci] === 'done' ? '✓' : String(ci + 1)),
+        c.items.map(([st]) => {
+          const status = statusOf(st);
+          const step = stepOf(st.id);
+          const llm = QPL.STAGE_TYPES[st.type].llm;
+          const meta = step && step.calls && step.calls.length ? `${usd(step.cost)} · ${dur(step.ms)}` : STATUS[status];
+          return h('div', { class: `step ${status} ${S.selStage === st.id ? 'sel' : ''}`, onclick: () => { S.selStage = S.selStage === st.id ? null : st.id; S.detailTab = 'summary'; render(); } },
+            h('div', { class: 'nm' }, st.name),
+            h('div', { class: 'md' }, llm ? modelName(st.model) : 'Kural · ücretsiz'),
+            h('div', { class: 'ft' }, meta));
+        }))));
   }
 
   function stageDetail(p) {
@@ -286,7 +312,8 @@
       group('Sonuç', [
         h('div', { class: 'row', style: { padding: '16px 14px' } }, h('div', { class: 'lbl' }, h('div', { class: 'outcome o-' + f.outcome }, h('span', { class: 'dot' }), OUT[f.outcome][0]), h('small', null, OUT[f.outcome][1] + (f.urgent ? ' İşletmeye acil bildirim gider.' : '')))),
         reply ? stackRow(f.outcome === 'AUTO' ? 'Yayınlanacak yanıt' : 'Taslak', h('div', { class: 'reply' }, reply)) : null,
-        f.reasons.length ? stackRow('Neden', h('div', null, [...new Set(f.reasons.map(reasonText))].map((r) => h('div', { class: 'muted' }, r)))) : null,
+        f.aiRationale ? stackRow('Karar verenin gerekçesi', h('div', null, h('div', null, f.aiRationale), (f.aiReasons || []).map((r) => h('div', { class: 'muted' }, r)))) : null,
+        f.reasons.length ? stackRow(f.aiRationale ? 'Kesin kurallar' : 'Neden', h('div', null, [...new Set(f.reasons.map(reasonText))].map((r) => h('div', { class: 'muted' }, r)))) : null,
       ]),
       h('div', { class: 'group' }, h('div', { class: 'gb metrics' },
         h('div', { class: 'metric' }, h('b', null, usd(c.totalCost, 5)), h('span', null, p.batchPricing ? 'Maliyet (Batch)' : 'Maliyet')),
@@ -375,7 +402,8 @@
       rules: { name: 'Girdi kontrolü' },
       router: { name: 'Yönlendirici' },
       factcheck: { name: 'Olgu kontrolü', runIf: ['has_draft'] },
-      decision: { name: 'Karar' },
+      decision: { name: 'Karar (kural)' },
+      llm_decide: { name: 'Karar', model: 'gpt-5.6-terra', system: P.DECIDE_SYSTEM, userTemplate: P.DECIDE_USER },
     };
     return Object.assign(base, map[type] || {});
   }
@@ -434,7 +462,7 @@
         h('div', { class: 'ctl' },
           h('button', { class: 'btn link', disabled: i === 0, onclick: (e) => { e.stopPropagation(); [p.stages[i - 1], p.stages[i]] = [p.stages[i], p.stages[i - 1]]; savePipes(); render(); } }, 'Yukarı'),
           h('button', { class: 'btn link', disabled: i === p.stages.length - 1, onclick: (e) => { e.stopPropagation(); [p.stages[i + 1], p.stages[i]] = [p.stages[i], p.stages[i + 1]]; savePipes(); render(); } }, 'Aşağı'),
-          h('span', { class: 'chev' }, '›')))), 'Adımlar yukarıdan aşağı sırayla çalışır. "Karar" en sonda olmalıdır.'),
+          h('span', { class: 'chev' }, '›')))), 'Adımlar yukarıdan aşağı sırayla çalışır. Aynı gruptaki adımlar akışta aynı durakta gösterilir; koşullarına göre yalnızca biri çalışır.'),
       group('Adım ekle', [row(typeSel, h('button', { class: 'btn', onclick: () => { const ns = newStage(typeSel.value); const di = p.stages.findIndex((s) => s.type === 'decision'); if (di >= 0) p.stages.splice(di, 0, ns); else p.stages.push(ns); savePipes(); S.editStage = ns.id; render(); } }, 'Ekle'))]),
       h('div', { class: 'hstack' },
         h('button', { class: 'btn', onclick: () => { const np = { id: 'custom-' + Date.now(), name: 'Yeni şema', description: '', batchPricing: false, stages: ['rules', 'llm_analyze', 'factcheck', 'decision'].map(newStage) }; np.stages[1].draftMode = 'always'; S.pipelines.push(np); savePipes(); S.editPipe = np.id; render(); } }, 'Yeni şema'),

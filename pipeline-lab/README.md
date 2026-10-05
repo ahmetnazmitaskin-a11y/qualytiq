@@ -32,20 +32,18 @@ npm run dist:mac   # macOS'ta çalıştırın → dist/ içinde .dmg
 | **Gelişmiş ayarlar** | Model kimlikleri ve fiyatları, karar eşikleri, risk sözlüğü, çıktı filtresi, risk matrisi, tüm istemler tek yerde, API seçenekleri. |
 | **Geçmiş & maliyet** | Son 60 çalıştırma, toplam harcama, şema bazında ortalama maliyet/süre ve sonuç dağılımı. Bir satıra tıklayınca o çalıştırma Test ekranında yeniden açılır. |
 
-## Hazır şema: Çift kontrollü kaskad
+## Hazır şema: Sade akış (yorum başına 3 model çağrısı)
 
 | Adım | Model | Ne zaman |
 | --- | --- | --- |
 | Girdi kontrolü | Kural | Her yorumda |
-| Analist | GPT-6 Luna | Her yorumda; basit yorumsa taslağı da yazar |
-| İkinci okuma (hukuk/güvenlik + gizli anlam) | GPT-6 Luna × 2 | Her yorumda |
-| Yazar | GPT-6.1 Sol | Şüphe varsa |
-| Hakem | GPT-6.1 Sol | Gri bölgedeki kritik risklerde |
-| Olgu kontrolü | Kural | Taslak varsa |
-| Bekçi | GPT-6.1 Sol | Otomatik yayınlanacak her yanıtta |
-| Karar | Kural | Her yorumda |
+| Analist | GPT-6 Luna | Her yorumda |
+| Yazar · olumlu | GPT-6 Luna | Metinsiz yüksek puan veya olumlu (az eleştirili), ironisiz, risksiz yorum |
+| Yazar · eleştiri | GPT-5.6 Terra | Eleştiri, memnuniyetsizlik, düşük puan, ironi, soru veya risk |
+| Otomatik kontrol | Kural | Taslak varsa |
+| Karar | GPT-5.6 Terra | Her yorumda; yorumu, analizi ve yanıtı birlikte okuyup AUTO / DRAFT_ONLY / BLOCKED kararı verir |
 
-Ucuz model yorumu üç ayrı açıdan okuduğu için risk ve ironi kaçırma azalır; pahalı model yalnızca gerektiğinde çalışır.
+Kesin kurallar (yapay zekâya talimat girişimi, spam, özel nitelikli veri, kritik risk, otomatik kontrol sorunu, otomatik yayın ayarları) karar modelinin önüne geçer; en kısıtlayıcı sonuç uygulanır.
 
 ## Nasıl çalışır
 
