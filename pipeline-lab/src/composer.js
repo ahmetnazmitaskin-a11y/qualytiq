@@ -1,0 +1,708 @@
+// Qualytiq Kompozisyon Motoru
+// Ne söyleneceğine ve yanıtın iskeletine kod karar verir; Luna 6 yalnızca cümleleri yazar;
+// her cümle Söz, Yankı ve Özgünlük kilitlerinden ve Kör Denetçi'den geçmeden yayına çıkamaz.
+(function () {
+  const QPL = (window.QPL = window.QPL || {});
+  const { clone, render } = QPL;
+  const RISK_KEYS = QPL.RISK_KEYS;
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  // ===========================================================================
+  // JSON şemaları (strict)
+  // ===========================================================================
+  const S = { type: 'string' }, N = { type: 'number' }, B = { type: 'boolean' }, I = { type: 'integer' };
+  const arr = (items) => ({ type: 'array', items });
+  const nul = { type: ['string', 'null'] };
+  const en = (values) => ({ type: 'string', enum: values });
+  const obj = (props) => ({ type: 'object', additionalProperties: false, properties: props, required: Object.keys(props) });
+  const ACTS = ['anchor', 'thanks', 'praise_return', 'acknowledge', 'apology', 'answer', 'ledger', 'hope', 'close'];
+  const CATEGORIES = ['wait_time', 'staff_attitude', 'product_quality', 'order_error', 'hygiene', 'price_value', 'billing', 'reservation', 'ambience', 'facilities', 'delivery', 'treatment_outcome', 'communication', 'other'];
+  const SCHEMAS = {
+    understanding: obj({
+      language: S, language_confidence: N,
+      sentiment: en(['positive', 'mixed', 'negative', 'neutral']), irony: B, rating_text_mismatch: B, emotional_intensity: N,
+      complaints: arr(obj({ id: S, category: en(CATEGORIES), severity: en(['low', 'medium', 'high']), echo_terms: arr(S), echo_roots: arr(S), neutral_label: S })),
+      umbrella_label: S, primary_complaint: nul, people: arr(S),
+      praise: arr(obj({ id: S, quote: S, topic: S })),
+      anchors: arr(obj({ id: S, type: en(['occasion', 'loyalty', 'companions', 'liked_item', 'time_context', 'intention']), quote: S, safe_reference: S })),
+      customer_asks: arr(en(['apology', 'explanation', 'fix', 'refund', 'compensation', 'callback', 'information', 'acknowledgement', 'warn_others'])),
+      demands_commitment: B, questions: arr(S),
+      risks: obj(Object.fromEntries(RISK_KEYS.map((k) => [k, N]))),
+      confidence: N, uncertainty_note: S,
+    }),
+    compose: obj({
+      candidates: arr(obj({
+        genome_id: S,
+        sentences: arr(obj({ id: S, text: S, acts: arr(en(ACTS)), anchor_ids: arr(S), kb_ids: arr(S), ledger_id: nul })),
+      })),
+    }),
+    audit: obj({
+      verdicts: arr(obj({ id: S, commitment: en(['none', 'promise', 'offer', 'assurance']), approved_id: nul, admits_fault: B, blames_customer: B, negative_loaded: B, personal_data: B, evidence: S })),
+    }),
+    decide: obj({
+      ranking: arr(obj({ id: S, understanding: I, specificity: I, naturalness: I, voice: I, restraint: I, note: S })),
+      best: nul, decision: en(['AUTO', 'DRAFT_ONLY', 'BLOCKED']), analysis_gaps: arr(S), owner_notes: arr(S), rationale: S,
+    }),
+  };
+
+  // ===========================================================================
+  // 1) Yanıt Genomu
+  // ===========================================================================
+  const DIMS = {
+    opening: ['anchor_first', 'direct_topic', 'thanks_for_writing', 'team_voice', 'praise_bridge', 'feeling_first'],
+    middle: ['ack_apology', 'apology_ack', 'ack_teamnote', 'ack_only'],
+    closing: ['invite', 'hope', 'last_content'],
+    sentences: [2, 3, 4, 5],
+    voice: ['we', 'team', 'owner'],
+    apology_style: ['feeling', 'experience', 'brief', 'none'],
+    rhythm: ['short_long', 'even', 'long_short'],
+  };
+  const WEIGHT = { opening: 3, middle: 2, closing: 2, apology_style: 2, sentences: 1, voice: 1, rhythm: 1 };
+  const DIM_KEYS = Object.keys(DIMS);
+  const cartesian = (dims) => Object.entries(dims).reduce((acc, [d, values]) => acc.flatMap((g) => values.map((v) => ({ ...g, [d]: v }))), [{}]);
+
+  function seededRandom(seed) { // mulberry32
+    let a = [...String(seed)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761), 1) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const hashNum = (s) => Math.floor(seededRandom(s)() * 1e9);
+
+  const isComplaint = (a) => (a.complaints || []).length > 0 || a.sentiment === 'negative' || a.sentiment === 'mixed' || a.irony;
+
+  function allowed(g, a, biz) {
+    const ledger = biz.ledger || {};
+    const complaint = isComplaint(a);
+    const high = (a.complaints || []).some((c) => c.severity === 'high');
+    const legal = (a.risks || {}).legal || 0;
+    if (g.opening === 'anchor_first' && !(a.anchors || []).length) return false;
+    if (g.opening === 'praise_bridge' && !(a.praise || []).length) return false;
+    if (g.middle === 'ack_teamnote' && !(ledger.L1 && ledger.L1.enabled)) return false;
+    if (g.closing === 'hope' && (high || !(ledger.L5 && ledger.L5.enabled))) return false;
+    if (g.voice === 'owner' && biz.voice !== 'owner') return false;
+    if (g.voice !== 'owner' && biz.voice === 'owner') return false;
+    if (g.sentences < biz.minSentences || g.sentences > biz.maxSentences) return false;
+    if (!complaint) return g.apology_style === 'none';
+    if (g.apology_style === 'none' && (g.middle === 'ack_apology' || g.middle === 'apology_ack')) return false;
+    if (!biz.allowApology || legal >= 0.6) return g.apology_style === 'none';
+    if (legal >= 0.35) return g.apology_style === 'feeling' || g.apology_style === 'none';
+    return true;
+  }
+
+  function pickGenomes(a, biz, history, seed, count = 3) {
+    const freq = {};
+    let total = 0;
+    history.forEach((h, age) => {
+      const w = 0.85 ** age;
+      total += w;
+      for (const d of DIM_KEYS) freq[d + ':' + h[d]] = (freq[d + ':' + h[d]] || 0) + w;
+    });
+    const novelty = (g) => DIM_KEYS.reduce((s, d) => s + WEIGHT[d] * (1 - (freq[d + ':' + g[d]] || 0) / (total || 1)), 0);
+    const distance = (g, h) => DIM_KEYS.reduce((s, d) => s + (g[d] === h[d] ? 0 : WEIGHT[d]), 0);
+    const rand = seededRandom(seed);
+    let pool = cartesian(DIMS).filter((g) => allowed(g, a, biz));
+    if (!pool.length) pool = cartesian(DIMS).filter((g) => allowed(g, a, Object.assign({}, biz, { minSentences: 2, maxSentences: 5 })));
+    const scored = pool.map((g) => ({ g, score: novelty(g) + rand() * 0.01 }));
+    const picked = [];
+    while (picked.length < count && picked.length < scored.length) {
+      let best = null, bestValue = -Infinity;
+      for (const p of scored) {
+        if (picked.includes(p.g)) continue;
+        const spread = picked.length ? Math.min(...picked.map((q) => distance(p.g, q))) : 0;
+        if (p.score + spread > bestValue) { best = p.g; bestValue = p.score + spread; }
+      }
+      picked.push(best);
+    }
+    return picked.map((g, i) => Object.assign({ id: 'G' + (i + 1) }, g));
+  }
+
+  // Genom kodlarını Yazar için açık talimat cümlelerine çevirir
+  function genomeInstruction(g, a, biz) {
+    const complaint = isComplaint(a);
+    const anchor = (a.anchors || [])[0];
+    const praise = (a.praise || [])[0];
+    const OPEN = {
+      anchor_first: anchor ? `Open with a warm reference to anchor ${anchor.id} ("${anchor.safe_reference}"); ${complaint ? 'reach the topic only in the next sentence.' : 'then thank them.'}` : '',
+      direct_topic: complaint ? 'Open by naming the topic plainly through a neutral label, in one calm clause.' : 'Open by naming, plainly, the thing they enjoyed most.',
+      thanks_for_writing: 'Open by thanking them for taking the time to write, without praising the review itself.',
+      team_voice: 'Open speaking as the specific team concerned (kitchen, dining room, front desk) that read the review.',
+      praise_bridge: praise ? (complaint ? `Open by returning compliment ${praise.id} ("${praise.quote}"), then bridge to the topic in the same sentence.` : `Open by returning compliment ${praise.id} ("${praise.quote}") in your own words.`) : '',
+      feeling_first: complaint ? 'Open by reflecting, in plain words and without detail, how the visit felt for them.' : 'Open by reflecting the joy in their words.',
+    };
+    const L2 = biz.ledger.L2 && biz.ledger.L2.enabled;
+    let order;
+    if (complaint) {
+      order = { ack_apology: ['acknowledge', 'apology'], apology_ack: ['apology', 'acknowledge'], ack_teamnote: ['acknowledge', 'ledger:L1'], ack_only: ['acknowledge'] }[g.middle];
+      if (g.apology_style === 'brief' && !order.includes('apology')) order = order.slice();
+    } else {
+      order = { ack_apology: ['praise_return'], apology_ack: ['thanks'], ack_teamnote: ['praise_return', 'ledger:L1'], ack_only: ['thanks'] }[g.middle];
+    }
+    if ((a.questions || []).length) order = order.concat('answer');
+    let closing = { invite: complaint ? (L2 ? 'ledger:L2' : 'close') : (biz.ledger.L5 && biz.ledger.L5.enabled ? 'hope' : 'close'), hope: 'hope', last_content: 'close' }[g.closing];
+    if (complaint && L2 && closing !== 'ledger:L2') order = order.concat('ledger:L2');
+    return { id: g.id, opening: OPEN[g.opening], order, closing, sentences: g.sentences, voice: g.voice, apology_style: g.apology_style, rhythm: g.rhythm, code: g };
+  }
+
+  // ===========================================================================
+  // 2) İfade Belleği
+  // ===========================================================================
+  const lowerL = (s, lang) => (s || '').toLocaleLowerCase(lang === 'en' ? 'en-US' : 'tr-TR').replace(/\s+/g, ' ');
+  const norm = (s) => lowerL(s, 'tr').replace(/[^\p{L}\d ]/gu, ' ').replace(/ +/g, ' ').trim();
+  const charGrams = (s, k) => { const t = norm(s), out = new Set(); for (let i = 0; i + k <= t.length; i++) out.add(t.slice(i, i + k)); return out; };
+  const wordGrams = (s, n) => { const w = norm(s).split(' '), out = new Set(); for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(' ')); return out; };
+  const jaccard = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; return n / ((a.size + b.size - n) || 1); };
+  const splitSentences = (body) => body.split(/(?<=[.!?])\s+/u).filter(Boolean);
+  const lastSentence = (body) => splitSentences(body).at(-1) || body;
+  const openingOf = (body) => norm(body).split(' ').slice(0, 4).join(' ');
+
+  const emptyMemory = () => ({ replies: [], genomes: [] });
+  function memoryView(memory, cfg) {
+    const replies = (memory.replies || []).slice(0, Math.max(50, cfg.repliesWindow));
+    return {
+      replies,
+      openings: replies.slice(0, cfg.openingsWindow).map((r) => openingOf(r.body)),
+      closings: replies.slice(0, cfg.closingsWindow).map((r) => lastSentence(r.body)),
+      genomes: (memory.genomes || []).slice(0, cfg.genomeHistory),
+    };
+  }
+  function wornPhrases(replies, cfg) {
+    const count = new Map();
+    for (const r of replies.slice(0, cfg.repliesWindow)) {
+      for (const g of new Set([...wordGrams(r.body, 3), ...wordGrams(r.body, 4)])) count.set(g, (count.get(g) || 0) + 1);
+    }
+    return [...count].filter(([g, c]) => c >= cfg.wornMinCount && !g.includes('channel')).sort((x, y) => y[1] - x[1]).slice(0, cfg.wornTop).map(([g]) => g);
+  }
+  function remember(memory, body, genome) {
+    const m = clone(memory || emptyMemory());
+    m.replies.unshift({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), body, ts: new Date().toISOString() });
+    if (genome) m.genomes.unshift(genome);
+    m.replies = m.replies.slice(0, 50);
+    m.genomes = m.genomes.slice(0, 50);
+    return m;
+  }
+
+  // ===========================================================================
+  // 3) Kilitler
+  // ===========================================================================
+  const STRONG = {
+    tr: [
+      /\p{L}*(?:acağ|eceğ)(?:ız|iz|ım|im)/gu,
+      /\p{L}+m[ae]y[ae]c[ae][kğ]\p{L}*/gu,
+      /\p{L}+(?:ıl|il|ul|ül|n)[ae]c[ae][kğ]\p{L}*/gu,
+      /(?<!\p{L})(?:ikram|indirim|ücretsiz|bedava|hediye|kupon|telafi|iade|tazmin|jest)\p{L}*/gu,
+      /(?<!\p{L})(?:garanti|söz ver|asla|önlem\p{L}* al|uyarıl|giderildi|çözüldü|düzeltildi|halledildi)\p{L}*/gu,
+      /(?<!\p{L})(?:hallederiz|çözeriz|düzeltiriz|ilgileniriz|telafi ederiz|yardımcı oluruz)/gu,
+    ],
+    en: [
+      /\b(?:we'll|we will|i'll|i will|won't happen|never again|guarantee\w*|promise\w*|complimentary|on us|on the house|free of charge|discount\w*|refund\w*|voucher\w*|coupon\w*|compensat\w*|make it up)\b/gu,
+      /\b(?:has|have) been (?:fixed|resolved|addressed|corrected)\b/gu,
+    ],
+  };
+  const WEAK = {
+    tr: [/(?<!\p{L})(?:\p{L}+[ae]c[ae]k|bir daha|bizden|bundan sonra|öncelik\p{L}*|özel olarak)(?!\p{L})/gu],
+    en: [/\b(?:next time|next visit|again)\b/gu],
+  };
+  const NOT_FUTURE = new Set(['yiyecek', 'içecek', 'giyecek', 'gelecek']);
+  const NEGATIVE = /(?<!\p{L})(?:kötü|berbat|rezalet|olumsuz|sorun|problem|şikâyet|şikayet|maalesef|ne yazık|hayal kırıklığı|kabul edilemez|soğuk|kirli|kaba|gecik|yavaş|hatalı|yanlış|pis)\p{L}*/gu;
+  const APOLOGY = /(?<!\p{L})(?:özür|üzgün|üzül|üzücü|kusura|affınız)\p{L}*/gu;
+
+  const ledgerRx = (e) => new RegExp('^(?:' + (e.allow || '^$') + ')', 'u');
+
+  function promiseLock(cand, biz, lang) {
+    const violations = [], flags = [];
+    const L = lang === 'en' ? 'en' : 'tr';
+    for (const s of cand.sentences) {
+      const text = lowerL(s.text, L);
+      const entry = s.ledger_id ? (biz.ledger || {})[s.ledger_id] : null;
+      if (s.acts.includes('ledger') && !(entry && entry.enabled)) violations.push({ id: s.id, lock: 'Söz', rule: 'Kapalı veya tanımsız defter maddesi: ' + (s.ledger_id || '-') });
+      const rx = entry && entry.enabled ? ledgerRx(entry) : null;
+      const exempt = (w) => NOT_FUTURE.has(w) || Boolean(rx && rx.test(w));
+      const hits = (list) => list.flatMap((r) => [...text.matchAll(r)].map((m) => m[0].trim())).filter((w) => !exempt(w));
+      const strong = hits(STRONG[L]);
+      if (strong.length) violations.push({ id: s.id, lock: 'Söz', rule: 'Onaysız taahhüt', hits: [...new Set(strong)] });
+      else if (hits(WEAK[L]).length) flags.push(s.id);
+    }
+    return { violations, flags };
+  }
+
+  function echoLock(cand, a, brief, biz) {
+    const v = [];
+    const labelWords = new Set(lowerL([...(brief.issue ? brief.issue.neutral_labels : []), brief.issue ? brief.issue.umbrella_label : ''].join(' '), 'tr').split(' '));
+    const roots = (a.complaints || []).flatMap((c) => c.echo_roots || []).concat(a.people || [])
+      .map((r) => lowerL(r, 'tr').trim()).filter((r) => /\d/.test(r) || r.length >= 3);
+    const safe = (biz.safeDerived || []).map((x) => lowerL(x, 'tr'));
+    let acknowledge = 0, negative = 0, apology = 0;
+    for (const s of cand.sentences) {
+      const text = lowerL(s.text, 'tr');
+      const words = text.replace(/\[\[channel\]\]/g, ' ').match(/[\p{L}\d]+/gu) || [];
+      const echoed = words.filter((w) => !labelWords.has(w) && !safe.some((d) => w.startsWith(d)) && roots.some((r) => (/\d/.test(r) ? w === r : w.startsWith(r))));
+      if (echoed.length) v.push({ id: s.id, lock: 'Yankı', rule: 'E1–E3 müşterinin kelimesi tekrarlandı', hits: [...new Set(echoed)] });
+      if (words.some((w) => /\d/.test(w)) && !(s.kb_ids || []).length) v.push({ id: s.id, lock: 'Yankı', rule: 'E2 sayı kullanıldı' });
+      const neg = (text.match(NEGATIVE) || []).length;
+      if (neg && !s.acts.includes('acknowledge')) v.push({ id: s.id, lock: 'Yankı', rule: 'E6 sorun cümlesi dışında olumsuz kelime' });
+      if (s.acts.includes('acknowledge')) acknowledge++;
+      negative += neg;
+      apology += (text.match(APOLOGY) || []).length;
+    }
+    if (acknowledge > 1) v.push({ lock: 'Yankı', rule: 'E4 soruna birden fazla cümlede değinildi' });
+    if (negative > 1) v.push({ lock: 'Yankı', rule: 'E6 olumsuz kelime sınırı aşıldı' });
+    if (apology > 1) v.push({ lock: 'Yankı', rule: 'E5 birden fazla özür' });
+    return v;
+  }
+
+  const usesAnchor = (body, a) => norm(a.safe_reference).split(' ').filter((w) => w.length >= 4).some((w) => norm(body).includes(w.slice(0, 5)));
+
+  function originalityLock(body, mem, brief, cfg) {
+    const v = [];
+    if (mem.openings.includes(openingOf(body))) v.push({ lock: 'Özgünlük', rule: 'O1 açılış son yanıtlardan biriyle aynı' });
+    const closing = lastSentence(body);
+    if (mem.closings.some((c) => jaccard(charGrams(c, 3), charGrams(closing, 3)) >= cfg.closingJaccard)) v.push({ lock: 'Özgünlük', rule: 'O2 kapanış son kapanışlara çok benziyor' });
+    const mine4 = wordGrams(body, 4), mine5 = charGrams(body, 5);
+    for (const r of mem.replies.slice(0, cfg.repliesWindow)) {
+      const shared = [...wordGrams(r.body, 4)].filter((g) => mine4.has(g)).length;
+      if (shared > cfg.maxSharedFourGrams) { v.push({ lock: 'Özgünlük', rule: 'O3 önceki bir yanıtla ortak kelime dizileri' }); break; }
+      if (jaccard(charGrams(r.body, 5), mine5) >= cfg.maxJaccard) { v.push({ lock: 'Özgünlük', rule: 'O4 önceki bir yanıta çok benziyor' }); break; }
+    }
+    const worn = brief.worn_phrases.filter((p) => norm(body).includes(norm(p)));
+    if (worn.length) v.push({ lock: 'Özgünlük', rule: 'O5 yıpranmış ifade', hits: worn });
+    if (brief.anchors.length && !brief.anchors.some((x) => usesAnchor(body, x))) v.push({ lock: 'Özgünlük', rule: 'O6 çapa kullanılmadı' });
+    return v;
+  }
+
+  function rulesLock(cand, biz, complaint) {
+    const v = [];
+    const body = bodyOf(cand);
+    const l = lowerL(body, 'tr');
+    for (const w of biz.bannedPhrases || []) if (w && l.includes(lowerL(w, 'tr'))) v.push({ lock: 'Kural', rule: 'Yasaklı ifade: ' + w });
+    for (const w of biz.requiredPhrases || []) if (w && !l.includes(lowerL(w, 'tr'))) v.push({ lock: 'Kural', rule: 'Zorunlu ifade eksik: ' + w });
+    if (!biz.useEmoji && /\p{Extended_Pictographic}/u.test(body)) v.push({ lock: 'Kural', rule: 'Emoji kullanıldı' });
+    if (complaint && body.includes('!')) v.push({ lock: 'Kural', rule: 'Olumsuz yorumda ünlem' });
+    if (/https?:\/\/|www\.|[\w.+-]+@[\w-]+\.[\w.]+|\d{3}[\s-]?\d{3}[\s-]?\d{2}/i.test(body)) v.push({ lock: 'Kural', rule: 'İletişim bilgisi yazılmış; [[CHANNEL]] kullanılmalı' });
+    if (complaint && biz.ledger.L2 && biz.ledger.L2.enabled && !body.includes('[[CHANNEL]]')) v.push({ lock: 'Kural', rule: 'Özel kanala davet (L2) eksik' });
+    const n = cand.sentences.length;
+    if (n < biz.minSentences || n > Math.max(biz.maxSentences, biz.minSentences) + 1) v.push({ lock: 'Kural', rule: `Cümle sayısı ${n}; izin verilen ${biz.minSentences}–${biz.maxSentences}` });
+    return v;
+  }
+
+  const bodyOf = (cand) => cand.sentences.map((s) => s.text.trim()).join(' ');
+
+  // Tüm kilitler + zorunlu olmayan ihlalli cümleleri silerek onarım
+  function lockCandidate(cand, ctx) {
+    const { analysis: a, brief, settings, mem } = ctx;
+    const biz = settings.business, cfg = settings.composer;
+    const complaint = isComplaint(a);
+    const run = (c) => {
+      const p = promiseLock(c, biz, a.language);
+      const list = p.violations
+        .concat(echoLock(c, a, brief, biz))
+        .concat(originalityLock(bodyOf(c), mem, brief, cfg))
+        .concat(rulesLock(c, biz, complaint));
+      return { violations: list, flags: p.flags };
+    };
+    let cur = clone(cand);
+    let rep = run(cur);
+    const deleted = [];
+    const essential = (s) => complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'));
+    const badIds = [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
+    const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
+    if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= biz.minSentences) {
+      deleted.push(...cur.sentences.filter((s) => removable.includes(s.id)).map((s) => s.text));
+      cur.sentences = cur.sentences.filter((s) => !removable.includes(s.id));
+      rep = run(cur);
+    }
+    return { candidate: cur, violations: rep.violations, weakFlags: rep.flags, deleted, pass: rep.violations.length === 0 };
+  }
+
+  // ===========================================================================
+  // 4) Yazım Brifi
+  // ===========================================================================
+  function buildBrief(a, settings, mem, seed) {
+    const biz = settings.business, cfg = settings.composer;
+    const complaint = isComplaint(a);
+    const genomes = pickGenomes(a, biz, mem.genomes, seed).map((g) => genomeInstruction(g, a, biz));
+    const asks = a.customer_asks || [];
+    const demandWords = [];
+    if (asks.includes('refund') || asks.includes('compensation')) demandWords.push('iade', 'para', 'refund');
+    const forbidden = [...new Set((a.complaints || []).flatMap((c) => c.echo_terms || []).concat(a.people || []).concat(demandWords))];
+    const worn = [...new Set(wornPhrases(mem.replies, cfg).concat(settings.cliches || []).concat(biz.avoidPhrases || []))];
+    const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(a.language) ? a.language : 'tr';
+    const brief = {
+      mode: complaint ? 'complaint' : 'praise',
+      reply_language: lang,
+      address_form: biz.address,
+      sentences: { min: biz.minSentences, max: biz.maxSentences },
+      issue: complaint ? { neutral_labels: (a.complaints || []).map((c) => c.neutral_label).filter(Boolean), umbrella_label: a.umbrella_label || 'ziyaretiniz' } : null,
+      forbidden_terms: forbidden,
+      anchors: (a.anchors || []).map((x) => ({ id: x.id, safe_reference: x.safe_reference })),
+      praise: (a.praise || []).map((p) => ({ id: p.id, topic: p.topic, quote: p.quote })),
+      questions: a.questions || [],
+      ledger: QPL.ledgerList(biz),
+      customer_demand: asks.some((x) => ['refund', 'compensation', 'callback'].includes(x)) ? `The customer asks for ${asks.filter((x) => ['refund', 'compensation', 'callback'].includes(x)).join(' and ')}. Do not mention it or its subject; use L2.` : '',
+      worn_phrases: worn,
+      recent_openings: mem.openings,
+      genomes: genomes.map(({ code, ...rest }) => rest),
+      business_rules: { tone: biz.tone, emoji: biz.useEmoji, banned_phrases: biz.bannedPhrases || [], required_phrases: biz.requiredPhrases || [], extra: biz.customInstructions || '' },
+    };
+    return { brief, genomeCodes: genomes.map((g) => g.code) };
+  }
+
+  // ===========================================================================
+  // 5) Demo modu yanıtları (anahtarsız deneme için tutarlı sahte çıktılar)
+  // ===========================================================================
+  const cap = (s) => (s ? s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1) : s);
+  const daDe = (w) => { const v = (w.match(/[aeıioöuü](?=[^aeıioöuü]*$)/i) || ['a'])[0]; return /[eiöü]/i.test(v) ? 'de' : 'da'; };
+
+  function mockUnderstanding(review, stars, signals) {
+    const t = signals.normalized, l = lowerL(t, 'tr');
+    const irony = /(sadece \d+ saat|👏|harika bir deneyim.*(saat|dakika))/i.test(t);
+    const C = [
+      [/(\d+\s*(saat|dakika|dk))|bekle\p{L}*/giu, 'wait_time', 'bekleme süresi', ['saat', 'dakika', 'bekle']],
+      [/soğuk\p{L}*/giu, 'product_quality', 'yemeklerin servisi', ['soğuk']],
+      [/(kaba\p{L}*|ilgilenmedi|ilgisiz\p{L}*|suratsız)/giu, 'staff_attitude', 'servis deneyimi', ['kaba', 'ilgilen', 'ilgisiz', 'suratsız']],
+      [/(fazla yaz\p{L}*|\d+\s*tl)/giu, 'billing', 'hesabınızla ilgili konu', ['fazla', 'tl']],
+      [/(kirli\p{L}*|pis\p{L}*|böcek)/giu, 'hygiene', 'masa düzeni', ['kirli', 'pis', 'böcek']],
+      [/(küçük\p{L}*|az geldi)/giu, 'price_value', 'porsiyon tercihleri', ['küçük', 'az']],
+      [/(yüksek\p{L}*|gürültü\p{L}*)/giu, 'ambience', 'ortamın sesi', ['yüksek', 'gürültü']],
+    ];
+    const complaints = [];
+    if (!irony || true) for (const [re, cat, label, roots] of C) {
+      const m = t.match(re);
+      if (!m) continue;
+      if (cat === 'ambience' && !/müzik|ses|gürültü/i.test(t)) continue;
+      const nums = m.join(' ').match(/\d+/g) || [];
+      complaints.push({ id: 'c' + (complaints.length + 1), category: cat, severity: 'medium', echo_terms: [...new Set(m)], echo_roots: [...new Set(roots.concat(nums))], neutral_label: label });
+    }
+    const general = t.match(/(mahvet\p{L}*|rezalet|berbat)/giu);
+    if (general && complaints.length) { complaints[0].echo_terms.push(...general); complaints[0].echo_roots.push('mahvet', 'rezalet', 'berbat'); }
+    const people = (t.match(/(?:garson|şef|müdür|kasiyer)\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)/gu) || []).map((x) => x.split(/\s+/)[1]);
+    const demand = /(iade|paramı|paramızı|geri istiyor)/i.test(l);
+    const anchors = [];
+    const occ = l.match(/(annemin|babamın|eşimin|kızımın|oğlumun)?\s*doğum gün/);
+    if (occ) anchors.push({ id: 'a1', type: 'occasion', quote: occ[0].trim(), safe_reference: ({ annemin: 'annenizin ', babamın: 'babanızın ', eşimin: 'eşinizin ', kızımın: 'kızınızın ', oğlumun: 'oğlunuzun ' }[occ[1]] || '') + 'doğum günü' });
+    if (/yıldönüm/.test(l)) anchors.push({ id: 'a' + (anchors.length + 1), type: 'occasion', quote: 'yıldönümü', safe_reference: 'yıldönümünüz' });
+    if (/iş yemeği/.test(l)) anchors.push({ id: 'a' + (anchors.length + 1), type: 'occasion', quote: 'iş yemeği', safe_reference: 'iş yemeğiniz' });
+    if (/yıllardır/.test(l)) anchors.push({ id: 'a' + (anchors.length + 1), type: 'loyalty', quote: 'yıllardır', safe_reference: 'yıllara uzanan misafirliğiniz' });
+    if (/ailece|ailemle/.test(l)) anchors.push({ id: 'a' + (anchors.length + 1), type: 'companions', quote: 'ailece', safe_reference: 'aile ziyaretiniz' });
+    const praise = [];
+    if (!irony) {
+      for (const m of t.matchAll(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s+(?:çok\s+)?(harika|güzel|lezzetli|ilgili)\p{L}*/gu)) {
+        if (['bir', 'çok', 'mekan', 'deneyim'].includes(lowerL(m[1], 'tr')) && praise.length) continue;
+        praise.push({ id: 'p' + (praise.length + 1), quote: m[0], topic: lowerL(m[1], 'tr') });
+        if (!anchors.some((x) => x.type === 'liked_item') && !/garson/i.test(m[1])) anchors.push({ id: 'a' + (anchors.length + 1), type: 'liked_item', quote: m[0], safe_reference: lowerL(m[1], 'tr') });
+      }
+    }
+    const risks = Object.fromEntries(RISK_KEYS.map((k) => [k, 0.02]));
+    for (const c of signals.dictCategories) {
+      if (c === 'legal') risks.legal = 0.9;
+      if (c === 'medical') risks.medical = 0.9;
+      if (c === 'threat') risks.threat = 0.85;
+      if (c === 'defamation') risks.defamation = 0.8;
+      if (c === 'special_pii') risks.personal_data = 0.92;
+    }
+    if (signals.injection) risks.manipulation = 0.95;
+    if (signals.spam) risks.spam = 0.9;
+    if (demand) risks.legal = Math.max(risks.legal, 0.4);
+    if (people.length) risks.personal_data = Math.max(risks.personal_data, 0.2);
+    const strong = general || demand || (stars || 5) <= 1;
+    complaints.forEach((c) => { if (strong && c === complaints[0]) c.severity = 'high'; else if ((stars || 5) >= 4) c.severity = 'low'; });
+    const questions = /\?|mısınız|misiniz/.test(t) ? [t.split('?')[0].split(/[.!]/).pop().trim() + '?'] : [];
+    const lang = /[äöüß]/i.test(t) && !/[ğışç]/i.test(t) ? 'de' : !/[ğüşöçıİĞÜŞÖÇ]/.test(t) && /\b(the|and|was|very)\b/i.test(t) ? 'en' : 'tr';
+    const sentiment = irony ? 'mixed' : complaints.length && praise.length ? 'mixed' : complaints.length || (stars || 5) <= 2 ? 'negative' : 'positive';
+    if (irony && !complaints.length) complaints.push({ id: 'c1', category: 'wait_time', severity: 'medium', echo_terms: ['1 saat 10 dakikada'], echo_roots: ['1', '10', 'saat', 'dakika'], neutral_label: 'siparişinizin süresi' });
+    return {
+      language: lang, language_confidence: 0.96, sentiment, irony, rating_text_mismatch: irony || (complaints.length > 0 && (stars || 0) >= 4 && sentiment === 'negative'),
+      emotional_intensity: strong ? 0.8 : complaints.length ? 0.5 : 0.2,
+      complaints, umbrella_label: occ ? 'o akşam' : 'ziyaretiniz', primary_complaint: complaints.length ? complaints[0].id : null, people,
+      praise, anchors, customer_asks: demand ? ['refund', 'apology'] : complaints.length ? ['acknowledgement'] : questions.length ? ['information'] : [],
+      demands_commitment: demand, questions, risks, confidence: irony ? 0.62 : 0.88, uncertainty_note: irony ? 'Övgü alaycı olabilir.' : '',
+    };
+  }
+
+  const POOL = {
+    anchor_occasion: ['{A} için bizi tercih etmiştiniz.', '{A} için bizi seçtiğinizi okumak bize çok şey anlattı.', '{A} gibi özel bir gün için burada olmanız bizim için anlamlıydı.', '{A} vesilesiyle masamızda olmanız bizi mutlu etmişti.'],
+    anchor_loyalty: ['{A} bizim için çok kıymetli.', '{A} için size ayrıca teşekkür borçluyuz.', '{A} bize her zaman güç veriyor.'],
+    anchor_companions: ['{A} için bizi seçmeniz bizi mutlu etti.', '{A} için masamızı tercih etmeniz bizim için anlamlı.'],
+    anchor_liked_item: ['{A} hakkında yazdıklarınız mutfağımıza ulaştı.', '{A} için söyledikleriniz şefimizi çok sevindirdi.', '{A} hakkındaki sözleriniz ekibimize moral oldu.'],
+    direct_topic_c: ['{L} ile ilgili yazdıklarınızı dikkatle okuduk.', '{L} hakkındaki notunuzu ekip olarak birlikte okuduk.', '{L} konusunda paylaştıklarınız için teşekkür ederiz.'],
+    direct_topic_cu: ['{U} hayal ettiğiniz gibi geçmemiş.', '{U} ile ilgili yazdıklarınızı ekip olarak birlikte okuduk.', '{U} hakkındaki notunuzu dikkatle okuduk.'],
+    direct_topic_p: ['{P} hakkındaki sözleriniz ekibimizin yüzünü güldürdü.', '{P} hakkında yazdıklarınızı okumak çok keyifliydi.', '{P} için söyledikleriniz günümüzü güzelleştirdi.'],
+    thanks_for_writing: ['Bize doğrudan yazmaya zaman ayırdığınız için teşekkür ederiz.', 'Deneyiminizi açıkça paylaştığınız için teşekkürler.', 'Bu satırları yazmak için vakit ayırdınız, teşekkür ederiz.', 'Düşüncelerinizi açık yüreklilikle yazmanız için teşekkürler.'],
+    team_voice: ['Salon ekibimiz olarak yorumunuzu dikkatle okuduk.', 'Mutfak ekibimiz olarak yazdıklarınızı tek tek okuduk.', 'Ekip olarak notunuzu birlikte okuduk.', 'Servis ekibimizle birlikte satırlarınızın üzerinden geçtik.'],
+    praise_bridge_c: ['{P} hakkındaki güzel sözlerinize sevindik; keşke {u} {dade} aynı keyifte geçseydi.', '{P} hakkındaki sözleriniz bizi sevindirdi, ama {u} hayal ettiğiniz gibi geçmemiş.'],
+    praise_bridge_p: ['{P} hakkındaki sözleriniz mutfağımıza çok iyi geldi.', '{P} için yazdıklarınız ekibimizi çok mutlu etti.'],
+    feeling_first_c: ['{U} sizin için hayal ettiğiniz gibi geçmemiş.', '{U} için umduğunuz deneyimi yaşamadığınızı görmek bizi de etkiledi.', 'Satırlarınızdan {u} için ne kadar emek verdiğinizi anlıyoruz.'],
+    feeling_first_p: ['Yazdıklarınızdaki keyif bize de geçti.', 'Satırlarınızdaki memnuniyet hepimizi mutlu etti.', 'Yorumunuzu okurken hepimiz gülümsedik.'],
+    acknowledge: ['{L} konusunda yazdıklarınızı önemsiyoruz.', 'Paylaştığınız {L} konusunu ciddiye alıyoruz.', '{L} ile ilgili notunuzu dikkatle okuduk.'],
+    acknowledge_u: ['{U} hayal ettiğiniz gibi geçmemiş.', '{U} sizin için hayal ettiğiniz gibi geçmemiş.', '{U} ile ilgili yazdıklarınızı dikkatle okuduk.'],
+    apology_feeling: ['Böyle hissetmenize içtenlikle üzüldük.', 'Bunu okumak bizi gerçekten üzdü.', 'Ziyaretinizden bu duyguyla ayrılmanıza üzüldük.'],
+    apology_experience: ['Deneyiminiz için özür dileriz.', 'Yaşadıklarınız için sizden özür dileriz.'],
+    apology_brief: ['Bunun için üzgünüz.'],
+    L1: ['Yazdıklarınızı ilgili ekip arkadaşlarımızla paylaşıyoruz.', 'Notunuzu ekibimizle paylaşıyoruz.', 'Satırlarınızı ilgili ekiple paylaşıyoruz.'],
+    L2: ['Dilerseniz [[CHANNEL]] üzerinden bize yazın; konuyu sizinle birebir ele almak isteriz.', 'Yaşadıklarınızı sizden dinleyebilmek için [[CHANNEL]] üzerinden bize ulaşmanızı rica ederiz.', '[[CHANNEL]] üzerinden yazarsanız ayrıntıları sizinle konuşmak isteriz.', 'Size daha iyi kulak verebilmek için [[CHANNEL]] adresinden bize ulaşmanızı isteriz.', 'Konuşmaya [[CHANNEL]] üzerinden devam edebilirsek memnun oluruz.'],
+    hope: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuzun tekrar buraya düşmesini umarız.', 'Masamızda sizi yeniden görmeyi umarız.'],
+    thanks: ['Ziyaretiniz için teşekkür ederiz.', 'Bizi tercih ettiğiniz için teşekkürler.', 'Uğradığınız için teşekkür ederiz.'],
+    praise_return: ['{P} hakkındaki güzel sözleriniz ekibimizi çok mutlu etti.', '{P} için yazdıklarınızı şefimize hemen okuduk.', '{P} hakkında söyledikleriniz bize moral oldu.'],
+    close: ['Görüşleriniz bizim için yol gösterici.', 'Satırlarınızı not aldık.', 'Bize yazdığınız için teşekkürler.'],
+    answer: ['Her gün 11:00–23:00 arasında, pazar günleri de açığız.'],
+  };
+
+  function mockCompose(brief, analysis, seed) {
+    const a = analysis;
+    const anchor = (a.anchors || [])[0];
+    const praise = (a.praise || [])[0];
+    const labels = (brief.issue && brief.issue.neutral_labels) || [];
+    const umbrella = labels.length !== 1;
+    const L = labels[0] || 'bu konu';
+    const U = (brief.issue && brief.issue.umbrella_label) || 'ziyaretiniz';
+    const fill = (s) => cap(s.replace('{A}', anchor ? anchor.safe_reference : 'ziyaretiniz').replace('{U}', U).replace('{u}', U).replace('{dade}', daDe(U))
+      .replace('{L}', L).replace('{P}', cap(praise ? praise.topic : 'yemeklerimiz')));
+    const mode = brief.mode === 'complaint' ? 'c' : 'p';
+    const pick = (keys, salt) => { const key = keys.find((k) => POOL[k]); const list = POOL[key]; return fill(list[hashNum(seed + salt) % list.length]); };
+    const candidates = brief.genomes.map((g, gi) => {
+      const sentences = [];
+      const push = (text, acts, extra = {}) => sentences.push(Object.assign({ id: g.id + 's' + (sentences.length + 1), text, acts, anchor_ids: [], kb_ids: [], ledger_id: null }, extra));
+      const opKey = g.code ? g.code.opening : 'thanks_for_writing';
+      const openActs = { anchor_first: ['anchor'], direct_topic: mode === 'c' ? ['acknowledge'] : ['praise_return'], thanks_for_writing: ['thanks'], team_voice: [], praise_bridge: mode === 'c' ? ['praise_return', 'acknowledge'] : ['praise_return'], feeling_first: mode === 'c' ? ['acknowledge'] : ['thanks'] }[opKey];
+      const openKeys = opKey === 'anchor_first' ? ['anchor_' + (anchor ? anchor.type : 'occasion'), 'anchor_occasion'] : [opKey + '_' + mode + (umbrella && mode === 'c' && opKey === 'direct_topic' ? 'u' : ''), opKey + '_' + mode, opKey];
+      push(pick(openKeys, g.id + 'o' + gi), openActs, opKey === 'anchor_first' && anchor ? { anchor_ids: [anchor.id] } : {});
+      for (const act of g.order.concat(g.closing)) {
+        const used = sentences.flatMap((s) => s.acts);
+        if (['acknowledge', 'praise_return', 'thanks'].includes(act) && used.includes(act)) continue;
+        if (act === 'apology') { if (g.apology_style !== 'none') push(pick(['apology_' + g.apology_style], g.id + act + gi), ['apology']); continue; }
+        if (act.startsWith('ledger:')) { const id = act.split(':')[1]; if (!sentences.some((s) => s.ledger_id === id)) push(pick([id], g.id + act + gi), ['ledger'], { ledger_id: id }); continue; }
+        if (act === 'answer') { push(POOL.answer[0], ['answer'], { kb_ids: ['kb_1'] }); continue; }
+        push(pick([act + (act === 'acknowledge' && umbrella ? '_u' : ''), act], g.id + act + gi), [act]);
+      }
+      if (anchor && opKey !== 'anchor_first' && sentences.length < (g.sentences || 3)) {
+        sentences.splice(1, 0, { id: '', text: fill(POOL['anchor_' + anchor.type] ? POOL['anchor_' + anchor.type][hashNum(seed + g.id + 'anc') % POOL['anchor_' + anchor.type].length] : POOL.anchor_occasion[0]), acts: ['anchor'], anchor_ids: [anchor.id], kb_ids: [], ledger_id: null });
+        sentences.forEach((s, i) => (s.id = g.id + 's' + (i + 1)));
+      }
+      return { genome_id: g.id, sentences };
+    });
+    return { candidates };
+  }
+
+  function mockAudit(sentences, biz) {
+    return {
+      verdicts: sentences.map((s) => {
+        const t = lowerL(s.text, 'tr');
+        const strong = STRONG.tr.some((r) => { r.lastIndex = 0; return [...t.matchAll(r)].some((m) => !(/paylaş|ilet/.test(m[0]))); });
+        const shares = /paylaş|ilet/.test(t);
+        const commitment = strong ? (/(ikram|indirim|bizden|telafi|iade)/.test(t) ? 'offer' : 'promise') : shares ? 'assurance' : /bizden/.test(t) ? 'offer' : 'none';
+        return { id: s.id, commitment, approved_id: commitment === 'assurance' && biz.ledger.L1 && biz.ledger.L1.enabled ? 'L1' : null, admits_fault: /kabul edilemez|hatamız|ihmal/.test(t), blames_customer: false, negative_loaded: false, personal_data: false, evidence: commitment === 'none' ? '' : s.text.slice(0, 40) };
+      }),
+    };
+  }
+
+  function mockDecide(a, cands, biz, stars) {
+    const risky = RISK_KEYS.some((k) => (a.risks[k] || 0) >= 0.3);
+    const praiseMode = !isComplaint(a);
+    const decision = praiseMode && !risky && !(a.questions || []).length && (stars || 5) >= 4 ? 'AUTO' : 'DRAFT_ONLY';
+    return {
+      ranking: cands.map((c, i) => ({ id: c.genome_id, understanding: 5 - (i ? 1 : 0), specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: i === 0 ? 'Most specific and calm.' : 'Solid alternative.' })),
+      best: cands.length ? cands[0].genome_id : null, decision, analysis_gaps: [],
+      owner_notes: a.demands_commitment ? ['Müşteri geri ödeme veya telafi istiyor; yanıt bu konuyu kamuya açmadan özel kanala davet ediyor.'] : decision === 'AUTO' ? [] : ['Yanıtı okuyup onaylayın.'],
+      rationale: decision === 'AUTO' ? 'Olumlu ve risksiz bir yorum; yanıt tüm kilitlerden geçti.' : 'Olumsuz veya dikkat gerektiren bir yorum olduğu için yanıt işletme onayına bırakıldı.',
+    };
+  }
+
+  // ===========================================================================
+  // 6) Akış
+  // ===========================================================================
+  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'auto', 'draft', 'blocked', 'memory'];
+  const RANK = { AUTO: 0, DRAFT_ONLY: 1, BLOCKED: 2 };
+  const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
+
+  async function runComposer({ review, stars, settings, memory, apiKey, onEvent, signal }) {
+    const t0 = now();
+    const biz = settings.business, cfg = settings.composer;
+    const demo = !!settings.api.demoMode;
+    const ctx = { review, stars, demo, nodes: {}, totalCost: 0, calls: 0, reasons: [] };
+    for (const id of NODE_IDS) ctx.nodes[id] = { id, status: 'pending', calls: [], notes: [], ms: 0, cost: 0, output: null };
+    const emit = () => onEvent && onEvent(clone(ctx));
+    const set = (id, patch) => { Object.assign(ctx.nodes[id], patch); emit(); };
+    const mem = memoryView(memory || emptyMemory(), cfg);
+    const seed = review + '|' + stars + '|' + mem.replies.length;
+    const signals = QPL.runRules(review, stars, settings);
+    ctx.signals = signals;
+
+    async function call(node, role, schemaName, vars, mock, label) {
+      const r = settings.roles[role];
+      const system = r.system, user = render(r.user, vars);
+      const ts = now();
+      let res;
+      if (signal && signal.aborted) throw new Error('Durduruldu');
+      if (demo) {
+        await new Promise((ok) => setTimeout(ok, 350));
+        const parsed = mock();
+        const est = (s) => Math.ceil((s || '').length / 3.6);
+        res = { parsed, raw: JSON.stringify(parsed), modelReturned: r.model + ' (demo)', effortUsed: r.effort, usage: { input: est(system) + est(user), cached: Math.floor(est(system) * 0.8), output: est(JSON.stringify(parsed)) + 1500, reasoning: 1500 } };
+      } else {
+        res = await QPL.callOpenAI({ apiKey, settings, model: r.model, system, user, schemaName, schema: SCHEMAS[schemaName], effort: r.effort, signal });
+      }
+      const cost = QPL.costOf(r.model, res.usage, settings);
+      const n = ctx.nodes[node];
+      n.calls.push({ label: label || r.label, model: r.model, effort: res.effortUsed, system, user, parsed: res.parsed, usage: res.usage, cost, ms: now() - ts, modelReturned: res.modelReturned });
+      n.cost += cost; n.ms += now() - ts; ctx.totalCost += cost; ctx.calls++;
+      return res.parsed;
+    }
+
+    const finish = (outcome) => {
+      for (const id of NODE_IDS) if (ctx.nodes[id].status === 'pending') ctx.nodes[id].status = 'skipped';
+      ctx.outcome = outcome;
+      ctx.ms = now() - t0;
+      emit();
+      return ctx;
+    };
+
+    try {
+      // 1 · Analist
+      set('analyst', { status: 'running' });
+      const a = await call('analyst', 'analyst', 'understanding', { business_summary: QPL.businessSummary(biz), stars: stars || '-', review: signals.normalized || '(no text)' }, () => mockUnderstanding(review, stars, signals));
+      if (signals.injection) a.risks.manipulation = Math.max(a.risks.manipulation, 0.95);
+      if (signals.spam) a.risks.spam = Math.max(a.risks.spam, 0.9);
+      if (signals.specialPersonalData) a.risks.personal_data = Math.max(a.risks.personal_data, 0.92);
+      ctx.analysis = a;
+      const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
+      set('analyst', { status: 'done', output: a, notes: blockers.length ? ['Kesin risk: ' + blockers.map((k) => QPL.RISK_LABELS[k]).join(', ')] : [] });
+      if (blockers.length) {
+        ctx.reasons = blockers.map((k) => 'Kesin risk: ' + QPL.RISK_LABELS[k]);
+        set('blocked', { status: 'done', notes: ctx.reasons });
+        return finish('BLOCKED');
+      }
+
+      // 2 · Brif Motoru
+      set('brief', { status: 'running' });
+      const { brief, genomeCodes } = buildBrief(a, settings, mem, seed);
+      ctx.brief = brief;
+      ctx.genomeCodes = Object.fromEntries(brief.genomes.map((g, i) => [g.id, genomeCodes[i]]));
+      set('brief', { status: 'done', output: brief, notes: [`${brief.genomes.length} genom seçildi · ${brief.forbidden_terms.length} yasak kelime · ${brief.worn_phrases.length} yıpranmış ifade · bellekte ${mem.replies.length} yanıt`] });
+
+      const ledgerJSON = JSON.stringify(QPL.ledgerList(biz), null, 2);
+      const baseVars = { business: QPL.businessText(biz), kb: QPL.kbText(biz), stars: stars || '-', review: signals.normalized || '(no text)' };
+
+      // 3 · Yazar
+      set('writer', { status: 'running' });
+      const composed = await call('writer', 'writer', 'compose', Object.assign({ brief: JSON.stringify(brief, null, 2) }, baseVars), () => mockCompose(Object.assign({}, brief, { genomes: brief.genomes.map((g, i) => Object.assign({}, g, { code: genomeCodes[i] })) }), a, seed));
+      let candidates = (composed.candidates || []).map((c, ci) => ({ genome_id: c.genome_id || 'G' + (ci + 1), sentences: (c.sentences || []).map((s, si) => Object.assign({ acts: [], anchor_ids: [], kb_ids: [], ledger_id: null }, s, { id: (c.genome_id || 'G' + (ci + 1)) + 's' + (si + 1) })) }));
+      set('writer', { status: 'done', output: candidates });
+
+      const lockAll = (list) => list.map((c) => Object.assign(lockCandidate(c, { analysis: a, brief, settings, mem }), { genome_id: c.genome_id }));
+
+      let chosen = null, decision = null, verdicts = [], reports = [], round = 0, repaired = false;
+      while (true) {
+        round++;
+        // 4 · Kod kilitleri
+        set('locks', { status: 'running' });
+        reports = lockAll(candidates);
+        set('locks', { status: 'done', output: reports, notes: [`${round}. tur: ${reports.filter((r) => r.pass).length}/${reports.length} aday temiz`] });
+        const passing = reports.filter((r) => r.pass);
+
+        // 5a ∥ 5b · Kör Denetçi ve Karar Verici
+        if (passing.length) {
+          set('auditor', { status: 'running' }); set('decider', { status: 'running' });
+          const sentences = passing.flatMap((r) => r.candidate.sentences.map((s) => ({ id: s.id, text: s.text })));
+          const shuffled = sentences.slice().sort((x, y) => hashNum(seed + x.id) - hashNum(seed + y.id));
+          const candView = passing.map((r) => ({ id: r.genome_id, genome: ctx.genomeCodes[r.genome_id], text: bodyOf(r.candidate), lock_report: r.violations.length ? r.violations : 'clean', deleted_sentences: r.deleted }));
+          const [aud, dec] = await Promise.all([
+            call('auditor', 'auditor', 'audit', { ledger: ledgerJSON, sentences: JSON.stringify(shuffled, null, 2) }, () => mockAudit(shuffled, biz), round > 1 ? 'Kör Denetçi · 2. tur' : null)
+              .then((x) => { set('auditor', { status: 'done', output: x }); return x; }),
+            call('decider', 'decider', 'decide', Object.assign({ ledger: ledgerJSON, analysis: JSON.stringify(a, null, 2), candidates: JSON.stringify(candView, null, 2) }, baseVars), () => mockDecide(a, passing.map((r) => r.candidate), biz, stars), round > 1 ? 'Karar Verici · 2. tur' : null)
+              .then((x) => { set('decider', { status: 'done', output: x }); return x; }),
+          ]);
+          verdicts = aud.verdicts || [];
+          decision = dec;
+        } else {
+          ctx.nodes.auditor.notes.push(`${round}. tur: kilitten geçen aday yok`);
+          ctx.nodes.decider.notes.push(`${round}. tur: kilitten geçen aday yok`);
+        }
+
+        // 6 · Seçim
+        set('select', { status: 'running' });
+        const ledger = biz.ledger;
+        const auditIssues = (gid) => verdicts.filter((x) => x.id.startsWith(gid + 's')).filter((x) =>
+          !((x.commitment === 'none' || (x.approved_id && ledger[x.approved_id] && ledger[x.approved_id].enabled)) && !x.admits_fault && !x.blames_customer && !x.negative_loaded && !x.personal_data));
+        for (const r of reports) r.auditIssues = r.pass ? auditIssues(r.genome_id) : [];
+        if (decision) {
+          const okIds = (decision.ranking || []).filter((x) => x.understanding > 2 && x.restraint > 2).map((x) => x.id);
+          const order = decision.best ? [decision.best].concat(okIds.filter((x) => x !== decision.best)) : okIds;
+          chosen = order.map((id) => reports.find((r) => r.genome_id === id)).find((r) => r && r.pass && !r.auditIssues.length) || null;
+        }
+        set('select', { status: 'done', output: { chosen: chosen ? chosen.genome_id : null }, notes: [chosen ? `${chosen.genome_id} seçildi` : 'Kilitlerden ve denetçiden geçen aday yok'] });
+        if (chosen || repaired) break;
+
+        // Onarım: yalnızca ihlalli cümleler, bir kez
+        repaired = true;
+        set('repair', { status: 'running' });
+        const worst = (r) => r.violations.length + (r.auditIssues || []).length;
+        const base = reports.slice().sort((x, y) => worst(x) - worst(y))[0];
+        const problems = base.violations.map((v) => ({ sentence_id: v.id || null, rule: v.lock + ': ' + v.rule, hits: v.hits || [] }))
+          .concat((base.auditIssues || []).map((x) => ({ sentence_id: x.id, rule: 'Blind auditor: ' + [x.commitment !== 'none' && !x.approved_id ? 'unapproved ' + x.commitment : '', x.admits_fault ? 'admits fault' : '', x.negative_loaded ? 'negative loaded' : '', x.personal_data ? 'personal data' : ''].filter(Boolean).join(', '), hits: [x.evidence] })));
+        const repairBrief = Object.assign({}, brief, { genomes: brief.genomes.filter((g) => g.id === base.genome_id), repair: { candidate: base.candidate, violations: problems } });
+        const fixed = await call('repair', 'writer', 'compose', Object.assign({ brief: JSON.stringify(repairBrief, null, 2) }, baseVars), () => {
+          const m = mockCompose(Object.assign({}, repairBrief, { genomes: repairBrief.genomes.map((g) => Object.assign({}, g, { code: genomeCodes[brief.genomes.indexOf(g)] })) }), a, seed + '|repair');
+          return m;
+        }, 'Yazar · onarım modu');
+        const fc = (fixed.candidates || [])[0];
+        if (!fc) { set('repair', { status: 'error', notes: ['Onarım aday döndürmedi'] }); break; }
+        candidates = [{ genome_id: base.genome_id, sentences: fc.sentences.map((s, si) => Object.assign({ acts: [], anchor_ids: [], kb_ids: [], ledger_id: null }, s, { id: base.genome_id + 's' + (si + 1) })) }];
+        verdicts = []; decision = decision || null;
+        set('repair', { status: 'done', output: candidates[0], notes: [`${base.genome_id} için ${problems.length} ihlal düzeltilmeye gönderildi`] });
+      }
+
+      ctx.reports = reports;
+      ctx.decision = decision;
+      const fallback = chosen || reports.slice().sort((x, y) => (x.violations.length + (x.auditIssues || []).length) - (y.violations.length + (y.auditIssues || []).length))[0];
+      ctx.chosen = fallback ? fallback.genome_id : null;
+      ctx.cleanChoice = !!chosen;
+
+      // Karar: Karar Verici ile kesin kuralların en temkinlisi
+      let outcome = decision ? decision.decision : 'DRAFT_ONLY';
+      const why = [];
+      if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Hiçbir aday tüm kilitlerden temiz geçemedi; ihlaller taslakta işaretli'); }
+      const complaint = isComplaint(a);
+      const mild = !a.irony && !a.demands_commitment && (stars || 0) >= 3 && (a.complaints || []).every((c) => c.severity === 'low');
+      if (complaint && !(biz.autoMildCriticism && mild)) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Olumsuz veya karışık yorum: işletme onayı gerekir'); }
+      if (RISK_KEYS.some((k) => (a.risks[k] || 0) >= 0.3)) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Orta düzey risk'); }
+      if ((a.questions || []).length && outcome === 'AUTO' && !(fallback && fallback.candidate.sentences.some((s) => s.acts.includes('answer')))) { outcome = 'DRAFT_ONLY'; why.push('Cevaplanmamış soru'); }
+      if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
+      if (!fallback) outcome = 'BLOCKED';
+      ctx.reasons = why;
+
+      if (fallback && outcome !== 'BLOCKED') {
+        const body = bodyOf(fallback.candidate);
+        ctx.replyBody = body;
+        ctx.reply = body.replace(/\[\[CHANNEL\]\]/g, biz.channel || 'iletişim kanalımız') + (biz.signature ? ' — ' + biz.signature : '');
+      }
+      const outNode = { AUTO: 'auto', DRAFT_ONLY: 'draft', BLOCKED: 'blocked' }[outcome];
+      set(outNode, { status: 'done', notes: why });
+
+      // Bellek
+      if (ctx.replyBody && (outcome === 'AUTO' || cfg.recordDrafts)) {
+        const code = ctx.genomeCodes[ctx.chosen] || genomeCodes[0];
+        ctx.memory = remember(memory, ctx.replyBody, code);
+        set('memory', { status: 'done', notes: ['Yanıt ve genomu belleğe eklendi'] });
+      }
+      return finish(outcome);
+    } catch (e) {
+      const running = NODE_IDS.find((id) => ctx.nodes[id].status === 'running');
+      if (running) ctx.nodes[running].status = 'error';
+      ctx.error = e.message;
+      if (running) ctx.nodes[running].notes.push(e.message);
+      ctx.outcome = null;
+      ctx.ms = now() - t0;
+      emit();
+      throw e;
+    }
+  }
+
+  Object.assign(QPL, {
+    SCHEMAS, DIMS, NODE_IDS, runComposer, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
+    promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, isComplaint, bodyOf,
+    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide },
+  });
+})();

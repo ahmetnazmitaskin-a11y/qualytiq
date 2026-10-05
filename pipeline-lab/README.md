@@ -1,6 +1,6 @@
 # Qualytiq Pipeline Lab
 
-Qualytiq'in AI yorum yanıt şemalarını (pipeline) **OpenAI modelleriyle canlı test etmek, karşılaştırmak ve kişiselleştirmek** için masaüstü uygulaması. "AI Pipeline v2" ve "AI Yanıt Karar Politikası" belgelerindeki tasarımın çalışan hâlidir.
+Qualytiq **Kompozisyon Motoru**'nu OpenAI Luna 6 ile canlı test etmek için masaüstü uygulaması. "Qualytiq · Kompozisyon Motoru" belgesindeki sistemin çalışan hâlidir: vaat, aynılık ve sorunu tekrar etme sorunlarını kilitlerle çözer.
 
 ## Kurulum
 
@@ -25,45 +25,31 @@ npm run dist:mac   # macOS'ta çalıştırın → dist/ içinde .dmg
 
 | Ekran | Ne yapar |
 | --- | --- |
-| **Test** | Yorumu ve yıldızı girin, şemayı seçin, "Pipeline'dan geçir"e basın. Akış canlı ilerler: çalışan aşama mavi, biten yeşil, atlanan kesikli. Bir aşamaya tıklayınca sağ panelde gönderilen **sistem istemi**, **kullanıcı mesajı**, **ham ve ayrıştırılmış yanıt**, **token** ve **maliyet** görünür. Aynı panelin "Ayarlar" sekmesinden aşamanın modelini, effort'unu, çalışma koşulunu ve istemlerini anında değiştirirsiniz. Altta sonuç (AUTO / DRAFT_ONLY / BLOCKED), gerekçe kodları, maliyet dağılımı ve paket bazında aylık maliyet tahmini yer alır. |
-| **Karşılaştır** | Aynı yorumu seçtiğiniz şemaların hepsinden geçirip sonucu, yanıtı, maliyeti ve süreyi yan yana gösterir. |
-| **Şemalar** | 5 hazır şemayı düzenleyin veya kendi şemanızı kurun: aşama ekle/sil/sırala, model ve koşul seç, istemleri değiştir, JSON olarak dışa/içe aktar. |
-| **İşletme ayarları** | Kişiselleştirme: ton, hitap, uzunluk, teşekkür et, tekrar davet et, özür dile, emoji, imza, yasaklı/zorunlu ifadeler, özel talimat, bilgi bankası, onaylı örnek yanıtlar, otomatik yayın ayarları. Profilin isteme nasıl eklendiği önizlenir. |
-| **Gelişmiş ayarlar** | Model kimlikleri ve fiyatları, karar eşikleri, risk sözlüğü, çıktı filtresi, risk matrisi, tüm istemler tek yerde, API seçenekleri. |
-| **Geçmiş & maliyet** | Son 60 çalıştırma, toplam harcama, şema bazında ortalama maliyet/süre ve sonuç dağılımı. Bir satıra tıklayınca o çalıştırma Test ekranında yeniden açılır. |
+| **Test** | Yorumu ve yıldızı girin, "Çalıştır"a basın. Akış şeması Kompozisyon Motoru belgesindeki çizimin aynısıdır ve canlı ilerler: çalışan kutu yanıp söner, biten kutuda maliyet ve süre görünür, çalışmayan kutular soluklaşır. Bir kutuya tıklayınca istem, model yanıtı, brif, genomlar ve kilit raporu açılır. Altta sonuç, yanıt, Karar Verici'nin gerekçesi ve üç adayın kilit raporu yer alır. |
+| **Bellek** | Yayınlanan yanıtlar ve genomları, otomatik yıpranmış ifadeler ve son açılışlar. Aynı yorumu tekrar çalıştırdığınızda yanıtın farklı çıkmasını bellek sağlar. |
+| **İşletme** | Kanal ve imza (kod ekler), Söz Defteri (L1–L5), ton, hitap, ses, özür izni, cümle sayısı, otomatik yayın, yasaklı/zorunlu/kaçınılacak ifadeler, izinli türevler, bilgi bankası. |
+| **Modeller ve istemler** | Analist, Yazar (ve Onarım), Kör Denetçi ve Karar Verici için model, düşünme seviyesi ve istemler. Varsayılan: hepsi GPT-6 Luna, en yüksek düşünme (xhigh; desteklenmezse otomatik high). |
+| **Gelişmiş** | Model fiyatları, özgünlük eşikleri, platform klişe radarı, kesin risk eşikleri, API ayarları, demo modu. |
+| **Geçmiş** | Son 40 çalıştırma, maliyet ve 10.000 yorum tahmini. |
 
-## Hazır şema: Sade akış (yorum başına 3 model çağrısı)
+## Kompozisyon Motoru (yorum başına 4 Luna çağrısı)
 
-| Adım | Model | Ne zaman |
+| Adım | Kim | Ne yapar |
 | --- | --- | --- |
-| Girdi kontrolü | Kural | Her yorumda |
-| Analist | GPT-6 Luna | Her yorumda |
-| Yazar · olumlu | GPT-6 Luna | Metinsiz yüksek puan veya olumlu (az eleştirili), ironisiz, risksiz yorum |
-| Yazar · eleştiri | GPT-5.6 Terra | Eleştiri, memnuniyetsizlik, düşük puan, ironi, soru veya risk |
-| Otomatik kontrol | Kural | Taslak varsa |
-| Karar | GPT-5.6 Terra | Her yorumda; yorumu, analizi ve yanıtı birlikte okuyup AUTO / DRAFT_ONLY / BLOCKED kararı verir |
+| 1 · Analist | Luna 6 | Şikâyetler, müşterinin kelimeleri ve kökleri, nötr adlar, çapalar, talepler, 9 risk. Kesin riskte akış durur (BLOCKED). |
+| 2 · Brif Motoru | Kod | Belleğe en uzak 3 genom, Söz Defteri, yankı bütçesi, yıpranmış ifadeler, son açılışlar. |
+| 3 · Yazar | Luna 6 | Her genom için bir aday; her cümle eylem etiketli; [[CHANNEL]] koyar, imza yazmaz. |
+| 4 · Kod kilitleri | Kod | Söz, Yankı, Özgünlük ve işletme kuralları; zorunlu olmayan ihlalli cümle silinir. |
+| 5a · Kör Denetçi | Luna 6 | Yorumu görmeden yalnızca cümleleri okur; onaysız söz, teklif, güvence, kusur kabulü arar. |
+| 5b · Karar Verici | Luna 6 | Paralel; adayları 5 ölçütte puanlar ve AUTO / DRAFT_ONLY / BLOCKED kararı verir. |
+| 6 · Seçim | Kod | Kilitten ve denetçiden geçen en iyi aday; karar kesin kurallarla birleşir. |
+| Onarım | Luna 6 | Hiçbir aday geçmezse bir kez; yalnızca ihlalli cümleler yeniden yazılır. |
+| Bellek | Kod | Seçilen yanıt ve genomu kaydedilir. |
 
-Kesin kurallar (yapay zekâya talimat girişimi, spam, özel nitelikli veri, kritik risk, otomatik kontrol sorunu, otomatik yayın ayarları) karar modelinin önüne geçer; en kısıtlayıcı sonuç uygulanır.
-
-## Nasıl çalışır
-
-- Modeller yalnızca **sinyal ve taslak** üretir; **karar koddadır** (`src/engine.js` → `evaluatePolicy`).
-- Risk puanları "yapışkandır": bir aşama riski yükseltebilir, düşüremez; yalnızca hakem gerekçeyle düşürebilir.
-- Her taslak, kural tabanlı **olgu doğrulama ve çıktı filtresinden** geçer (bilgi bankası dışı sayı/saat, indirim/iade vaadi, bağlantı, telefon, rakip adı, yasaklı ifade, imza). Sorun varsa bir kez yeniden yazdırılır.
-- Aşama koşulları: Her zaman, Yükseltildiyse, Gri bölgedeyse, AUTO adayıysa, Taslak varsa, Engellenmediyse… Aşama yalnızca tüm koşulları sağlanırsa çalışır.
-- İstemlerde kullanılabilen değişkenler: `{{business}} {{kb}} {{examples}} {{review}} {{stars}} {{signals}} {{analysis}} {{draft}} {{candidates}} {{feedback}} {{draft_rule}} {{n}} {{perspective}}`.
-- Çağrılar OpenAI Chat Completions API'sine `response_format: json_schema (strict)` ile gider. Maliyet, yanıttaki `usage` alanından (önbellekli token dahil) ve Ayarlar'daki fiyat tablosundan hesaplanır.
+Kod: `src/composer.js` (motor ve kilitler), `src/presets.js` (istemler ve varsayılanlar), `src/app.js` (arayüz).
 
 ## Önemli notlar
 
-- **Model kimlikleri ve fiyatlar:** Varsayılanlar `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-astra` (ve eski GPT-5.6 modelleri) ile arama sonuçlarından derlenen fiyatlardır. Kullanmadan önce OpenAI fiyat sayfasından teyit edin; hesabınızda kimlik farklıysa Gelişmiş ayarlar > Modeller'den değiştirin.
-- Bir model `reasoning_effort` parametresini desteklemezse Gelişmiş ayarlar > API'den kapatın.
-- Ayarlar, şemalar ve geçmiş bu bilgisayarda yerel olarak saklanır.
-
-## Test
-
-```bash
-npm test
-```
-
-Sahte bir OpenAI sunucusuyla istek biçimini, JSON şemalarının strict uyumluluğunu, maliyet hesabını ve karar politikasını doğrular; gerçek API çağrılmaz.
+- **Model kimliği ve fiyatlar:** `gpt-6-luna` ve fiyatları doğrulanmadı. Hesabınızda kimlik farklıysa Gelişmiş > Modeller'den değiştirin.
+- **Demo modu:** Anahtarsız çalışır; model yanıtları basit şablonlarla simüle edilir, kilitler ve bellek gerçek çalışır.
+- `npm test` motoru sahte bir OpenAI sunucusuyla dener: çağrı sırası, kör denetçinin yorumu görmemesi, vaadin yakalanması, bellek ve xhigh geri düşüşü.

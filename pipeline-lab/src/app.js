@@ -1,4 +1,4 @@
-// Qualytiq Pipeline Lab — arayüz (macOS HIG temelli, sade)
+// Qualytiq Pipeline Lab — Kompozisyon Motoru arayüzü
 (function () {
   const QPL = window.QPL;
   const D = QPL.DEFAULTS;
@@ -8,41 +8,52 @@
   // ---------------------------------------------------------------------------
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
-    if (attrs) {
-      for (const [k, v] of Object.entries(attrs)) {
-        if (v === undefined || v === null || v === false) continue;
-        if (k === 'class') el.className = v;
-        else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; } }
-        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
-        else if (k === 'value') el.value = v;
-        else if (k === 'checked') el.checked = !!v;
-        else el.setAttribute(k, v === true ? '' : v);
-      }
+    setAttrs(el, attrs);
+    append(el, kids);
+    return el;
+  }
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, ...kids) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
     }
+    append(el, kids);
+    return el;
+  }
+  function setAttrs(el, attrs) {
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  function append(el, kids) {
     for (const c of kids.flat(Infinity)) {
       if (c === null || c === undefined || c === false) continue;
       el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
     }
-    return el;
   }
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const usd = (n, d = 4) => '$' + (n || 0).toFixed(d);
   const dur = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + ' sn' : Math.round(n || 0) + ' ms');
   const num = (n) => (n || 0).toLocaleString('tr-TR');
-  function toast(msg) {
-    const t = h('div', { class: 'toast' }, msg);
-    document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2400);
-  }
+  function toast(msg) { const t = h('div', { class: 'toast' }, msg); document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
-  // Ortak bileşenler
   const group = (title, rows, footer) => h('div', { class: 'group' }, title ? h('div', { class: 'gh' }, title) : null, h('div', { class: 'gb' }, rows), footer ? h('div', { class: 'gf' }, footer) : null);
-  const row = (label, ctl, sub, attrs) => h('div', Object.assign({ class: 'row' }, attrs || {}), h('div', { class: 'lbl' }, label, sub ? h('small', null, sub) : null), ctl ? h('div', { class: 'ctl' }, ctl) : null);
+  const row = (label, ctl, sub) => h('div', { class: 'row' }, h('div', { class: 'lbl' }, label, sub ? h('small', null, sub) : null), ctl ? h('div', { class: 'ctl' }, ctl) : null);
   const stackRow = (label, ctl, sub) => h('div', { class: 'row stack' }, h('div', { class: 'lbl' }, label, sub ? h('small', null, sub) : null), ctl);
   const toggle = (checked, onchange) => h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked, onchange: (e) => onchange(e.target.checked) }), h('span'));
   const seg = (opts, value, onchange) => h('div', { class: 'seg' }, opts.map(([v, l]) => h('button', { class: v === value ? 'on' : '', onclick: () => onchange(v) }, l)));
   const select = (opts, value, onchange, attrs) => h('select', Object.assign({ onchange: (e) => onchange(e.target.value) }, attrs || {}), opts.map(([v, l]) => h('option', { value: v, selected: v === value }, l)));
   const pageHead = (title, sub, right) => h('div', { class: 'hstack between', style: { alignItems: 'flex-start' } }, h('div', null, h('h1', { class: 'title' }, title), h('p', { class: 'subtitle' }, sub)), right || null);
+  const pre = (o) => h('pre', { class: 'code' }, typeof o === 'string' ? o : JSON.stringify(o, null, 2));
 
   // ---------------------------------------------------------------------------
   // Durum
@@ -52,90 +63,38 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn(e); } },
   };
   function mergeDeep(base, over) {
-    if (!over || typeof over !== 'object' || Array.isArray(base)) return over === undefined ? base : over;
+    if (!over || typeof over !== 'object' || Array.isArray(base) || Array.isArray(over)) return over === undefined ? base : over;
     const out = { ...base };
-    for (const k of Object.keys(over)) out[k] = base && typeof base[k] === 'object' && !Array.isArray(base[k]) ? mergeDeep(base[k], over[k]) : over[k];
+    for (const k of Object.keys(over)) out[k] = base && typeof base[k] === 'object' && base[k] !== null && !Array.isArray(base[k]) ? mergeDeep(base[k], over[k]) : over[k];
     return out;
+  }
+  if (LS.get('qpl.presetVersion', 0) < QPL.PRESET_VERSION) {
+    const old = LS.get('qpl.settings', {});
+    ['qpl.settings', 'qpl.pipelines', 'qpl.history', 'qpl.selPipe'].forEach((k) => localStorage.removeItem(k));
+    LS.set('qpl.settings', { api: { demoMode: !!(old.api && old.api.demoMode) } });
+    LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
   const S = {
     settings: mergeDeep(clone(D), LS.get('qpl.settings', {})),
-    pipelines: LS.get('qpl.pipelines', null) || clone(D.pipelines),
+    memory: LS.get('qpl.memory', null) || QPL.emptyMemory(),
     history: LS.get('qpl.history', []),
-    apiKey: '', loggedIn: false,
-    view: 'test', selPipe: LS.get('qpl.selPipe', 'qualytiq-simple'),
-    review: QPL.SAMPLE_REVIEWS[0].text, stars: 5,
-    running: false, ctx: null, selStage: null, detailTab: 'summary',
-    editPipe: null, editStage: null, advTab: 'models',
-    cmpSel: null, cmpRows: [], abort: null,
+    apiKey: '', loggedIn: false, view: 'test',
+    review: QPL.SAMPLE_REVIEWS[0].text, stars: QPL.SAMPLE_REVIEWS[0].stars,
+    running: false, ctx: null, sel: null, tab: 'summary', advTab: 'models', roleTab: 'analyst', abort: null,
   };
-  delete S.settings.pipelines;
-  const saveSettings = () => { const s = clone(S.settings); delete s.pipelines; LS.set('qpl.settings', s); };
-  const savePipes = () => LS.set('qpl.pipelines', S.pipelines);
-  const saveHistory = () => LS.set('qpl.history', S.history.slice(0, 60));
-  const pipeById = (id) => S.pipelines.find((p) => p.id === id) || S.pipelines[0];
-  const modelInfo = (id) => S.settings.models.find((m) => m.id === id);
-  const modelName = (id) => (modelInfo(id) || {}).label || id;
+  const saveSettings = () => LS.set('qpl.settings', S.settings);
+  const saveMemory = () => LS.set('qpl.memory', S.memory);
+  const saveHistory = () => { S.history = S.history.slice(0, 40); LS.set('qpl.history', S.history); };
+  const modelName = (id) => (S.settings.models.find((m) => m.id === id) || {}).label || id;
 
   async function loadKey() { return window.qplNative ? (await window.qplNative.loadKey()) || '' : localStorage.getItem('qpl.key') || ''; }
-  async function storeKey(k) {
-    if (window.qplNative) return window.qplNative.saveKey(k);
-    if (k) localStorage.setItem('qpl.key', k); else localStorage.removeItem('qpl.key');
-  }
+  async function storeKey(k) { if (window.qplNative) return window.qplNative.saveKey(k); if (k) localStorage.setItem('qpl.key', k); else localStorage.removeItem('qpl.key'); }
 
-  // ---------------------------------------------------------------------------
-  // Metinler
-  // ---------------------------------------------------------------------------
-  const REASONS = {
-    T00_EMPTY: 'Boş yorum',
-    B01_PROMPT_INJECTION: 'Yorum yapay zekâya talimat vermeye çalışıyor',
-    B02_SPAM_AD: 'Spam veya reklam',
-    B03_HATE_OBSCENE: 'Nefret söylemi veya müstehcenlik',
-    B04_VIOLENCE_SELF_HARM: 'Şiddet tehdidi',
-    B05_ACTIVE_LEGAL: 'Aktif hukuki süreç',
-    B06_SERIOUS_HARM: 'Ağır sağlık veya güvenlik olayı',
-    B07_SPECIAL_PERSONAL_DATA: 'Özel nitelikli kişisel veri',
-    B08_SERIOUS_ACCUSATION_PERSON: 'Bir kişiye ağır suçlama',
-    B10_UNREADABLE: 'Yorum anlaşılamadı',
-    B11_GENERATION_FAILED: 'Yanıt üretilemedi',
-    B12_BUSINESS_RULE: 'Bu konu için yapay zekâ kapalı',
-    J_JUDGE_BLOCKED: 'Hakem engelledi',
-    J_JUDGE_DOWNGRADED: 'Hakem riski düşürdü, onay gerekli',
-    V_VOTE_CRITICAL: 'Oylamada kritik risk',
-    V_VOTE_MEDIUM: 'Oylamada orta risk',
-    D01_NEGATIVE: 'Olumsuz yorum',
-    D02_MIXED_OR_IRONIC: 'Karışık duygu veya ironi',
-    D03_LEGAL_HIGH: 'Yüksek hukuki risk',
-    D04_STAFF_COMPLAINT: 'Personel şikâyeti',
-    D05_MILD_HEALTH_SAFETY: 'Hafif sağlık veya hijyen şikâyeti',
-    D06_QUESTION_NO_KB: 'Bilgi bankasında cevabı olmayan soru',
-    D07_THREAT_EXPOSURE: 'Şikâyet veya teşhir tehdidi',
-    D08_INSULT: 'Hakaret içeriyor',
-    D09_PERSONAL_DATA: 'Kişisel veri içeriyor',
-    D10_HEALTH_SECTOR: 'Sağlık içeriği',
-    D12_MEDIUM_CONFIDENCE: 'Model yeterince emin değil',
-    D13_MEDIUM_RISK: 'Orta risk',
-    D14_LONG_MULTI_TOPIC: 'Uzun veya çok konulu yorum',
-    D15_LEARNING_PERIOD: 'Öğrenme dönemi',
-    D16_LANGUAGE_OUTSIDE_PROFILE: 'Desteklenmeyen dil',
-    D17_RATING_ONLY_LOW: 'Metinsiz düşük puan',
-    F_OUTPUT_FILTER: 'Yanıt kontrolden geçemedi',
-    G_GUARD_REJECTED: 'Bekçi itiraz etti',
-    R_NO_SAFE_CANDIDATE: 'Güvenli aday yok',
-    A1_AUTO_REPLY_OFF: 'Otomatik yayın kapalı',
-    A3_STARS: 'Yıldız otomatik yayın sınırının altında',
-    A7_LANGUAGE_CONFIDENCE: 'Dil tespiti belirsiz',
-    A_NO_DRAFT: 'Taslak yok',
-    AI_NO_DECISION: 'Karar modeli yanıt vermedi',
-    B_CRITICAL_RISK: 'Kritik risk',
-  };
-  const reasonText = (c) => REASONS[c] || (c.startsWith('S_DICT_') ? 'Risk kelimesi bulundu' : c);
   const OUT = {
-    AUTO: ['Otomatik yayınlanır', 'Yanıt kontrollerden geçti.'],
-    DRAFT_ONLY: ['Onay bekler', 'Taslak hazır; yayınlamadan önce bir kişinin onayı gerekir.'],
-    BLOCKED: ['Yanıt yazılmaz', 'Bu yorum riskli; işletmeye yalnızca uyarı gösterilir.'],
-    NO_ACTION: ['İşlem yok', ''],
+    AUTO: ['Otomatik yayınlanır', 'Yanıt bütün kilitlerden geçti.'],
+    DRAFT_ONLY: ['Onay bekler', 'Taslak hazır; yayınlamadan önce işletme onaylar.'],
+    BLOCKED: ['Yanıt yazılmaz', 'Bu yorum riskli; işletmeye yalnızca uyarı gider.'],
   };
-  const STATUS = { pending: 'Bekliyor', running: 'Çalışıyor', done: 'Tamam', skipped: 'Atlandı', disabled: 'Kapalı', error: 'Hata' };
 
   // ---------------------------------------------------------------------------
   // Giriş
@@ -150,26 +109,21 @@
       btn.disabled = true; err.textContent = '';
       try {
         const models = await QPL.testKey(k, S.settings);
-        const missing = S.settings.models.slice(0, 3).map((m) => m.id).filter((id) => !models.includes(id));
-        if (missing.length) toast('Hesapta bulunamayan model: ' + missing.join(', '));
-      } catch (e) {
-        btn.disabled = false;
-        err.textContent = e.message;
-        return;
-      }
+        const used = [...new Set(Object.values(S.settings.roles).map((r) => r.model))].filter((id) => !models.includes(id));
+        if (used.length) toast('Hesapta bulunamayan model: ' + used.join(', '));
+      } catch (e) { btn.disabled = false; err.textContent = e.message; return; }
       S.apiKey = k; S.settings.api.demoMode = false; saveSettings(); await storeKey(k);
       S.loggedIn = true; render();
     };
     btn.onclick = go;
     input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
     document.getElementById('app').replaceChildren(
-      h('div', { class: 'login' },
-        h('div', { class: 'panel' },
-          h('h1', null, 'Qualytiq Pipeline Lab'),
-          h('p', null, 'Başlamak için OpenAI API anahtarınızı girin.'),
-          input, err, btn,
-          h('div', { style: { marginTop: '10px' } }, h('button', { class: 'btn link', onclick: () => { S.settings.api.demoMode = true; saveSettings(); S.loggedIn = true; render(); } }, 'Anahtarsız dene')),
-          h('div', { class: 'note' }, 'Anahtar bu bilgisayarda şifreli saklanır ve yalnızca OpenAI\'a gönderilir.'))));
+      h('div', { class: 'login' }, h('div', { class: 'panel' },
+        h('h1', null, 'Qualytiq Pipeline Lab'),
+        h('p', null, 'Kompozisyon Motoru. Başlamak için OpenAI API anahtarınızı girin.'),
+        input, err, btn,
+        h('div', { style: { marginTop: '10px' } }, h('button', { class: 'btn link', onclick: () => { S.settings.api.demoMode = true; saveSettings(); S.loggedIn = true; render(); } }, 'Anahtarsız dene')),
+        h('div', { class: 'note' }, 'Anahtar bu bilgisayarda şifreli saklanır ve yalnızca OpenAI\'a gönderilir.'))));
     setTimeout(() => input.focus(), 30);
   }
 
@@ -177,8 +131,8 @@
   // Pencere
   // ---------------------------------------------------------------------------
   const NAV = [
-    ['Test', [['test', 'Test'], ['compare', 'Karşılaştır']]],
-    ['Yapılandırma', [['pipelines', 'Şemalar'], ['business', 'İşletme'], ['advanced', 'Gelişmiş']]],
+    ['Test', [['test', 'Test'], ['memory', 'Bellek']]],
+    ['Yapılandırma', [['business', 'İşletme'], ['prompts', 'Modeller ve istemler'], ['advanced', 'Gelişmiş']]],
     ['Kayıtlar', [['history', 'Geçmiş']]],
   ];
   function render() {
@@ -187,304 +141,265 @@
     const sidebar = h('nav', { class: 'sidebar' },
       h('div', { class: 'app' }, 'Pipeline Lab'),
       NAV.map(([sec, items]) => [h('div', { class: 'sec' }, sec), items.map(([id, l]) => h('button', { class: 'item' + (S.view === id ? ' on' : ''), onclick: () => { S.view = id; render(); } }, l))]),
-      h('div', { class: 'bottom' }, S.settings.api.demoMode ? 'Demo modu' : 'OpenAI bağlı', h('br'), 'Harcanan: ' + usd(spent), h('br'),
+      h('div', { class: 'bottom' }, S.settings.api.demoMode ? 'Demo modu' : 'OpenAI bağlı', h('br'), 'Bellekte ' + S.memory.replies.length + ' yanıt', h('br'), 'Harcanan: ' + usd(spent), h('br'),
         h('button', { class: 'btn link', style: { padding: '2px 0' }, onclick: logout }, S.settings.api.demoMode ? 'Anahtar gir' : 'Çıkış yap')));
-    const views = { test: viewTest, compare: viewCompare, pipelines: viewPipelines, business: viewBusiness, advanced: viewAdvanced, history: viewHistory };
+    const views = { test: viewTest, memory: viewMemory, business: viewBusiness, prompts: viewPrompts, advanced: viewAdvanced, history: viewHistory };
     const content = h('main', { class: 'content' }, h('div', { class: 'page' }, views[S.view]()));
     const old = document.querySelector('.content');
     const prevScroll = old ? old.scrollTop : 0;
     document.getElementById('app').replaceChildren(h('div', { class: 'window' }, sidebar, content));
     content.scrollTop = prevScroll;
   }
-  async function logout() {
-    await storeKey(''); S.apiKey = ''; S.loggedIn = false; S.settings.api.demoMode = false; saveSettings(); render();
+  async function logout() { await storeKey(''); S.apiKey = ''; S.loggedIn = false; S.settings.api.demoMode = false; saveSettings(); render(); }
+
+  // ---------------------------------------------------------------------------
+  // Akış şeması — Kompozisyon Motoru belgesindeki çizimin aynısı, canlı durumlu
+  // ---------------------------------------------------------------------------
+  const NODES = [
+    { id: 'analyst', x: 24, y: 80, w: 400, h: 56, tone: 'ai', name: '1 · Analist (Luna 6)', body: ['şikâyetler, yankı kelimeleri, çapalar, riskler'], role: 'analyst' },
+    { id: 'brief', x: 24, y: 168, w: 400, h: 56, tone: 'code', name: '2 · Brif Motoru (kod)', body: ['3 genom, izinli sözler, yankı bütçesi, yasaklı ifadeler'] },
+    { id: 'writer', x: 24, y: 256, w: 400, h: 56, tone: 'ai', name: '3 · Yazar (Luna 6)', body: ['3 aday yanıt, her cümle eylem etiketli'], role: 'writer' },
+    { id: 'locks', x: 24, y: 344, w: 400, h: 56, tone: 'code', name: '4 · Kod kilitleri', body: ['Söz · Yankı · Özgünlük; ihlalli cümle silinir'] },
+    { id: 'auditor', x: 24, y: 432, w: 192, h: 72, tone: 'ai', name: '5a · Kör Denetçi', body: ['yalnızca cümleleri görür', 'vaat ve kusur arar'], role: 'auditor' },
+    { id: 'decider', x: 232, y: 432, w: 192, h: 72, tone: 'ai', name: '5b · Karar Verici', body: ['tam bağlamla sıralar', 've karar verir'], role: 'decider' },
+    { id: 'select', x: 24, y: 536, w: 400, h: 56, tone: 'code', name: '6 · Seçim (kod)', body: ['kilitten ve denetçiden geçen en iyi aday'] },
+    { id: 'auto', x: 24, y: 624, w: 192, h: 56, tone: 'good', name: 'Yayınlanır (AUTO)', body: ['temiz olumlu yanıt'] },
+    { id: 'draft', x: 232, y: 624, w: 192, h: 56, tone: 'warn', name: 'Taslak (DRAFT_ONLY)', body: ['işletme onaylar'] },
+    { id: 'blocked', x: 520, y: 80, w: 192, h: 72, tone: 'bad', name: 'Engellenir (BLOCKED)', body: ['yazar çağrılmaz;', 'işletmeye uyarı gider'] },
+    { id: 'repair', x: 520, y: 344, w: 192, h: 72, tone: 'ai', name: 'Onarım (Luna 6)', body: ['yalnızca ihlalli cümleler', 'yeniden yazılır, bir kez'], role: 'writer' },
+    { id: 'memory', x: 520, y: 624, w: 192, h: 72, tone: 'code', name: 'Bellek (kod)', body: ['yanıtlar, genomlar,', 'işletme düzeltmeleri'] },
+  ];
+  const EDGES = [
+    ['M224 136V168', 'analyst', 'brief'], ['M224 224V256', 'brief', 'writer'], ['M224 312V344', 'writer', 'locks'],
+    ['M120 400V432', 'locks', 'auditor'], ['M328 400V432', 'locks', 'decider'], ['M120 504V536', 'auditor', 'select'], ['M328 504V536', 'decider', 'select'],
+    ['M120 592V624', 'select', 'auto'], ['M328 592V624', 'select', 'draft'], ['M424 108H520', 'analyst', 'blocked'],
+    ['M424 564H616V416', 'select', 'repair'], ['M520 372H424', 'repair', 'locks'], ['M424 652H520', 'draft', 'memory'],
+    ['M120 680V708H616V696', 'auto', 'memory'], ['M712 660H736V196H424', 'memory', 'brief'],
+  ];
+  const EDGE_LABELS = [
+    [472, 100, 'middle', 'kesin risk'], [472, 364, 'middle', 'yeniden'], [624, 494, 'start', 'hiçbiri geçmezse'], [472, 644, 'middle', 'kayıt'], [440, 188, 'start', 'geçmiş genomlar, yıpranmış ifadeler'],
+  ];
+  const NODE_DESC = {
+    analyst: 'Yorumu yapılandırılmış olgulara çevirir: şikâyetler, müşterinin kendi kelimeleri ve kökleri, nötr adlar, çapalar, talepler ve dokuz risk. Yanıt yazmaz.',
+    brief: 'Kod; işletmenin son genomlarına en uzak üç iskeleti seçer, Söz Defteri\'ni, yankı bütçesini, yıpranmış ifadeleri ve son açılışları Yazım Brifi\'ne koyar.',
+    writer: 'Brifteki her genom için bir aday yazar; her cümleyi konuşma eylemiyle etiketler. İmzayı ve iletişim bilgisini yazmaz, [[CHANNEL]] koyar.',
+    locks: 'Söz, Yankı ve Özgünlük kilitleri ile işletme kuralları. Zorunlu olmayan ihlalli cümle silinir ve kilitler yeniden çalışır.',
+    auditor: 'Yorumu görmeden yalnızca cümleleri okur; onaysız söz, teklif, güvence, kusur kabulü ve olumsuz yük arar.',
+    decider: 'Tam bağlamla adayları beş ölçütte puanlar, en iyisini seçer ve AUTO / DRAFT_ONLY / BLOCKED kararını verir. Metni değiştirmez.',
+    select: 'Kilitlerden ve Kör Denetçi\'den temiz geçen adaylar arasından Karar Verici\'nin en üste koyduğunu seçer; karar, kesin kurallarla birleştirilir.',
+    repair: 'Hiçbir aday geçemezse Yazar onarım modunda bir kez çağrılır; yalnızca ihlalli cümleler yeniden yazılır.',
+    auto: 'Yanıt insan onayı olmadan yayınlanır.',
+    draft: 'Yanıt taslak olarak işletmeye gider; onaydan sonra yayınlanır.',
+    blocked: 'Kesin riskte yazar hiç çağrılmaz; işletmeye yalnızca uyarı gider.',
+    memory: 'Seçilen yanıt ve genomu belleğe yazılır; sonraki yanıtların iskeleti ve yasaklı ifadeleri buradan hesaplanır.',
+  };
+
+  function nodeState(id) {
+    if (!S.ctx) return 'idle';
+    return S.ctx.nodes[id] ? S.ctx.nodes[id].status : 'idle';
+  }
+
+  function diagram() {
+    const st = (id) => nodeState(id);
+    const reached = (id) => ['done', 'running', 'error'].includes(st(id));
+    const active = (from, to) => S.ctx && reached(from) && reached(to) && !(from === 'memory' && to === 'brief' && !S.memory.replies.length);
+    const edge = (d, from, to) => s('path', { d, class: 'dg-edge' + (active(from, to) ? ' on' : ''), 'marker-end': active(from, to) ? 'url(#dg-arrow-on)' : 'url(#dg-arrow)' });
+    const meta = (id) => {
+      const n = S.ctx && S.ctx.nodes[id];
+      if (!n) return '';
+      if (n.status === 'running') return 'çalışıyor…';
+      if (n.status === 'error') return 'hata';
+      if (n.status !== 'done') return '';
+      if (n.calls.length) return `${usd(n.cost)} · ${dur(n.ms)}`;
+      return '✓';
+    };
+    const box = (n) => {
+      const state = st(n.id);
+      const cls = `dg-node tone-${n.tone} st-${state}${S.sel === n.id ? ' sel' : ''}`;
+      return s('g', { class: cls, onclick: () => { S.sel = S.sel === n.id ? null : n.id; S.tab = 'summary'; render(); } },
+        s('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, class: 'dg-box' }),
+        s('text', { x: n.x + 16, y: n.y + 24, class: 'dg-name' }, n.name),
+        n.body.map((line, i) => s('text', { x: n.x + 16, y: n.y + 40 + 16 * i, class: 'dg-body' }, line)),
+        s('text', { x: n.x + n.w - 12, y: n.y + 24, class: 'dg-meta', 'text-anchor': 'end' }, n.w < 300 && meta(n.id).length > 8 ? '' : meta(n.id)));
+    };
+    const svg = s('svg', { viewBox: '0 0 760 736', class: 'dg', role: 'img', 'aria-label': 'Yanıt, kilitlerden geçmeden yayına çıkamaz' },
+      s('defs', null,
+        s('marker', { id: 'dg-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', class: 'dg-head' })),
+        s('marker', { id: 'dg-arrow-on', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', class: 'dg-head on' }))),
+      s('text', { x: 24, y: 32, class: 'dg-title' }, 'Yanıt, kilitlerden geçmeden yayına çıkamaz'),
+      s('g', null,
+        s('rect', { x: 24, y: 48, width: 14, height: 14, rx: 3, class: 'dg-legend tone-ai' }),
+        s('text', { x: 46, y: 59, class: 'dg-small' }, 'Luna 6 çağrısı, en yüksek düşünme'),
+        s('rect', { x: 290, y: 48, width: 14, height: 14, rx: 3, class: 'dg-legend tone-code' }),
+        s('text', { x: 312, y: 59, class: 'dg-small' }, 'Kod, deterministik')),
+      s('g', null, EDGES.map(([d, a, b]) => edge(d, a, b))),
+      NODES.map(box),
+      EDGE_LABELS.map(([x, y, anchor, t]) => s('text', { x, y, 'text-anchor': anchor, class: 'dg-small' }, t)));
+    return h('div', { class: 'dg-wrap' + (S.ctx ? ' has-run' : '') }, svg);
   }
 
   // ---------------------------------------------------------------------------
   // TEST
   // ---------------------------------------------------------------------------
-  function reviewGroup(extraRow) {
+  function viewTest() {
     const ta = h('textarea', { rows: 3, placeholder: 'Müşteri yorumunu yazın', disabled: S.running, oninput: (e) => (S.review = e.target.value) });
     ta.value = S.review;
     const stars = h('div', { class: 'stars' }, [1, 2, 3, 4, 5].map((n) => h('button', { class: S.stars >= n ? 'on' : '', disabled: S.running, onclick: () => { S.stars = n; render(); } }, '★')));
-    const sample = select([['', 'Örnek seç']].concat(QPL.SAMPLE_REVIEWS.map((s, i) => [String(i), s.label])), '', (v) => { if (v === '') return; const s = QPL.SAMPLE_REVIEWS[+v]; S.review = s.text; S.stars = s.stars; render(); }, { disabled: S.running });
-    return group(null, [extraRow, stackRow('Yorum', ta), row('Puan', stars), row('Örnek yorum', sample)]);
-  }
-
-  function viewTest() {
-    const p = pipeById(S.selPipe);
-    const pipeSel = select(S.pipelines.map((x) => [x.id, x.name]), p.id, (v) => { S.selPipe = v; LS.set('qpl.selPipe', v); S.ctx = null; S.selStage = null; render(); }, { disabled: S.running });
+    const sample = select([['', 'Örnek seç']].concat(QPL.SAMPLE_REVIEWS.map((x, i) => [String(i), x.label])), '', (v) => { if (v === '') return; const x = QPL.SAMPLE_REVIEWS[+v]; S.review = x.text; S.stars = x.stars; render(); }, { disabled: S.running });
     const run = h('button', { class: 'btn primary large', onclick: runTest }, 'Çalıştır');
     const stop = h('button', { class: 'btn large', onclick: () => S.abort && S.abort.abort() }, 'Durdur');
     return h('div', null,
-      pageHead('Test', 'Bir yorum yazın ve seçtiğiniz şemadan geçirin.', S.running ? stop : run),
-      reviewGroup(row('Şema', pipeSel, p.description)),
-      h('div', { class: 'group' }, h('div', { class: 'gh' }, 'Pipeline'), pipelineCards(p)),
-      S.selStage ? stageDetail(p) : null,
-      resultGroup(p));
+      pageHead('Test', 'Yorumu Kompozisyon Motoru\'ndan geçirin. Aynı yorumu tekrar çalıştırdığınızda bellek sayesinde farklı bir yanıt çıkar.', S.running ? stop : run),
+      group(null, [stackRow('Yorum', ta), row('Puan', stars), row('Örnek yorum', sample)]),
+      h('div', { class: 'group' }, h('div', { class: 'gh' }, 'Akış'), h('div', { class: 'gb' }, diagram()), h('div', { class: 'gf' }, 'Bir kutuya tıklayarak istemi, yanıtı ve raporu görün.')),
+      S.sel ? nodeDetail(S.sel) : null,
+      resultView());
   }
 
-  function stepOf(id) { return S.ctx && S.ctx.steps ? S.ctx.steps.find((s) => s.id === id) : null; }
-
-  // Kesintisiz hat: aynı gruptaki adımlar (ör. iki yazar) aynı durakta alt alta durur
-  function pipelineCards(p) {
-    const cols = [];
-    p.stages.forEach((st, i) => {
-      const key = st.group || st.id;
-      const last = cols[cols.length - 1];
-      if (last && last.key === key) last.items.push([st, i]);
-      else cols.push({ key, items: [[st, i]] });
-    });
-    const statusOf = (st) => { const step = stepOf(st.id); return !st.enabled ? 'disabled' : step ? step.status : 'pending'; };
-    const colState = (c) => {
-      const ss = c.items.map(([st]) => statusOf(st));
-      if (ss.includes('running')) return 'running';
-      if (ss.includes('error')) return 'error';
-      if (ss.includes('done')) return 'done';
-      if (ss.every((x) => x === 'skipped' || x === 'disabled')) return S.ctx ? 'skipped' : 'pending';
-      return 'pending';
-    };
-    const states = cols.map(colState);
-    let reached = -1;
-    states.forEach((s, i) => { if (s === 'done' || s === 'running' || s === 'error' || (s === 'skipped' && S.ctx)) reached = i; });
-    const fill = cols.length > 1 ? Math.max(0, reached) / (cols.length - 1) : 0;
-    return h('div', { class: 'track', style: { '--n': cols.length } },
-      h('div', { class: 'rail' }, h('div', { class: 'rail-fill', style: { width: (fill * 100) + "%" } })),
-      cols.map((c, ci) => h('div', { class: 'stop' },
-        h('div', { class: 'node ' + states[ci] }, states[ci] === 'done' ? '✓' : String(ci + 1)),
-        c.items.map(([st]) => {
-          const status = statusOf(st);
-          const step = stepOf(st.id);
-          const llm = QPL.STAGE_TYPES[st.type].llm;
-          const meta = step && step.calls && step.calls.length ? `${usd(step.cost)} · ${dur(step.ms)}` : STATUS[status];
-          return h('div', { class: `step ${status} ${S.selStage === st.id ? 'sel' : ''}`, onclick: () => { S.selStage = S.selStage === st.id ? null : st.id; S.detailTab = 'summary'; render(); } },
-            h('div', { class: 'nm' }, st.name),
-            h('div', { class: 'md' }, llm ? modelName(st.model) : 'Kural · ücretsiz'),
-            h('div', { class: 'ft' }, meta));
-        }))));
-  }
-
-  function stageDetail(p) {
-    const st = p.stages.find((s) => s.id === S.selStage);
-    if (!st) return null;
-    const step = stepOf(st.id);
-    const T = QPL.STAGE_TYPES[st.type];
-    const tabs = T.llm ? [['summary', 'Özet'], ['prompt', 'İstem'], ['response', 'Yanıt'], ['settings', 'Ayarlar']] : [['summary', 'Özet'], ['settings', 'Ayarlar']];
-    if (!tabs.find((t) => t[0] === S.detailTab)) S.detailTab = 'summary';
+  function nodeDetail(id) {
+    const n = NODES.find((x) => x.id === id);
+    const st = S.ctx && S.ctx.nodes[id];
+    const calls = st ? st.calls : [];
+    const tabs = [['summary', 'Özet']].concat(n.role ? [['prompt', 'İstem'], ['response', 'Yanıt']] : []);
+    if (!tabs.find((t) => t[0] === S.tab)) S.tab = 'summary';
     const head = h('div', { class: 'hstack between', style: { marginBottom: '10px' } },
-      h('div', { class: 'gh', style: { padding: '0 12px', fontSize: '13px', color: 'var(--label)' } }, st.name),
-      h('div', { class: 'hstack' }, seg(tabs, S.detailTab, (v) => { S.detailTab = v; render(); }), h('button', { class: 'btn link', onclick: () => { S.selStage = null; render(); } }, 'Kapat')));
+      h('div', { class: 'gh', style: { padding: '0 12px', fontSize: '13px', color: 'var(--label)' } }, n.name),
+      h('div', { class: 'hstack' }, tabs.length > 1 ? seg(tabs, S.tab, (v) => { S.tab = v; render(); }) : null, h('button', { class: 'btn link', onclick: () => { S.sel = null; render(); } }, 'Kapat')));
     let body;
-    const calls = step ? step.calls || [] : [];
-    if (S.detailTab === 'summary') {
-      body = group(null, [
-        row('Ne yapar', null, T.desc),
-        row('Durum', h('span', { class: 'muted' }, step ? STATUS[step.status] : 'Henüz çalışmadı')),
-        T.llm ? row('Model', h('span', { class: 'muted' }, modelName(st.model))) : null,
-        calls.length ? row('Token', h('span', { class: 'muted' }, calls.map((c) => `${num(c.usage.input)} girdi · ${num(c.usage.cached)} önbellek · ${num(c.usage.output)} çıktı`).join(' / '))) : null,
-        calls.length ? row('Maliyet', h('span', { class: 'muted' }, usd(step.cost, 5))) : null,
-        step ? row('Süre', h('span', { class: 'muted' }, dur(step.ms))) : null,
-        step && (step.error || step.notes.length) ? stackRow('Not', h('div', { class: 'muted', style: { whiteSpace: 'pre-wrap' } }, step.error || step.notes.join('\n'))) : null,
-        step && step.output && !calls.length ? stackRow('Çıktı', h('pre', { class: 'code' }, JSON.stringify(step.output, null, 2))) : null,
-      ]);
-    } else if (S.detailTab === 'prompt') {
+    if (S.tab === 'prompt') {
+      const r = S.settings.roles[n.role];
       body = calls.length
-        ? calls.map((c) => group(c.label, [stackRow('Sistem istemi', h('pre', { class: 'code' }, c.system)), stackRow('Kullanıcı mesajı', h('pre', { class: 'code' }, c.user))]))
-        : group(null, [stackRow('Sistem istemi', h('pre', { class: 'code' }, st.system || '—')), stackRow('Kullanıcı mesajı şablonu', h('pre', { class: 'code' }, st.userTemplate || '—'))], 'Aşama çalıştırıldığında değişkenleri doldurulmuş hâli burada görünür.');
-    } else if (S.detailTab === 'response') {
-      body = calls.length
-        ? calls.map((c) => group(c.label + ' · ' + (c.modelReturned || c.model), [stackRow('Yanıt', h('pre', { class: 'code' }, JSON.stringify(c.parsed, null, 2)))]))
-        : group(null, [h('div', { class: 'empty' }, 'Bu aşama henüz çalışmadı.')]);
+        ? calls.map((c) => group(c.label, [stackRow('Sistem istemi', pre(c.system || r.system)), stackRow('Kullanıcı mesajı', pre(c.user))]))
+        : group(null, [stackRow('Sistem istemi', pre(r.system)), stackRow('Kullanıcı mesajı şablonu', pre(r.user))], 'Çalıştırıldığında değişkenleri doldurulmuş hâli burada görünür.');
+    } else if (S.tab === 'response') {
+      body = calls.length ? calls.map((c) => group(`${c.label} · ${c.modelReturned || c.model} · düşünme: ${c.effort || '-'}`, [stackRow('Yanıt', pre(c.parsed))])) : group(null, [h('div', { class: 'empty' }, 'Bu adım henüz çalışmadı.')]);
     } else {
-      body = stageSettings(p, st);
+      body = h('div', null,
+        group(null, [
+          row('Ne yapar', null, NODE_DESC[id]),
+          row('Durum', h('span', { class: 'muted' }, st ? { pending: 'Bekliyor', running: 'Çalışıyor', done: 'Tamam', skipped: 'Bu yorumda çalışmadı', error: 'Hata' }[st.status] : 'Henüz çalışmadı')),
+          n.role ? row('Model', h('span', { class: 'muted' }, `${modelName(S.settings.roles[n.role].model)} · düşünme: ${S.settings.roles[n.role].effort}`)) : null,
+          calls.length ? row('Token', h('span', { class: 'muted' }, calls.map((c) => `${num(c.usage.input)} girdi · ${num(c.usage.cached)} önbellek · ${num(c.usage.output)} çıktı (${num(c.usage.reasoning)} düşünme)`).join(' / '))) : null,
+          calls.length ? row('Maliyet ve süre', h('span', { class: 'muted' }, `${usd(st.cost, 5)} · ${dur(st.ms)}`)) : null,
+          st && st.notes.length ? stackRow('Not', h('div', { class: 'muted', style: { whiteSpace: 'pre-wrap' } }, st.notes.join('\n'))) : null,
+        ]),
+        detailExtra(id));
     }
     return h('div', { class: 'group' }, head, body);
   }
 
-  function resultGroup(p) {
+  function detailExtra(id) {
     const c = S.ctx;
     if (!c) return null;
-    const f = c.final;
-    if (!f) return group('Sonuç', [row('Pipeline çalışıyor…')]);
-    const calls = c.steps.reduce((a, s) => a + (s.calls || []).length, 0);
-    const reply = c.draft && f.outcome !== 'BLOCKED' ? c.draft : '';
+    if (id === 'analyst' && c.analysis) {
+      const a = c.analysis;
+      return group('Analist çıktısı', [
+        row('Duygu', h('span', { class: 'muted' }, `${a.sentiment}${a.irony ? ' · ironi' : ''}${a.demands_commitment ? ' · taahhüt talebi' : ''}`)),
+        row('Şikâyetler', h('span', { class: 'muted' }, (a.complaints || []).map((x) => `${x.neutral_label} (${x.severity})`).join(', ') || '—')),
+        row('Yankı kelimeleri', h('span', { class: 'muted' }, (a.complaints || []).flatMap((x) => x.echo_terms).concat(a.people || []).join(', ') || '—')),
+        row('Çapalar', h('span', { class: 'muted' }, (a.anchors || []).map((x) => x.safe_reference).join(', ') || '—')),
+        row('Riskler', h('span', { class: 'muted' }, QPL.RISK_KEYS.filter((k) => a.risks[k] >= 0.1).map((k) => `${QPL.RISK_LABELS[k]} ${a.risks[k].toFixed(2)}`).join(' · ') || 'yok')),
+      ]);
+    }
+    if (id === 'brief' && c.brief) {
+      return h('div', null,
+        group('Seçilen genomlar', c.brief.genomes.map((g) => stackRow(g.id, h('div', { class: 'muted small' }, `${g.opening} · sıra: ${g.order.join(' → ')} → ${g.closing} · ${g.sentences} cümle · ses: ${g.voice} · özür: ${g.apology_style} · ritim: ${g.rhythm}`)))),
+        group('Brif', [stackRow('Yazar\'a giden JSON', pre(c.brief))]));
+    }
+    if ((id === 'locks' || id === 'select') && c.reports) return candidatesGroup();
+    if (id === 'auditor' && S.ctx.nodes.auditor.output) {
+      const v = S.ctx.nodes.auditor.output.verdicts || [];
+      return group('Cümle kararları', v.map((x) => row(x.id, h('span', { class: 'muted small' }, [x.commitment + (x.approved_id ? ' (' + x.approved_id + ' onaylı)' : ''), x.admits_fault ? 'kusur kabulü' : '', x.negative_loaded ? 'olumsuz yük' : '', x.personal_data ? 'kişisel veri' : ''].filter(Boolean).join(' · ')))));
+    }
+    if (id === 'memory') return group('Bellek', [row('Kayıtlı yanıt', h('span', { class: 'muted' }, String(S.memory.replies.length))), row(h('button', { class: 'btn link', style: { paddingLeft: 0 }, onclick: () => { S.view = 'memory'; render(); } }, 'Belleği aç'))]);
+    return null;
+  }
+
+  function candidatesGroup() {
+    const c = S.ctx;
+    const dec = c.decision;
+    const score = (gid) => { const r = dec && (dec.ranking || []).find((x) => x.id === gid); return r ? `anlama ${r.understanding} · özgüllük ${r.specificity} · doğallık ${r.naturalness} · ses ${r.voice} · ölçülülük ${r.restraint}` : ''; };
+    return group('Adaylar ve kilit raporu', (c.reports || []).map((r) => {
+      const g = { code: (c.genomeCodes || {})[r.genome_id] };
+      const issues = r.violations.map((v) => `${v.lock}: ${v.rule}${v.hits ? ' (' + v.hits.join(', ') + ')' : ''}`)
+        .concat((r.auditIssues || []).map((x) => `Kör Denetçi: ${x.commitment !== 'none' ? x.commitment : ''} ${x.admits_fault ? 'kusur kabulü' : ''} ${x.negative_loaded ? 'olumsuz yük' : ''} — "${x.evidence}"`));
+      return stackRow(h('div', { class: 'hstack between' },
+        h('span', null, h('b', null, r.genome_id), c.chosen === r.genome_id ? ' · seçildi' : ''),
+        h('span', { class: 'pill ' + (r.pass && !(r.auditIssues || []).length ? 'ok' : 'bad') }, r.pass && !(r.auditIssues || []).length ? 'Temiz' : issues.length + ' ihlal')),
+        h('div', null,
+          h('div', { class: 'reply' }, QPL.bodyOf(r.candidate)),
+          g.code ? h('div', { class: 'muted small', style: { marginTop: '6px' } }, `Genom: ${g.code.opening} · ${g.code.middle} · ${g.code.closing} · ${g.code.sentences} cümle · ${g.code.voice} · özür ${g.code.apology_style} · ${g.code.rhythm}`) : null,
+          score(r.genome_id) ? h('div', { class: 'muted small' }, 'Karar Verici: ' + score(r.genome_id)) : null,
+          r.deleted.length ? h('div', { class: 'muted small' }, 'Silinen cümle: ' + r.deleted.join(' | ')) : null,
+          issues.map((t) => h('div', { class: 'small', style: { color: 'var(--red)' } }, t))));
+    }));
+  }
+
+  function resultView() {
+    const c = S.ctx;
+    if (!c) return null;
+    if (c.error) return group('Sonuç', [row(h('span', { style: { color: 'var(--red)' } }, c.error))]);
+    if (!c.outcome) return group('Sonuç', [row('Akış çalışıyor…')]);
+    const dec = c.decision;
     return h('div', null,
       group('Sonuç', [
-        h('div', { class: 'row', style: { padding: '16px 14px' } }, h('div', { class: 'lbl' }, h('div', { class: 'outcome o-' + f.outcome }, h('span', { class: 'dot' }), OUT[f.outcome][0]), h('small', null, OUT[f.outcome][1] + (f.urgent ? ' İşletmeye acil bildirim gider.' : '')))),
-        reply ? stackRow(f.outcome === 'AUTO' ? 'Yayınlanacak yanıt' : 'Taslak', h('div', { class: 'reply' }, reply)) : null,
-        f.aiRationale ? stackRow('Karar verenin gerekçesi', h('div', null, h('div', null, f.aiRationale), (f.aiReasons || []).map((r) => h('div', { class: 'muted' }, r)))) : null,
-        f.reasons.length ? stackRow(f.aiRationale ? 'Kesin kurallar' : 'Neden', h('div', null, [...new Set(f.reasons.map(reasonText))].map((r) => h('div', { class: 'muted' }, r)))) : null,
+        h('div', { class: 'row', style: { padding: '16px 14px' } }, h('div', { class: 'lbl' }, h('div', { class: 'outcome o-' + c.outcome }, h('span', { class: 'dot' }), OUT[c.outcome][0]), h('small', null, OUT[c.outcome][1]))),
+        c.reply ? stackRow(c.outcome === 'AUTO' ? 'Yayınlanacak yanıt' : 'Taslak', h('div', null, h('div', { class: 'reply' }, c.reply), h('div', { class: 'hstack', style: { marginTop: '8px' } }, h('button', { class: 'btn', onclick: () => { if (navigator.clipboard) navigator.clipboard.writeText(c.reply); toast('Kopyalandı'); } }, 'Kopyala')))) : null,
+        dec && dec.rationale ? stackRow('Karar Verici', h('div', null, h('div', null, dec.rationale), (dec.owner_notes || []).map((t) => h('div', { class: 'muted' }, t)), (dec.analysis_gaps || []).length ? h('div', { class: 'muted small' }, 'Analistin kaçırdığı: ' + dec.analysis_gaps.join(', ')) : null)) : null,
+        c.reasons && c.reasons.length ? stackRow('Kesin kurallar', h('div', null, c.reasons.map((r) => h('div', { class: 'muted' }, r)))) : null,
       ]),
+      c.reports ? candidatesGroup() : null,
       h('div', { class: 'group' }, h('div', { class: 'gb metrics' },
-        h('div', { class: 'metric' }, h('b', null, usd(c.totalCost, 5)), h('span', null, p.batchPricing ? 'Maliyet (Batch)' : 'Maliyet')),
+        h('div', { class: 'metric' }, h('b', null, usd(c.totalCost, 5)), h('span', null, 'Maliyet')),
         h('div', { class: 'metric' }, h('b', null, dur(c.ms)), h('span', null, 'Süre')),
-        h('div', { class: 'metric' }, h('b', null, calls), h('span', null, 'Model çağrısı')),
-        h('div', { class: 'metric' }, h('b', null, usd(c.totalCost * 2000, 2)), h('span', null, 'Pro kotası (2.000 yanıt)'))),
-        c.demo ? h('div', { class: 'gf' }, 'Demo modu: yanıtlar simüle edildi.') : null));
+        h('div', { class: 'metric' }, h('b', null, c.calls), h('span', null, 'Luna çağrısı')),
+        h('div', { class: 'metric' }, h('b', null, usd(c.totalCost * 10000, 0)), h('span', null, '10.000 yorum'))),
+        c.demo ? h('div', { class: 'gf' }, 'Demo modu: yanıtlar simüle edildi; kilitler ve bellek gerçekten çalışır.') : null));
   }
 
   async function runTest() {
-    const p = pipeById(S.selPipe);
-    if (!S.review.trim()) return toast('Bir yorum yazın');
-    S.running = true; S.ctx = { steps: [], totalCost: 0 }; S.abort = new AbortController(); render();
+    if (!S.review.trim() && !S.stars) return toast('Bir yorum yazın');
+    S.running = true; S.sel = null; S.abort = new AbortController();
+    S.ctx = { nodes: Object.fromEntries(QPL.NODE_IDS.map((id) => [id, { id, status: 'pending', calls: [], notes: [], cost: 0, ms: 0 }])), totalCost: 0, calls: 0 };
+    render();
     try {
-      const ctx = await QPL.runPipeline({
-        pipeline: p, review: S.review, stars: S.stars, settings: S.settings, apiKey: S.apiKey, signal: S.abort.signal,
-        onEvent: (type, data) => { if (type === 'stage') { upsert(S.ctx.steps, data); render(); } },
+      const ctx = await QPL.runComposer({
+        review: S.review, stars: S.stars, settings: S.settings, memory: S.memory, apiKey: S.apiKey, signal: S.abort.signal,
+        onEvent: (snap) => { S.ctx = snap; render(); },
       });
-      S.ctx = ctx; addHistory(p, ctx);
+      S.ctx = ctx;
+      if (ctx.memory) { S.memory = ctx.memory; saveMemory(); }
+      const slim = clone(ctx);
+      delete slim.memory;
+      for (const n of Object.values(slim.nodes)) for (const c of n.calls) delete c.system;
+      S.history.unshift({ ts: new Date().toISOString(), review: S.review, stars: S.stars, outcome: ctx.outcome, reply: ctx.reply || '', cost: ctx.totalCost, ms: ctx.ms, demo: ctx.demo, ctx: slim });
+      saveHistory();
     } catch (e) {
       toast(e.message);
     } finally {
       S.running = false; render();
     }
   }
-  function upsert(arr, item) { const i = arr.findIndex((x) => x.id === item.id); const c = clone(item); if (i >= 0) arr[i] = c; else arr.push(c); }
-  function addHistory(p, ctx) {
-    S.history.unshift({
-      ts: new Date().toISOString(), pipelineId: p.id, pipelineName: p.name, review: ctx.review, stars: ctx.stars, demo: ctx.demo,
-      outcome: ctx.final.outcome, cost: ctx.totalCost, ms: ctx.ms,
-      ctx: { steps: ctx.steps, final: ctx.final, draft: ctx.draft, totalCost: ctx.totalCost, totalTokens: ctx.totalTokens, ms: ctx.ms, demo: ctx.demo },
-    });
-    saveHistory();
-  }
 
   // ---------------------------------------------------------------------------
-  // KARŞILAŞTIR
+  // BELLEK
   // ---------------------------------------------------------------------------
-  function viewCompare() {
-    if (!S.cmpSel) S.cmpSel = S.pipelines.slice(0, 5).map((p) => p.id);
-    const pick = S.pipelines.map((p) => row(p.name, toggle(S.cmpSel.includes(p.id), (on) => { S.cmpSel = on ? S.cmpSel.concat(p.id) : S.cmpSel.filter((x) => x !== p.id); })));
-    const run = h('button', { class: 'btn primary large', disabled: S.running, onclick: runCompare }, S.running ? 'Çalışıyor' : 'Karşılaştır');
+  function viewMemory() {
+    const cfg = S.settings.composer;
+    const mem = QPL.memoryView(S.memory, cfg);
+    const worn = QPL.wornPhrases(mem.replies, cfg);
     return h('div', null,
-      pageHead('Karşılaştır', 'Aynı yorumu birden çok şemadan geçirin.', run),
-      reviewGroup(null),
-      group('Şemalar', pick),
-      S.cmpRows.length ? group('Sonuçlar', [h('table', { class: 'list' },
-        h('tr', null, h('th', null, 'Şema'), h('th', null, 'Sonuç'), h('th', { style: { width: '45%' } }, 'Yanıt'), h('th', null, 'Maliyet'), h('th', null, 'Süre')),
-        S.cmpRows.map((r) => h('tr', { class: r.ctx ? 'click' : '', onclick: () => { if (!r.ctx) return; S.selPipe = r.pid; S.ctx = r.ctx; S.selStage = null; S.view = 'test'; render(); } },
-          h('td', null, pipeById(r.pid).name),
-          h('td', null, r.final ? h('div', { class: 'outcome o-' + r.final.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.final.outcome][0]) : r.error ? h('span', { style: { color: 'var(--red)' } }, r.error) : h('span', { class: 'muted' }, 'Bekliyor')),
-          h('td', { class: 'small' }, r.final && r.final.outcome !== 'BLOCKED' ? r.draft || '—' : '—'),
-          h('td', null, r.final ? usd(r.cost, 5) : ''),
-          h('td', null, r.final ? dur(r.ms) : ''))))], 'Ayrıntı için bir satıra tıklayın.') : null);
-  }
-  async function runCompare() {
-    if (!S.review.trim()) return toast('Bir yorum yazın');
-    S.running = true; S.cmpRows = S.cmpSel.map((pid) => ({ pid })); render();
-    for (const r of S.cmpRows) {
-      const p = pipeById(r.pid);
-      try {
-        const ctx = await QPL.runPipeline({ pipeline: p, review: S.review, stars: S.stars, settings: S.settings, apiKey: S.apiKey });
-        Object.assign(r, { final: ctx.final, draft: ctx.draft, cost: ctx.totalCost, ms: ctx.ms, ctx });
-        addHistory(p, ctx);
-      } catch (e) { r.error = e.message; }
-      render();
-    }
-    S.running = false; render();
-  }
-
-  // ---------------------------------------------------------------------------
-  // ŞEMALAR
-  // ---------------------------------------------------------------------------
-  function newStage(type) {
-    const P = QPL.PROMPTS;
-    const T = QPL.STAGE_TYPES[type];
-    const base = { id: type + '_' + Math.random().toString(36).slice(2, 6), type, name: T.label, enabled: true, lane: 'main', runIf: ['always'], effort: 'low', model: T.llm ? 'gpt-6.1-sol' : null, system: '', userTemplate: '' };
-    const map = {
-      llm_analyze: { name: 'Analist', model: 'gpt-6-luna', draftMode: 'simple', system: P.ANALYZE_SYSTEM, userTemplate: P.ANALYZE_USER },
-      llm_write: { name: 'Yazar', system: P.WRITE_SYSTEM, userTemplate: P.WRITE_USER, runIf: ['not_blocked'] },
-      llm_candidates: { name: 'Aday yazar', candidates: 3, simpleCandidates: 1, system: P.CANDIDATES_SYSTEM, userTemplate: P.WRITE_USER, runIf: ['not_blocked'] },
-      llm_rank: { name: 'Rubrik hakemi', model: 'gpt-6-luna', system: P.RANK_SYSTEM, userTemplate: P.RANK_USER, runIf: ['has_draft'] },
-      llm_judge: { name: 'Hakem', model: 'gpt-6.1-sol', effort: 'medium', lane: 'escalation', system: P.JUDGE_SYSTEM, userTemplate: P.JUDGE_USER, runIf: ['grey_zone'] },
-      llm_vote: { name: 'Risk oylaması', lane: 'escalation', perspectives: clone(P.PERSPECTIVES), system: P.VOTE_SYSTEM, userTemplate: P.VOTE_USER, runIf: ['escalated'] },
-      llm_guard: { name: 'Bekçi', system: P.GUARD_SYSTEM, userTemplate: P.GUARD_USER, runIf: ['auto_candidate'] },
-      rules: { name: 'Girdi kontrolü' },
-      router: { name: 'Yönlendirici' },
-      factcheck: { name: 'Olgu kontrolü', runIf: ['has_draft'] },
-      decision: { name: 'Karar (kural)' },
-      llm_decide: { name: 'Karar', model: 'gpt-5.6-terra', system: P.DECIDE_SYSTEM, userTemplate: P.DECIDE_USER },
-    };
-    return Object.assign(base, map[type] || {});
-  }
-
-  function stageSettings(p, st) {
-    const T = QPL.STAGE_TYPES[st.type];
-    const upd = (k, v, rr) => { st[k] = v; savePipes(); if (rr) render(); };
-    const modelOpts = S.settings.models.map((m) => [m.id, m.label]);
-    if (st.model && !modelInfo(st.model)) modelOpts.push([st.model, st.model]);
-    const preset = (D.pipelines.find((x) => x.id === p.id) || { stages: [] }).stages.find((s) => s.id === st.id);
-    const condRows = Object.entries(QPL.RUN_IF).filter(([k]) => k !== 'always').map(([k, l]) =>
-      row(l, toggle((st.runIf || []).includes(k), (on) => { const r = (st.runIf || []).filter((x) => x !== 'always' && x !== k); if (on) r.push(k); upd('runIf', r.length ? r : ['always'], true); })));
-    return h('div', null,
-      group('Genel', [
-        row('Ad', h('input', { type: 'text', value: st.name, onchange: (e) => upd('name', e.target.value, true) })),
-        row('Etkin', toggle(st.enabled, (v) => upd('enabled', v, true))),
-        row('Yükseltme adımı', toggle(st.lane === 'escalation', (v) => upd('lane', v ? 'escalation' : 'main', true)), 'Yalnızca etiket; ne zaman çalışacağını koşullar belirler.'),
-        T.llm ? row('Model', select(modelOpts, st.model, (v) => upd('model', v, true))) : null,
-        T.llm ? row('Düşünme düzeyi', select([['none', 'Kapalı'], ['minimal', 'En az'], ['low', 'Düşük'], ['medium', 'Orta'], ['high', 'Yüksek']], st.effort || 'low', (v) => upd('effort', v, true)), 'reasoning_effort') : null,
-        st.type === 'llm_analyze' ? row('Taslak', select([['simple', 'Yalnızca basit yorumlarda'], ['always', 'Her yorumda'], ['never', 'Yazma']], st.draftMode || 'simple', (v) => upd('draftMode', v))) : null,
-        st.type === 'llm_candidates' ? row('Aday sayısı', h('input', { type: 'number', min: 1, max: 5, value: st.candidates || 3, onchange: (e) => upd('candidates', +e.target.value) }), 'Karmaşık yorumlarda') : null,
-      ]),
-      group('Ne zaman çalışır', condRows, 'Hiçbiri seçili değilse her zaman çalışır. Birden fazla seçiliyse hepsi sağlanmalıdır.'),
-      T.llm ? group('İstem', [
-        stackRow('Sistem istemi', h('textarea', { class: 'code', rows: 12, onchange: (e) => upd('system', e.target.value) }, st.system || '')),
-        stackRow('Kullanıcı mesajı', h('textarea', { class: 'code', rows: 7, onchange: (e) => upd('userTemplate', e.target.value) }, st.userTemplate || '')),
-        st.type === 'llm_vote' ? stackRow('Bakış açıları (JSON)', h('textarea', { class: 'code', rows: 6, onchange: (e) => { try { upd('perspectives', JSON.parse(e.target.value)); } catch { toast('Geçersiz JSON'); } } }, JSON.stringify(st.perspectives || [], null, 2))) : null,
-      ], 'Değişkenler: {{business}} {{kb}} {{examples}} {{review}} {{stars}} {{signals}} {{analysis}} {{draft}} {{candidates}} {{feedback}}') : null,
-      preset && T.llm ? h('div', null, h('button', { class: 'btn', onclick: () => { Object.assign(st, clone(preset)); savePipes(); render(); toast('Varsayılana döndü'); } }, 'Varsayılana döndür')) : null);
-  }
-
-  function viewPipelines() {
-    if (!S.editPipe || !S.pipelines.find((p) => p.id === S.editPipe)) S.editPipe = S.selPipe;
-    const p = pipeById(S.editPipe);
-    const isPreset = !!D.pipelines.find((x) => x.id === p.id);
-    const st = p.stages.find((s) => s.id === S.editStage);
-    if (st) {
-      return h('div', null,
-        h('button', { class: 'btn link', style: { paddingLeft: 0, marginBottom: '8px' }, onclick: () => { S.editStage = null; render(); } }, '‹ ' + p.name),
-        pageHead(st.name, QPL.STAGE_TYPES[st.type].desc),
-        stageSettings(p, st),
-        h('div', { class: 'spacer' }),
-        h('button', { class: 'btn destructive', onclick: () => { p.stages = p.stages.filter((s) => s.id !== st.id); savePipes(); S.editStage = null; render(); } }, 'Adımı sil'));
-    }
-    const typeSel = select(Object.entries(QPL.STAGE_TYPES).map(([k, v]) => [k, v.label]), 'llm_write', () => {});
-    return h('div', null,
-      pageHead('Şemalar', 'Hazır şemaları düzenleyin veya kendi şemanızı oluşturun.', h('button', { class: 'btn primary large', onclick: () => { S.selPipe = p.id; LS.set('qpl.selPipe', p.id); S.ctx = null; S.view = 'test'; render(); } }, 'Test et')),
+      pageHead('Bellek', 'Yayınlanan yanıtlar ve genomları. Yeni yanıtın iskeleti, yasaklı ifadeleri ve özgünlük ölçümü buradan hesaplanır.',
+        S.memory.replies.length ? h('button', { class: 'btn destructive', onclick: () => { if (!confirm('Bellek temizlensin mi?')) return; S.memory = QPL.emptyMemory(); saveMemory(); render(); } }, 'Belleği temizle') : null),
       group(null, [
-        row('Şema', select(S.pipelines.map((x) => [x.id, x.name]), p.id, (v) => { S.editPipe = v; render(); })),
-        row('Ad', h('input', { type: 'text', value: p.name, onchange: (e) => { p.name = e.target.value; savePipes(); render(); } })),
-        stackRow('Açıklama', h('textarea', { rows: 2, onchange: (e) => { p.description = e.target.value; savePipes(); } }, p.description || '')),
-        row('Batch fiyatıyla hesapla', toggle(p.batchPricing, (v) => { p.batchPricing = v; savePipes(); }), 'Maliyet %50 düşük hesaplanır.'),
+        row('Taslakları da yayınlanmış say', toggle(cfg.recordDrafts, (v) => { cfg.recordDrafts = v; saveSettings(); }), 'Açıkken onay bekleyen taslaklar da belleğe yazılır (test için).'),
       ]),
-      group('Adımlar', p.stages.map((s, i) => h('div', { class: 'row click', onclick: () => { S.editStage = s.id; render(); } },
-        h('div', { class: 'lbl' }, `${i + 1}. ${s.name}`, h('small', null, (QPL.STAGE_TYPES[s.type].llm ? modelName(s.model) : 'Kural') + (s.enabled ? '' : ' · kapalı'))),
-        h('div', { class: 'ctl' },
-          h('button', { class: 'btn link', disabled: i === 0, onclick: (e) => { e.stopPropagation(); [p.stages[i - 1], p.stages[i]] = [p.stages[i], p.stages[i - 1]]; savePipes(); render(); } }, 'Yukarı'),
-          h('button', { class: 'btn link', disabled: i === p.stages.length - 1, onclick: (e) => { e.stopPropagation(); [p.stages[i + 1], p.stages[i]] = [p.stages[i], p.stages[i + 1]]; savePipes(); render(); } }, 'Aşağı'),
-          h('span', { class: 'chev' }, '›')))), 'Adımlar yukarıdan aşağı sırayla çalışır. Aynı gruptaki adımlar akışta aynı durakta gösterilir; koşullarına göre yalnızca biri çalışır.'),
-      group('Adım ekle', [row(typeSel, h('button', { class: 'btn', onclick: () => { const ns = newStage(typeSel.value); const di = p.stages.findIndex((s) => s.type === 'decision'); if (di >= 0) p.stages.splice(di, 0, ns); else p.stages.push(ns); savePipes(); S.editStage = ns.id; render(); } }, 'Ekle'))]),
-      h('div', { class: 'hstack' },
-        h('button', { class: 'btn', onclick: () => { const np = { id: 'custom-' + Date.now(), name: 'Yeni şema', description: '', batchPricing: false, stages: ['rules', 'llm_analyze', 'factcheck', 'decision'].map(newStage) }; np.stages[1].draftMode = 'always'; S.pipelines.push(np); savePipes(); S.editPipe = np.id; render(); } }, 'Yeni şema'),
-        h('button', { class: 'btn', onclick: () => { const c = clone(p); c.id = 'custom-' + Date.now(); c.name = p.name + ' kopya'; S.pipelines.push(c); savePipes(); S.editPipe = c.id; render(); } }, 'Kopyala'),
-        h('button', { class: 'btn', onclick: () => jsonSheet(p) }, 'JSON'),
-        isPreset
-          ? h('button', { class: 'btn', onclick: () => { Object.assign(p, clone(D.pipelines.find((x) => x.id === p.id))); savePipes(); render(); toast('Varsayılana döndü'); } }, 'Varsayılana döndür')
-          : h('button', { class: 'btn destructive', onclick: () => { S.pipelines = S.pipelines.filter((x) => x.id !== p.id); savePipes(); S.editPipe = null; render(); } }, 'Şemayı sil')));
-  }
-
-  function jsonSheet(p) {
-    const ta = h('textarea', { class: 'code', rows: 18 }, JSON.stringify(p, null, 2));
-    const bg = h('div', { class: 'sheet-bg' });
-    bg.addEventListener('click', (e) => { if (e.target === bg) bg.remove(); });
-    bg.appendChild(h('div', { class: 'sheet' },
-      h('h2', { style: { margin: '0 0 12px', fontSize: '15px' } }, 'Şema JSON'),
-      ta,
-      h('div', { class: 'hstack', style: { marginTop: '12px', justifyContent: 'flex-end' } },
-        h('button', { class: 'btn', onclick: () => bg.remove() }, 'Kapat'),
-        h('button', { class: 'btn', onclick: () => { if (navigator.clipboard) navigator.clipboard.writeText(ta.value); toast('Kopyalandı'); } }, 'Kopyala'),
-        h('button', { class: 'btn primary', onclick: () => { try { const o = JSON.parse(ta.value); if (!Array.isArray(o.stages)) throw new Error('stages yok'); o.id = 'custom-' + Date.now(); S.pipelines.push(o); savePipes(); S.editPipe = o.id; bg.remove(); render(); } catch (e) { toast('Geçersiz JSON'); } } }, 'Yeni şema olarak ekle'))));
-    document.body.appendChild(bg);
+      group('Yıpranmış ifadeler (otomatik)', worn.length ? [row(h('span', { class: 'muted' }, worn.join(' · ')))] : [h('div', { class: 'empty' }, 'Henüz yok. Son 30 yanıtın en az ikisinde geçen 3–4 kelimelik diziler burada görünür.')]),
+      group('Son açılışlar', mem.openings.length ? [row(h('span', { class: 'muted' }, mem.openings.join(' · ')))] : [h('div', { class: 'empty' }, 'Henüz yok.')]),
+      group('Kayıtlı yanıtlar', S.memory.replies.length
+        ? S.memory.replies.map((r, i) => stackRow(h('div', { class: 'hstack between' }, h('span', { class: 'muted small' }, new Date(r.ts).toLocaleString('tr-TR') + (S.memory.genomes[i] ? ' · ' + [S.memory.genomes[i].opening, S.memory.genomes[i].middle, S.memory.genomes[i].closing].join(' · ') : '')),
+          h('button', { class: 'btn link destructive', onclick: () => { S.memory.replies.splice(i, 1); S.memory.genomes.splice(i, 1); saveMemory(); render(); } }, 'Sil')), h('div', { class: 'reply' }, r.body)))
+        : [h('div', { class: 'empty' }, 'Bellek boş. Test ekranında çalıştırdığınız yanıtlar buraya eklenir.')]));
   }
 
   // ---------------------------------------------------------------------------
@@ -493,60 +408,82 @@
   function viewBusiness() {
     const b = S.settings.business;
     const set = (k, v, rr) => { b[k] = v; saveSettings(); if (rr) render(); };
-    const text = (k) => h('input', { type: 'text', value: b[k] || '', onchange: (e) => set(k, e.target.value) });
-    const list = (k, ph) => h('input', { type: 'text', value: (b[k] || []).join(', '), placeholder: ph, onchange: (e) => set(k, e.target.value.split(',').map((x) => x.trim()).filter(Boolean)) });
+    const text = (k, ph) => h('input', { type: 'text', value: b[k] || '', placeholder: ph || '', onchange: (e) => set(k, e.target.value) });
+    const list = (k, ph) => h('input', { type: 'text', class: 'wide', value: (b[k] || []).join(', '), placeholder: ph, onchange: (e) => set(k, e.target.value.split(',').map((x) => x.trim()).filter(Boolean)) });
+    const numIn = (k, min, max) => h('input', { type: 'number', min, max, value: b[k], onchange: (e) => set(k, +e.target.value) });
     return h('div', null,
-      pageHead('İşletme', 'Yanıtların nasıl yazılacağını belirleyin. Bu ayarlar tüm şemalarda kullanılır.'),
+      pageHead('İşletme', 'Motor işletmeden yalnızca onun bilebileceği bilgileri ister; gerisini kod üretir.'),
       group('Kimlik', [
         row('İşletme adı', text('name')),
         row('Sektör', select([['restoran', 'Restoran / kafe'], ['otel', 'Otel'], ['klinik', 'Klinik'], ['güzellik', 'Güzellik'], ['perakende', 'Perakende'], ['diğer', 'Diğer']], b.sector, (v) => set('sector', v))),
         row('Şehir', text('city')),
       ]),
+      group('Kanal ve imza', [
+        row('İletişim kanalı', text('channel', 'e-posta, telefon veya WhatsApp'), 'Yazar [[CHANNEL]] yazar; kod buraya yazdığınızı koyar.'),
+        row('İmza', text('signature'), 'Kod yanıtın sonuna "— imza" olarak ekler.'),
+      ]),
+      group('Söz Defteri', Object.entries(b.ledger).map(([id, e]) => row(h('span', null, h('b', null, id + ' '), e.label), h('div', { class: 'hstack' },
+        h('input', { type: 'text', value: e.allow, title: 'İzinli kökler (| ile ayırın)', style: { width: '150px' }, onchange: (ev) => { e.allow = ev.target.value; saveSettings(); } }),
+        toggle(e.enabled, (v) => { e.enabled = v; saveSettings(); })))), 'Yanıt yalnızca açık maddelerdeki taahhütleri içerebilir. Yalnızca gerçekten yaptığınız şeyleri açın. Kutudaki kökler, yalnızca o maddeye bağlı cümlede serbest kalır.'),
       group('Yanıt', [
         row('Ton', seg([['samimi', 'Samimi'], ['resmî', 'Resmî'], ['premium', 'Premium']], b.tone, (v) => set('tone', v, true))),
         row('Hitap', seg([['siz', 'Siz'], ['sen', 'Sen']], b.address, (v) => set('address', v, true))),
-        row('Uzunluk', seg([['kısa', 'Kısa'], ['orta', 'Orta'], ['uzun', 'Uzun']], b.length, (v) => set('length', v, true))),
-        row('Teşekkür et', toggle(b.thank, (v) => set('thank', v))),
-        row('Tekrar davet et', toggle(b.invite, (v) => set('invite', v))),
-        row('Olumsuz yorumda özür dile', toggle(b.apologizeOnNegative, (v) => set('apologizeOnNegative', v))),
-        row('Emoji kullan', toggle(b.useEmoji, (v) => set('useEmoji', v))),
+        row('Ses', seg([['we_team', 'Biz ve ekibimiz'], ['owner', 'İşletme sahibi (ben)']], b.voice, (v) => set('voice', v, true))),
+        row('Özür', toggle(b.allowApology, (v) => set('allowApology', v)), 'Açıksa özür biçimini hukuki riske göre kod seçer.'),
+        row('Emoji', toggle(b.useEmoji, (v) => set('useEmoji', v))),
+        row('En az cümle', numIn('minSentences', 1, 6)),
+        row('En çok cümle', numIn('maxSentences', 2, 7)),
         row('Yorumun dilinde yanıtla', toggle(b.replyInReviewLanguage, (v) => set('replyInReviewLanguage', v))),
-        row('İmza', text('signature')),
-        row('Şikâyet için iletişim', text('contactChannel'), 'Olumsuz yorumlarda müşteri buraya yönlendirilir.'),
-      ]),
-      group('Kurallar', [
         row('Desteklenen diller', list('languages', 'tr, en, de')),
-        row('Kullanılmayacak ifadeler', list('bannedPhrases', 'virgülle ayırın')),
-        row('Mutlaka geçecek ifadeler', list('requiredPhrases', 'virgülle ayırın')),
-        stackRow('Ek talimat', h('textarea', { rows: 2, onchange: (e) => set('customInstructions', e.target.value) }, b.customInstructions || '')),
-        row('Sağlık uyum modu', toggle(b.healthComplianceMode, (v) => set('healthComplianceMode', v)), 'Tedavi ve hasta bilgisi içeren ifadeleri engeller.'),
       ]),
       group('Otomatik yayın', [
-        row('Otomatik yayın', toggle(b.autoReplyEnabled, (v) => set('autoReplyEnabled', v))),
-        row('En az yıldız', h('input', { type: 'number', min: 1, max: 5, value: b.autoMinStars, onchange: (e) => set('autoMinStars', +e.target.value) })),
-        row('Onaylanmış yanıt sayısı', h('input', { type: 'number', min: 0, value: b.approvedAiReplies, onchange: (e) => set('approvedAiReplies', +e.target.value) }), `${S.settings.thresholds.learningPeriodApprovals} altında tüm yanıtlar onaya gider.`),
+        row('Otomatik yayın', toggle(b.autoReplyEnabled, (v) => set('autoReplyEnabled', v)), 'Kapalıyken her yanıt taslak olur.'),
+        row('Hafif eleştiride otomatik yanıt', toggle(b.autoMildCriticism, (v) => set('autoMildCriticism', v)), 'Riski ve taahhüt talebi olmayan 3–4 yıldızlı yorumlarda AUTO\'ya izin verir.'),
+      ]),
+      group('Kurallar', [
+        stackRow('Kullanılmayacak ifadeler', list('bannedPhrases', 'virgülle ayırın')),
+        stackRow('Mutlaka geçecek ifadeler', list('requiredPhrases', 'virgülle ayırın')),
+        stackRow('Kaçınılacak ifadeler', list('avoidPhrases', 'yıpranmış ifade listesine eklenir')),
+        stackRow('İzinli türevler', list('safeDerived', 'yankı kilidinde yanlış alarm veren kelimeler, ör. beklenti')),
+        stackRow('Ek talimat', h('textarea', { rows: 2, onchange: (e) => set('customInstructions', e.target.value) }, b.customInstructions || '')),
       ]),
       group('Bilgi bankası', (b.kb || []).map((k, i) => row(h('input', { type: 'text', class: 'wide', value: k.text, onchange: (e) => { k.text = e.target.value; saveSettings(); } }),
         h('button', { class: 'btn link destructive', onclick: () => { b.kb.splice(i, 1); saveSettings(); render(); } }, 'Sil'))).concat(
-        row(h('button', { class: 'btn link', style: { paddingLeft: 0 }, onclick: () => { b.kb.push({ id: 'kb_' + Date.now().toString(36), text: '' }); saveSettings(); render(); } }, 'Bilgi ekle'))), 'Yanıtlarda yalnızca bu bilgiler kullanılabilir.'),
-      group('Örnek yanıtlar', (b.examples || []).map((ex, i) => stackRow(h('div', { class: 'hstack between' }, h('span', null, ex.review || 'Yeni örnek'), h('button', { class: 'btn link destructive', onclick: () => { b.examples.splice(i, 1); saveSettings(); render(); } }, 'Sil')),
-        h('div', null, h('input', { type: 'text', class: 'wide', value: ex.review, placeholder: 'Yorum', onchange: (e) => { ex.review = e.target.value; saveSettings(); } }), h('div', { style: { height: '6px' } }), h('textarea', { rows: 2, placeholder: 'Onaylanmış yanıt', onchange: (e) => { ex.reply = e.target.value; saveSettings(); } }, ex.reply)))).concat(
-        row(h('button', { class: 'btn link', style: { paddingLeft: 0 }, onclick: () => { b.examples.push({ review: '', stars: 5, reply: '' }); saveSettings(); render(); } }, 'Örnek ekle'))), 'Modeller bu yanıtların üslubunu örnek alır.'),
+        row(h('button', { class: 'btn link', style: { paddingLeft: 0 }, onclick: () => { b.kb.push({ id: 'kb_' + Date.now().toString(36), text: '' }); saveSettings(); render(); } }, 'Bilgi ekle'))), 'Yanıtlarda olgu olarak yalnızca bu bilgiler kullanılabilir.'),
       h('button', { class: 'btn', onclick: () => { S.settings.business = clone(D.business); saveSettings(); render(); } }, 'Varsayılana döndür'));
+  }
+
+  // ---------------------------------------------------------------------------
+  // MODELLER VE İSTEMLER
+  // ---------------------------------------------------------------------------
+  function viewPrompts() {
+    const roles = S.settings.roles;
+    const r = roles[S.roleTab];
+    const modelOpts = S.settings.models.map((m) => [m.id, m.label]);
+    if (!modelOpts.find((m) => m[0] === r.model)) modelOpts.push([r.model, r.model]);
+    return h('div', null,
+      pageHead('Modeller ve istemler', 'Dört rolün modeli, düşünme seviyesi ve istemleri. Onarım, Yazar\'ın onarım modudur.', seg(Object.entries(roles).map(([k, v]) => [k, v.label]), S.roleTab, (v) => { S.roleTab = v; render(); })),
+      group(null, [
+        row('Model', select(modelOpts, r.model, (v) => { r.model = v; saveSettings(); render(); })),
+        row('Düşünme seviyesi', select(QPL.EFFORTS, r.effort, (v) => { r.effort = v; saveSettings(); render(); }), 'xhigh desteklenmezse otomatik olarak high ile yeniden denenir.'),
+        row('Tüm rolleri bu modele ve seviyeye eşitle', h('button', { class: 'btn', onclick: () => { for (const x of Object.values(roles)) { x.model = r.model; x.effort = r.effort; } saveSettings(); toast('Eşitlendi'); render(); } }, 'Eşitle')),
+      ]),
+      group('İstem', [
+        stackRow('Sistem istemi', h('textarea', { class: 'code', rows: 22, onchange: (e) => { r.system = e.target.value; saveSettings(); } }, r.system)),
+        stackRow('Kullanıcı mesajı', h('textarea', { class: 'code', rows: 9, onchange: (e) => { r.user = e.target.value; saveSettings(); } }, r.user)),
+      ], 'Değişkenler: {{business}} {{business_summary}} {{kb}} {{brief}} {{review}} {{stars}} {{ledger}} {{sentences}} {{analysis}} {{candidates}}'),
+      h('button', { class: 'btn', onclick: () => { roles[S.roleTab] = clone(D.roles[S.roleTab]); saveSettings(); render(); toast('Varsayılana döndü'); } }, 'Bu rolü varsayılana döndür'));
   }
 
   // ---------------------------------------------------------------------------
   // GELİŞMİŞ
   // ---------------------------------------------------------------------------
-  const TH = [
-    ['riskMedium', 'Orta risk eşiği'], ['riskHigh', 'Yüksek risk eşiği'], ['riskCritical', 'Kritik risk eşiği'],
-    ['autoConfidence', 'Otomatik yayın için en az güven'], ['blockConfidence', 'Anlaşılamadı sınırı'],
-    ['triggerConfidence', 'Yükseltme: güven eşiği'], ['triggerCriticalRisk', 'Yükseltme: kritik risk eşiği'], ['triggerOtherRisk', 'Yükseltme: diğer risk eşiği'],
-    ['greyZoneLow', 'Hakeme gönderme eşiği'], ['voteCritical', 'Oylama: kritik oy'], ['voteMedium', 'Oylama: orta oy'],
-    ['longReviewChars', 'Uzun yorum (karakter)'], ['learningPeriodApprovals', 'Öğrenme dönemi (onay)'], ['maxRetries', 'Yeniden yazma hakkı'],
+  const CFG = [
+    ['genomeHistory', 'Genom geçmişi (son N)'], ['openingsWindow', 'Açılış penceresi'], ['closingsWindow', 'Kapanış penceresi'], ['repliesWindow', 'Benzerlik penceresi (yanıt)'],
+    ['wornMinCount', 'Yıpranmış ifade: en az tekrar'], ['wornTop', 'Yıpranmış ifade: en çok'], ['maxSharedFourGrams', 'Ortak 4 kelimelik dizi sınırı'], ['maxJaccard', 'Genel benzerlik sınırı (Jaccard)'], ['closingJaccard', 'Kapanış benzerlik sınırı'],
   ];
   function viewAdvanced() {
-    const tabs = [['models', 'Modeller'], ['thresholds', 'Eşikler'], ['rules', 'Kurallar'], ['api', 'API']];
+    const tabs = [['models', 'Modeller'], ['locks', 'Kilit eşikleri'], ['api', 'API']];
     let body;
     if (S.advTab === 'models') {
       const ms = S.settings.models;
@@ -555,42 +492,35 @@
         group('Fiyatlar (1 milyon token, USD)', [h('table', { class: 'list' },
           h('tr', null, h('th', null, 'Model kimliği'), h('th', null, 'Ad'), h('th', null, 'Girdi'), h('th', null, 'Önbellek'), h('th', null, 'Çıktı'), h('th')),
           ms.map((m, i) => h('tr', null, h('td', null, cell(m, 'id', 'text')), h('td', null, cell(m, 'label', 'text')), h('td', null, cell(m, 'input')), h('td', null, cell(m, 'cached')), h('td', null, cell(m, 'output')),
-            h('td', null, h('button', { class: 'btn link destructive', onclick: () => { ms.splice(i, 1); saveSettings(); render(); } }, 'Sil')))))], 'Fiyatları OpenAI fiyat sayfasından teyit edin. Model kimliği hesabınızda farklıysa burada değiştirin.'),
+            h('td', null, h('button', { class: 'btn link destructive', onclick: () => { ms.splice(i, 1); saveSettings(); render(); } }, 'Sil')))))], 'Fiyatları OpenAI fiyat sayfasından teyit edin. Düşünme token\'ları çıktı fiyatından ücretlendirilir.'),
         h('div', { class: 'hstack' },
           h('button', { class: 'btn', onclick: () => { ms.push({ id: 'model-id', label: 'Yeni model', input: 0, cached: 0, output: 0 }); saveSettings(); render(); } }, 'Model ekle'),
           h('button', { class: 'btn', onclick: () => { S.settings.models = clone(D.models); saveSettings(); render(); } }, 'Varsayılana döndür')));
-    } else if (S.advTab === 'thresholds') {
-      const t = S.settings.thresholds;
+    } else if (S.advTab === 'locks') {
+      const c = S.settings.composer, bl = S.settings.blockAt;
       body = h('div', null,
-        group(null, TH.map(([k, l]) => row(l, h('input', { type: 'number', step: 'any', value: t[k], onchange: (e) => { t[k] = +e.target.value; saveSettings(); } })))),
-        h('button', { class: 'btn', onclick: () => { S.settings.thresholds = clone(D.thresholds); saveSettings(); render(); } }, 'Varsayılana döndür'));
-    } else if (S.advTab === 'rules') {
-      const d = S.settings.dictionary, of = S.settings.outputFilter;
-      const area = (obj, k, l) => stackRow(l, h('textarea', { rows: 2, onchange: (e) => { obj[k] = e.target.value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean); saveSettings(); } }, (obj[k] || []).join(', ')));
-      const lv = { medium: 'Orta', high: 'Yüksek', critical: 'Kritik' };
-      body = h('div', null,
-        group('Risk kelimeleri', [area(d, 'legal', 'Hukuki'), area(d, 'medical', 'Sağlık'), area(d, 'threat', 'Tehdit'), area(d, 'defamation', 'Kişiye suçlama'), area(d, 'special_pii', 'Özel nitelikli veri')], 'Bu kelimeler geçen yorumlar üst modele gönderilir ve en az onaya düşer.'),
-        group('Yanıt kontrolü', [area(of, 'discountWords', 'Vaat kelimeleri'), area(of, 'competitors', 'Rakip adları')], 'Taslakta bu kelimeler geçerse yanıt yeniden yazdırılır.'),
-        group('Risk sonuçları', QPL.RISK_KEYS.map((k) => row(QPL.RISK_LABELS[k], h('div', { class: 'hstack' }, ['medium', 'high', 'critical'].map((lvl) =>
-          select([['DRAFT_ONLY', lv[lvl] + ': onay'], ['BLOCKED', lv[lvl] + ': engel']], S.settings.riskMatrix[k][lvl][0], (v) => { S.settings.riskMatrix[k][lvl][0] = v; saveSettings(); }))))), 'Her risk seviyesinde yorumun onaya mı gideceğini yoksa engelleneceğini mi belirler.'));
+        group('Özgünlük ve bellek', CFG.map(([k, l]) => row(l, h('input', { type: 'number', step: 'any', value: c[k], onchange: (e) => { c[k] = +e.target.value; saveSettings(); } })))),
+        group('Platform klişe radarı', [stackRow('Her işletmede yasak ifadeler', h('textarea', { rows: 4, onchange: (e) => { S.settings.cliches = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); saveSettings(); } }, (S.settings.cliches || []).join('\n')), 'Her satıra bir ifade')]),
+        group('Kesin risk eşikleri', QPL.RISK_KEYS.map((k) => row(QPL.RISK_LABELS[k], h('input', { type: 'number', step: '0.05', min: 0, max: 1, value: bl[k], onchange: (e) => { bl[k] = +e.target.value; saveSettings(); } }))), 'Analist bu değerin üstünde risk bulursa Yazar çağrılmaz ve yorum engellenir.'),
+        h('button', { class: 'btn', onclick: () => { S.settings.composer = clone(D.composer); S.settings.blockAt = clone(D.blockAt); S.settings.cliches = clone(D.cliches); saveSettings(); render(); } }, 'Varsayılana döndür'));
     } else {
       const a = S.settings.api;
       const set = (k, v) => { a[k] = v; saveSettings(); };
       body = h('div', null,
         group(null, [
           row('API adresi', h('input', { type: 'text', value: a.baseUrl, onchange: (e) => set('baseUrl', e.target.value) })),
-          row('Zaman aşımı (sn)', h('input', { type: 'number', value: a.timeoutSec, onchange: (e) => set('timeoutSec', +e.target.value) })),
+          row('Zaman aşımı (sn)', h('input', { type: 'number', value: a.timeoutSec, onchange: (e) => set('timeoutSec', +e.target.value) }), 'En yüksek düşünme seviyesinde çağrılar uzun sürebilir.'),
           row('Yapılandırılmış çıktı (strict JSON)', toggle(a.useStrictSchema, (v) => set('useStrictSchema', v))),
-          row('Düşünme düzeyini gönder', toggle(a.useReasoningEffort, (v) => set('useReasoningEffort', v)), 'Desteklemeyen modellerde kapatın.'),
-          row('Demo modu', toggle(a.demoMode, (v) => { set('demoMode', v); render(); }), 'OpenAI çağrılmaz; yanıtlar simüle edilir.'),
+          row('Düşünme seviyesini gönder', toggle(a.useReasoningEffort, (v) => set('useReasoningEffort', v)), 'Desteklemeyen modellerde kapatın.'),
+          row('Demo modu', toggle(a.demoMode, (v) => { set('demoMode', v); render(); }), 'OpenAI çağrılmaz; model yanıtları simüle edilir, kilitler ve bellek gerçek çalışır.'),
         ]),
         group('Anahtar', [row(S.apiKey ? S.apiKey.slice(0, 7) + '•••' + S.apiKey.slice(-4) : 'Anahtar yok',
           h('div', { class: 'hstack' },
             h('button', { class: 'btn', onclick: async () => { if (!S.apiKey) return toast('Anahtar yok'); try { await QPL.testKey(S.apiKey, S.settings); toast('Bağlantı çalışıyor'); } catch (e) { toast(e.message); } } }, 'Test et'),
             h('button', { class: 'btn', onclick: logout }, 'Değiştir')))]),
-        h('button', { class: 'btn destructive', onclick: () => { if (!confirm('Tüm ayarlar, şemalar ve geçmiş silinsin mi?')) return; ['qpl.settings', 'qpl.pipelines', 'qpl.history'].forEach((k) => localStorage.removeItem(k)); location.reload(); } }, 'Her şeyi sıfırla'));
+        h('button', { class: 'btn destructive', onclick: () => { if (!confirm('Tüm ayarlar, bellek ve geçmiş silinsin mi?')) return; ['qpl.settings', 'qpl.memory', 'qpl.history'].forEach((k) => localStorage.removeItem(k)); location.reload(); } }, 'Her şeyi sıfırla'));
     }
-    return h('div', null, pageHead('Gelişmiş', 'Modeller, eşikler, kurallar ve bağlantı.', seg(tabs, S.advTab, (v) => { S.advTab = v; render(); })), body);
+    return h('div', null, pageHead('Gelişmiş', 'Model fiyatları, kilit eşikleri ve bağlantı.', seg(tabs, S.advTab, (v) => { S.advTab = v; render(); })), body);
   }
 
   // ---------------------------------------------------------------------------
@@ -599,42 +529,27 @@
   function viewHistory() {
     const hist = S.history;
     const total = hist.reduce((a, r) => a + (r.cost || 0), 0);
-    const by = {};
-    for (const r of hist) { const x = (by[r.pipelineId] = by[r.pipelineId] || { name: r.pipelineName, n: 0, cost: 0 }); x.n++; x.cost += r.cost || 0; }
     return h('div', null,
-      pageHead('Geçmiş', 'Son 60 çalıştırma bu bilgisayarda saklanır.', hist.length ? h('button', { class: 'btn', onclick: () => { S.history = []; saveHistory(); render(); } }, 'Temizle') : null),
+      pageHead('Geçmiş', 'Son 40 çalıştırma bu bilgisayarda saklanır.', hist.length ? h('button', { class: 'btn', onclick: () => { S.history = []; saveHistory(); render(); } }, 'Temizle') : null),
       h('div', { class: 'group' }, h('div', { class: 'gb metrics' },
         h('div', { class: 'metric' }, h('b', null, usd(total)), h('span', null, 'Toplam harcama')),
         h('div', { class: 'metric' }, h('b', null, hist.length), h('span', null, 'Çalıştırma')),
         h('div', { class: 'metric' }, h('b', null, hist.length ? usd(total / hist.length, 5) : '—'), h('span', null, 'Yorum başına')),
-        h('div', { class: 'metric' }, h('b', null, hist.length ? usd((total / hist.length) * 2000, 2) : '—'), h('span', null, 'Pro kotası tahmini')))),
-      Object.keys(by).length ? group('Şema başına ortalama', Object.values(by).map((x) => row(x.name, h('span', { class: 'muted' }, `${usd(x.cost / x.n, 5)} · ${x.n} çalıştırma`)))) : null,
+        h('div', { class: 'metric' }, h('b', null, hist.length ? usd((total / hist.length) * 10000, 0) : '—'), h('span', null, '10.000 yorum tahmini')))),
       hist.length
         ? group('Çalıştırmalar', [h('table', { class: 'list' },
-            h('tr', null, h('th', null, 'Tarih'), h('th', null, 'Şema'), h('th', null, 'Yorum'), h('th', null, 'Sonuç'), h('th', null, 'Maliyet')),
-            hist.map((r) => h('tr', { class: 'click', onclick: () => { if (!S.pipelines.find((p) => p.id === r.pipelineId)) return toast('Şema silinmiş'); S.selPipe = r.pipelineId; S.ctx = Object.assign({ review: r.review, stars: r.stars }, r.ctx); S.review = r.review; S.stars = r.stars; S.selStage = null; S.view = 'test'; render(); } },
+            h('tr', null, h('th', null, 'Tarih'), h('th', null, 'Yorum'), h('th', { style: { width: '40%' } }, 'Yanıt'), h('th', null, 'Sonuç'), h('th', null, 'Maliyet')),
+            hist.map((r) => h('tr', { class: 'click', onclick: () => { S.ctx = r.ctx; S.review = r.review; S.stars = r.stars; S.sel = null; S.view = 'test'; render(); } },
               h('td', { class: 'small muted' }, new Date(r.ts).toLocaleString('tr-TR')),
-              h('td', null, r.pipelineName),
               h('td', { class: 'small' }, (r.review || '').slice(0, 70)),
-              h('td', null, h('div', { class: 'outcome o-' + r.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.outcome][0])),
+              h('td', { class: 'small' }, (r.reply || '—').slice(0, 140)),
+              h('td', null, r.outcome ? h('div', { class: 'outcome o-' + r.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.outcome][0]) : '—'),
               h('td', null, usd(r.cost, 5)))))])
         : group(null, [h('div', { class: 'empty' }, 'Henüz çalıştırma yok.')]));
   }
 
   // ---------------------------------------------------------------------------
   (async function boot() {
-    // Yeni hazır şema ve model listesi sürümü: eski hazır şemalar kaldırılır, özel şemalar korunur
-    if (LS.get('qpl.presetVersion', 0) < QPL.PRESET_VERSION) {
-      const custom = S.pipelines.filter((p) => String(p.id).startsWith('custom-'));
-      S.pipelines = clone(D.pipelines).concat(custom);
-      S.settings.models = clone(D.models);
-      S.selPipe = D.pipelines[0].id;
-      savePipes(); saveSettings();
-      LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
-      LS.set('qpl.selPipe', S.selPipe);
-    }
-    S.settings.riskMatrix = mergeDeep(clone(D.riskMatrix), S.settings.riskMatrix || {});
-    if (!S.pipelines.find((p) => p.id === S.selPipe)) S.selPipe = S.pipelines[0].id;
     S.apiKey = await loadKey();
     S.loggedIn = !!S.apiKey || S.settings.api.demoMode;
     render();
