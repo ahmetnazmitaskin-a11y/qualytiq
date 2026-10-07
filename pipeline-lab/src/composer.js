@@ -546,6 +546,20 @@
   const RANK = { AUTO: 0, DRAFT_ONLY: 1, BLOCKED: 2 };
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
 
+  // Güçlü sinyallerde Analist puanını kod tabanlı alt sınıra çeker (yalnızca yükseltir)
+  const BOOSTS = [
+    [/ters cevap|bağır|tehdit|azarla|bizim (hatamız|üzerimize)|üzerimize yık|beğenmediyseniz|yapacak bir şey yok|kaba(ydı| davran)/i, 'staff_complaint', 8],
+    [/gerekli yerlere|cimer|tüketici hakem|şikayette bulunaca|şikâyette bulunaca/i, 'public_threat', 8],
+    [/güvende hissetme|bir daha (asla )?gel(mem|meyece|mek istemiyoru)|son olacak|bir daha denemeyiz/i, 'complaint', 8],
+    [/menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],
+    [/çiğ geldi|pişmemiş|alerj.*(rağmen|çıktı)|vegan.*(rağmen|süt)|saç (teli|çıktı)|taş çıktı|kokusu.*(farklı|gariplik)|son kullanma|midem|rahatsızlandım/i, 'food_safety', 8],
+    [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke)|kullanılmış gibi/i, 'food_safety', 6],
+  ];
+  function boostScores(a, text) {
+    a.draft_scores = a.draft_scores || {};
+    for (const [rx, key, min] of BOOSTS) if (rx.test(text || '') && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
+  }
+
   function draftTriggers(a, biz) {
     const scores = a.draft_scores || {};
     return Object.entries(biz.draftRules || {}).filter(([k, r]) => r.enabled && (scores[k] || 0) > r.threshold)
@@ -601,6 +615,7 @@
       if (signals.injection) a.risks.manipulation = Math.max(a.risks.manipulation, 0.95);
       if (signals.spam) a.risks.spam = Math.max(a.risks.spam, 0.9);
       if (signals.specialPersonalData) a.risks.personal_data = Math.max(a.risks.personal_data, 0.92);
+      boostScores(a, signals.normalized);
       ctx.analysis = a;
       const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
       set('analyst', { status: 'done', output: a, notes: blockers.length ? ['Kesin risk: ' + blockers.map((k) => QPL.RISK_LABELS[k]).join(', ')] : [] });
