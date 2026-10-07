@@ -287,6 +287,7 @@ The candidates must also differ from one another in their first four words and i
 - Name the concrete topic the customer raised (the wait, the bill, the glass, the reservation); do not replace it with "ziyaretiniz", "deneyiminiz" or "izleniminiz" unless there are three or more separate complaints.
 - For staff, food or dietary complaints, name the exact point (the server's attitude, the dairy in the vegan dish, the bread basket); "böyle hissetmenize üzüldük" alone is too generic.
 - Do not repeat the customer's numbers, quantities or distinctive phrases, even in praise ("iki kişilik", "3 saat"); paraphrase instead.
+- Write as a person would speak: never open with "X ekibi(miz) olarak" or "... adına"; avoid stacked nominal phrases ("geliş süresinin uzamasıyla yaşanan bekleyiş", "hislerinizi anlıyoruz", "memnuniyetsizliğinizi anlıyoruz"). Prefer a simple verb sentence: "Siparişin geç gelmesine üzüldük."
 - Never describe a cause, process or internal step the customer did not mention ("sipariş aktarımındaki aksaklık"), and never ask the customer to share more with the team.
 - Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
 - Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
@@ -435,7 +436,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 16;
+  QPL.PRESET_VERSION = 17;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

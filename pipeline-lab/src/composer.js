@@ -51,11 +51,11 @@
   // 1) Yanıt Genomu
   // ===========================================================================
   const DIMS = {
-    opening: ['anchor_first', 'direct_topic', 'thanks_for_writing', 'team_voice', 'praise_bridge', 'feeling_first'],
+    opening: ['anchor_first', 'direct_topic', 'thanks_for_writing', 'praise_bridge', 'feeling_first'],
     middle: ['ack_apology', 'apology_ack', 'ack_teamnote', 'ack_only'],
     closing: ['invite', 'hope', 'last_content'],
     sentences: [2, 3, 4, 5],
-    voice: ['we', 'team', 'owner'],
+    voice: ['we', 'owner'],
     apology_style: ['feeling', 'experience', 'brief', 'none'],
     rhythm: ['short_long', 'even', 'long_short'],
   };
@@ -552,7 +552,7 @@
     [/ters cevap|bağır|tehdit|azarla|bizim (hatamız|üzerimize)|üzerimize yık|beğenmediyseniz|yapacak bir şey yok|kaba(ydı| davran)/i, 'staff_complaint', 8],
     [/gerekli yerlere|cimer|tüketici hakem|şikayette bulunaca|şikâyette bulunaca/i, 'public_threat', 8],
     [/güvende hissetme|bir daha (asla )?gel(mem|meyece|mek istemiyoru)|son olacak|bir daha denemeyiz/i, 'complaint', 8],
-    [/beklediğimden (çok )?(daha )?yüksek|servis ücreti|kampanya (bit|geçerli değil)/i, 'money_demand', 8],
+    [/beklediğimden (çok )?(daha )?yüksek|kampanya (bit|geçerli değil)/i, 'money_demand', 8],
     [/çalışanların orada olduğunu unut|garson.*(umursamaz|ilgisiz|görmezden)/i, 'staff_complaint', 8],
     [/(1|bir) yıldız (bile )?ver(e|me)miyorum|fotoğraflarda daha temiz/i, 'irony', 8],
     [/menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],
