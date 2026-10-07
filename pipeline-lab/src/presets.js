@@ -142,7 +142,7 @@ complaints: one object per distinct problem the customer reports.
 - severity: "low" for a minor annoyance, "medium" for clear disappointment, "high" for health, safety, money loss, discrimination or intense anger.
 - echo_terms: the customer's own loaded words and specifics for this complaint, copied exactly as written: negative adjectives, adverbs and verbs ("bayattı", "kabaydı", "rahatsız edici", "bekledik"), numbers, durations, prices, dates and personal names. The reply may never repeat these, so be exhaustive about them. Never include neutral topic nouns such as the dish, the bread, the table, the restroom, the waiter, the bill or the reservation: the reply must be able to name the topic.
 - echo_roots: the lowercase dictionary root of each echo term ("kabaydı" -> "kaba", "bekledik" -> "bekle", "soğuktu" -> "soğuk", "mahvettiniz" -> "mahvet"). Numbers stay as written.
-- neutral_label: two to five concrete words in the review's language that name the specific topic without judgement ("ekmeğin tazeliği", "siparişin gelme süresi ve bilgilendirme", "tuvaletlerin temizliği", "masamızla ilgilenilmesi", "menü ve hesap tutarı"). It must be specific enough that the reviewer recognises their point; never an abstract label such as "ürün niteliği", "hizmet konusu" or "deneyiminiz". It contains no negative adjective, no number and no name.
+- neutral_label: two to five concrete words in the review's language that name the specific topic without judgement ("ekmeğin tazeliği", "siparişin gelme süresi ve bilgilendirme", "tuvaletlerin temizliği", "masamızla ilgilenilmesi", "menü ve hesap tutarı"). It must be specific enough that the reviewer recognises their point; never an abstract label such as "ürün niteliği", "hizmet konusu" or "deneyiminiz". It contains no negative adjective, no number and no name. Use everyday spoken Turkish, never invented technical phrases ("masaya yönelme süresi", "servis başlangıcı", "oturma süreci", "mekân genişliği"); good: "masaya ilgi gösterilmesi", "siparişin gelmesi", "mekânın büyüklüğü".
 
 umbrella_label: two to four neutral words covering the whole visit ("o akşam", "ziyaretiniz", "your visit"). It is only for reviews with three or more separate complaints; with one or two, the reply names each concrete topic.
 
@@ -289,7 +289,8 @@ The candidates must also differ from one another in their first four words and i
 - Do not repeat the customer's numbers, quantities or distinctive phrases, even in praise ("iki kişilik", "3 saat"); paraphrase instead.
 - Write as a person would speak: never open with "X ekibi(miz) olarak" or "... adına"; avoid stacked nominal phrases ("geliş süresinin uzamasıyla yaşanan bekleyiş", "hislerinizi anlıyoruz", "memnuniyetsizliğinizi anlıyoruz"). Prefer a simple verb sentence: "Siparişin geç gelmesine üzüldük."
 - Never thank the customer for writing, sharing or taking the time ("yazmak için vakit ayırdığınız için", "paylaştığınız için", "bizi tercih ettiğiniz için"); one gladness or thanks per reply is enough, never two sentences saying the same thing.
-- Mild criticism (slightly slow, small portion, a bit noisy, a suggestion) gets acknowledgement without apology; apologise only for a real failure.
+- Mild criticism (slightly slow, small portion, a bit noisy, prices, a suggestion) gets a calm acknowledgement without "özür", "üzgünüz" or "üzüldük"; apologise only for a real failure. Never intensify the customer's words ("biraz geç" must not become "uzun sürmüş").
+- Never mention presentation, taste, the visit or anything the customer did not mention.
 - Avoid "değerlendirmenizi / yorumunuzu / eleştirinizi anlıyoruz" and "böyle hissetmenize üzüldük"; state the point itself: "Patateslerin soğuk gelmesine üzüldük."
 - Do not join two verbs with a bare stem ("teşekkür eder, ...", "anlıyor, ..."); write two complete verbs.
 - If the customer says the problem was fixed on the spot, acknowledge that it was resolved.
@@ -445,7 +446,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 19;
+  QPL.PRESET_VERSION = 20;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
