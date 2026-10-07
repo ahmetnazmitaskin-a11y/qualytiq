@@ -98,7 +98,8 @@ global.fetch = async (url, opts) => {
   const old = { sentences: [S('a', 'Bu durumun bir daha yaşanmaması için gerekli önlemleri alacağız.', ['close']), S('b', 'Bir sonraki ziyaretinizde tatlılarımız bizden!', ['close'])] };
   const pr = QPL.promiseLock(old, biz, 'tr');
   assert.ok(pr.violations.some((v) => v.id === 'a') && pr.flags.includes('b'));
-  assert.strictEqual(QPL.promiseLock({ sentences: [S('c', 'Yorumunuzu ekibimize ileteceğiz.', ['ledger'], 'L1')] }, biz, 'tr').violations.length, 0, 'L1 kökü serbest');
+  assert.strictEqual(QPL.promiseLock({ sentences: [S('c', 'Yorumunuzu ekibimize iletiyoruz.', ['ledger'], 'L1')] }, biz, 'tr').violations.length, 0, 'L1 kökü serbest');
+  assert.strictEqual(QPL.promiseLock({ sentences: [S('c2', 'Yorumunuzu ekibimize ileteceğiz.', ['ledger'], 'L1')] }, biz, 'tr').violations.length, 1, 'L1 gelecek zaman yasak');
   assert.strictEqual(QPL.promiseLock({ sentences: [S('d', 'Sizi geri arayacağız.', ['ledger'], 'L3')] }, biz, 'tr').violations.length, 2, 'kapalı L3');
 
   // 7) Demo modu tüm örneklerde hatasız çalışmalı

@@ -146,7 +146,7 @@
       order = { ack_apology: ['praise_return'], apology_ack: ['thanks'], ack_teamnote: ['praise_return', 'ledger:L1'], ack_only: ['thanks'] }[g.middle];
     }
     if ((a.questions || []).length) order = order.concat('answer');
-    let closing = { invite: complaint ? (L2 ? 'ledger:L2' : 'close') : (biz.ledger.L5 && biz.ledger.L5.enabled ? 'hope' : 'close'), hope: 'hope', last_content: 'close' }[g.closing];
+    let closing = { invite: complaint ? (L2 ? 'ledger:L2' : null) : (biz.ledger.L5 && biz.ledger.L5.enabled ? 'hope' : null), hope: 'hope', last_content: null }[g.closing];
     if (complaint && L2 && closing !== 'ledger:L2') order = order.concat('ledger:L2');
     return { id: g.id, opening: OPEN[g.opening], order, closing, sentences: g.sentences, voice: g.voice, apology_style: g.apology_style, rhythm: g.rhythm, code: g };
   }
@@ -224,7 +224,7 @@
       const entry = s.ledger_id ? (biz.ledger || {})[s.ledger_id] : null;
       if (s.acts.includes('ledger') && !(entry && entry.enabled)) violations.push({ id: s.id, lock: 'Söz', rule: 'Kapalı veya tanımsız defter maddesi: ' + (s.ledger_id || '-') });
       const rx = entry && entry.enabled ? ledgerRx(entry) : null;
-      const exempt = (w) => NOT_FUTURE.has(w) || Boolean(rx && rx.test(w));
+      const exempt = (w) => NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w));
       const hits = (list) => list.flatMap((r) => [...text.matchAll(r)].map((m) => m[0].trim())).filter((w) => !exempt(w));
       const strong = hits(STRONG[L]);
       if (strong.length) violations.push({ id: s.id, lock: 'Söz', rule: 'Onaysız taahhüt', hits: [...new Set(strong)] });
@@ -498,7 +498,7 @@
       const openActs = { anchor_first: ['anchor'], direct_topic: mode === 'c' ? ['acknowledge'] : ['praise_return'], thanks_for_writing: ['thanks'], team_voice: [], praise_bridge: mode === 'c' ? ['praise_return', 'acknowledge'] : ['praise_return'], feeling_first: mode === 'c' ? ['acknowledge'] : ['thanks'] }[opKey];
       const openKeys = opKey === 'anchor_first' ? ['anchor_' + (anchor ? anchor.type : 'occasion'), 'anchor_occasion'] : [opKey + '_' + mode + (umbrella && mode === 'c' && opKey === 'direct_topic' ? 'u' : ''), opKey + '_' + mode, opKey];
       push(pick(openKeys, g.id + 'o' + gi), openActs, opKey === 'anchor_first' && anchor ? { anchor_ids: [anchor.id] } : {});
-      for (const act of g.order.concat(g.closing)) {
+      for (const act of g.order.concat(g.closing ? [g.closing] : [])) {
         const used = sentences.flatMap((s) => s.acts);
         if (['acknowledge', 'praise_return', 'thanks'].includes(act) && used.includes(act)) continue;
         if (act === 'apology') { if (g.apology_style !== 'none') push(pick(['apology_' + g.apology_style], g.id + act + gi), ['apology']); continue; }
