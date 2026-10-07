@@ -133,9 +133,9 @@ complaints: one object per distinct problem the customer reports.
 - id: "c1", "c2", and so on.
 - category: wait_time, staff_attitude, product_quality, order_error, hygiene, price_value, billing, reservation, ambience, facilities, delivery, treatment_outcome, communication or other.
 - severity: "low" for a minor annoyance, "medium" for clear disappointment, "high" for health, safety, money loss, discrimination or intense anger.
-- echo_terms: the customer's own words and specifics for this complaint, copied exactly as written: negative adjectives, adverbs and verbs, numbers, durations, prices, dates, and product names tied to the failure. The reply may never repeat these, so be exhaustive; when unsure, include the word.
+- echo_terms: the customer's own loaded words and specifics for this complaint, copied exactly as written: negative adjectives, adverbs and verbs ("bayattı", "kabaydı", "rahatsız edici", "bekledik"), numbers, durations, prices, dates and personal names. The reply may never repeat these, so be exhaustive about them. Never include neutral topic nouns such as the dish, the bread, the table, the restroom, the waiter, the bill or the reservation: the reply must be able to name the topic.
 - echo_roots: the lowercase dictionary root of each echo term ("kabaydı" -> "kaba", "bekledik" -> "bekle", "soğuktu" -> "soğuk", "mahvettiniz" -> "mahvet"). Numbers stay as written.
-- neutral_label: two to five words in the review's language that name the topic without judgement or detail ("bekleme süresi", "hesapla ilgili konu", "the wait time"). It contains no negative adjective, no number and no name.
+- neutral_label: two to five concrete words in the review's language that name the specific topic without judgement ("ekmeğin tazeliği", "siparişin gelme süresi ve bilgilendirme", "tuvaletlerin temizliği", "masamızla ilgilenilmesi", "menü ve hesap tutarı"). It must be specific enough that the reviewer recognises their point; never an abstract label such as "ürün niteliği", "hizmet konusu" or "deneyiminiz". It contains no negative adjective, no number and no name.
 
 umbrella_label: two to four neutral words covering the whole visit, used when there are several complaints ("o akşam", "ziyaretiniz", "your visit").
 
@@ -344,6 +344,7 @@ Read the review yourself before reading the analysis. Look for what an analysis 
 
 # STEP 2: SCORE EACH CANDIDATE FROM 1 TO 5
 - understanding: it responds to what the customer actually meant, including the primary complaint.
+The token [[CHANNEL]] is a placeholder that code replaces with the business's real contact channel and the signature is appended by code; neither is a flaw.
 - specificity: it could only belong under this review, through its anchors, and the reviewer would recognise their point. The reply is deliberately forbidden to repeat the customer's own negative words, numbers, durations and names, and must name the problem once with a neutral label ("bekleme süresi" instead of "40 dakika bekledik"). That restraint is required and is never a weakness; do not lower any score for it.
 - naturalness: it reads as if a thoughtful native speaker wrote it, with no stock service phrases and no translated feel.
 - voice: it matches the business profile's tone, address form and rules.
@@ -406,7 +407,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 9;
+  QPL.PRESET_VERSION = 10;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
