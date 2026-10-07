@@ -650,7 +650,7 @@
 
       const lockAll = (list) => list.map((c) => Object.assign(lockCandidate(c, { analysis: a, brief, settings, mem }), { genome_id: c.genome_id }));
 
-      let chosen = null, decision = null, verdicts = [], reports = [], round = 0, repaired = false;
+      let chosen = null, decision = null, verdicts = [], reports = [], round = 0, repaired = false, weakPrev = null;
       while (true) {
         round++;
         // 4 · Kod kilitleri
@@ -699,14 +699,19 @@
           chosen = order.map((id) => reports.find((r) => r.genome_id === id)).find((r) => r && r.pass && !r.auditIssues.length) || null;
         }
         set('select', { status: 'done', output: { chosen: chosen ? chosen.genome_id : null }, notes: [chosen ? `${chosen.genome_id} seçildi` : 'Kilitlerden ve denetçiden geçen aday yok'] });
-        if (chosen || repaired) break;
+        // Karar Verici yanıtı zayıf bulduysa (kırmızı çizgi yok) bir kez gerekçesiyle onarılır
+        const weak = chosen && decision && decision.decision === 'DRAFT_ONLY';
+        if (repaired && !chosen && weakPrev) { chosen = weakPrev.report; decision = weakPrev.decision; }
+        if ((chosen && !weak) || repaired) break;
+        if (weak) weakPrev = { report: chosen, decision };
 
         // Onarım: yalnızca ihlalli cümleler, bir kez
         repaired = true;
         set('repair', { status: 'running' });
         const worst = (r) => r.violations.length + (r.auditIssues || []).length;
-        const base = reports.slice().sort((x, y) => worst(x) - worst(y))[0];
-        const problems = base.violations.map((v) => ({ sentence_id: v.id || null, rule: v.lock + ': ' + v.rule, hits: v.hits || [] }))
+        const base = weak ? chosen : reports.slice().sort((x, y) => worst(x) - worst(y))[0];
+        if (weak) chosen = null;
+        const problems = (weak ? [{ sentence_id: null, rule: 'Editor: ' + (decision.rationale || 'weak reply') + ' Rewrite so it sounds natural and names the concrete point.', hits: [] }] : []).concat(base.violations.map((v) => ({ sentence_id: v.id || null, rule: v.lock + ': ' + v.rule, hits: v.hits || [] })))
           .concat((base.auditIssues || []).map((x) => ({ sentence_id: x.id, rule: 'Blind auditor: ' + [x.commitment !== 'none' && !x.approved_id ? 'unapproved ' + x.commitment : '', x.admits_fault ? 'admits fault' : '', x.negative_loaded ? 'negative loaded' : '', x.personal_data ? 'personal data' : ''].filter(Boolean).join(', '), hits: [x.evidence] })));
         const repairBrief = Object.assign({}, brief, { genomes: brief.genomes.filter((g) => g.id === base.genome_id), repair: { candidate: base.candidate, violations: problems } });
         const fixed = await call('repair', 'writer', 'compose', Object.assign({ brief: JSON.stringify(repairBrief, null, 2) }, baseVars), () => {
