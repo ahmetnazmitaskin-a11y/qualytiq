@@ -166,7 +166,7 @@ questions: every request for information, including those without a question mar
 
 sentiment: "positive" (clear satisfaction, at most one mild suggestion), "mixed" (genuine praise plus genuine criticism, or any irony), "negative" (dissatisfaction dominates) or "neutral" (information, a question, an emotionless line). A review without text takes its sentiment from the stars: 4-5 positive, 3 neutral, 1-2 negative.
 
-irony: true when praise is attached to a negative fact, a compliment is quoted or exaggerated, thanks follow a failure, or emojis contradict the words. Irony makes sentiment at least mixed.
+irony: true when praise is attached to a negative fact, a compliment is quoted or exaggerated, thanks follow a failure, or emojis contradict the words. Irony makes sentiment at least mixed. Typical ironic patterns: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", praise followed by a surprising bill; these score irony at least 8.
 
 rating_text_mismatch: true when 4-5 stars carry a real complaint, or 1-2 stars carry only praise.
 
@@ -285,6 +285,9 @@ The candidates must also differ from one another in their first four words and i
 - If the review is positive or neutral, never apologise and never call any part of it a problem.
 - Every sentence must carry content about this review. Never write empty statements about the business or the reply itself ("Servis ekibimiz olarak yanıt veriyoruz", "Görüşünüzü duyuyoruz", "Misafir deneyimi bizim için önemli", "Paylaşımınız bize ulaştı", "Açık iletişime önem veriyoruz").
 - Name the concrete topic the customer raised (the wait, the bill, the glass, the reservation); do not replace it with "ziyaretiniz", "deneyiminiz" or "izleniminiz" unless there are three or more separate complaints.
+- For staff, food or dietary complaints, name the exact point (the server's attitude, the dairy in the vegan dish, the bread basket); "böyle hissetmenize üzüldük" alone is too generic.
+- Do not repeat the customer's numbers, quantities or distinctive phrases, even in praise ("iki kişilik", "3 saat"); paraphrase instead.
+- Never describe a cause, process or internal step the customer did not mention ("sipariş aktarımındaki aksaklık"), and never ask the customer to share more with the team.
 - Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
 - Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
 
@@ -432,7 +435,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 15;
+  QPL.PRESET_VERSION = 16;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

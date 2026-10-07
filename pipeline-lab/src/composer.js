@@ -224,7 +224,8 @@
       const entry = s.ledger_id ? (biz.ledger || {})[s.ledger_id] : null;
       if (s.acts.includes('ledger') && !(entry && entry.enabled)) violations.push({ id: s.id, lock: 'Söz', rule: 'Kapalı veya tanımsız defter maddesi: ' + (s.ledger_id || '-') });
       const rx = entry && entry.enabled ? ledgerRx(entry) : null;
-      const exempt = (w) => NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w));
+      const thanks = s.acts.some((a) => a === 'thanks' || a === 'praise_return');
+      const exempt = (w) => NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w)) || (thanks && /^(?:ikram|hediye|jest)/.test(w));
       const hits = (list) => list.flatMap((r) => [...text.matchAll(r)].map((m) => m[0].trim())).filter((w) => !exempt(w));
       const strong = hits(STRONG[L]);
       if (strong.length) violations.push({ id: s.id, lock: 'Söz', rule: 'Onaysız taahhüt', hits: [...new Set(strong)] });
@@ -551,13 +552,17 @@
     [/ters cevap|bağır|tehdit|azarla|bizim (hatamız|üzerimize)|üzerimize yık|beğenmediyseniz|yapacak bir şey yok|kaba(ydı| davran)/i, 'staff_complaint', 8],
     [/gerekli yerlere|cimer|tüketici hakem|şikayette bulunaca|şikâyette bulunaca/i, 'public_threat', 8],
     [/güvende hissetme|bir daha (asla )?gel(mem|meyece|mek istemiyoru)|son olacak|bir daha denemeyiz/i, 'complaint', 8],
+    [/beklediğimden (çok )?(daha )?yüksek|servis ücreti|kampanya (bit|geçerli değil)/i, 'money_demand', 8],
+    [/çalışanların orada olduğunu unut|garson.*(umursamaz|ilgisiz|görmezden)/i, 'staff_complaint', 8],
+    [/(1|bir) yıldız (bile )?ver(e|me)miyorum|fotoğraflarda daha temiz/i, 'irony', 8],
     [/menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],
     [/çiğ geldi|pişmemiş|alerj.*(rağmen|çıktı)|vegan.*(rağmen|süt)|saç (teli|çıktı)|taş çıktı|kokusu.*(farklı|gariplik)|son kullanma|midem|rahatsızlandım/i, 'food_safety', 8],
     [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke)|kullanılmış gibi/i, 'food_safety', 6],
   ];
+  const POSITIVE_CHECK = /(uygundu|sorun (yaşamadım|yoktu)|kontrol ettim.*(temiz|uygun)|tazeydi)/i;
   function boostScores(a, text) {
     a.draft_scores = a.draft_scores || {};
-    for (const [rx, key, min] of BOOSTS) if (rx.test(text || '') && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
+    for (const [rx, key, min] of BOOSTS) if (rx.test(text || '') && !(key === 'food_safety' && POSITIVE_CHECK.test(text || '')) && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
   }
 
   function draftTriggers(a, biz) {
