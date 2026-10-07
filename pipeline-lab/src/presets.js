@@ -298,6 +298,13 @@ The candidates must also differ from one another in their first four words and i
 - Use everyday words a Turkish waiter would say: "bekleme", "geç gelmesi", "masanın hazır olmaması", "soğuk gelmesi". Never invent technical-sounding phrases ("servis başlangıcı", "masaya yönelme süresi", "hazırlanma derecesi", "malzeme kontrolü").
 - Never fall back to "ziyaretiniz için üzgünüz" or "deneyiminiz için özür dileriz": if a complaint has one or two topics, each must be named in plain words (cold fries, the burger, the wrong order, the reservation not showing up, how the employee treated you).
 - The contact sentence is simple: "Dilerseniz bize iletisim@... adresinden yazabilirsiniz."
+- Natural Turkish models (adapt, never copy verbatim):
+  * mild wait: "Mekânımızı beğenmenize sevindik. Siparişlerin daha hızlı çıkması için bu yorumu mutfakla paylaşıyoruz."
+  * price: "Porsiyonları doyurucu bulmanıza sevindik. Fiyatlarla ilgili görüşünüzü de dikkate alıyoruz."
+  * small portion: "Porsiyon büyüklüğüyle ilgili görüşünüzü mutfak ekibimize iletiyoruz."
+  * restroom: "Tuvaletlerin temizliğiyle ilgili yorumunuzu ilgili ekibimize iletiyoruz."
+  * pure praise: one sentence of gladness naming the specific thing, optionally one short hope to see them again; never a second thanks.
+  Avoid "belirttiğiniz noktayı anlıyoruz", "memnun kalmadığınızı anlıyoruz", "beklentinizi karşılamadı", "deneyiminiz için özür dileriz", "ziyaret ettiğiniz için teşekkür ederiz" (unless they said they visited), "planınız".
 - Never describe a cause, process or internal step the customer did not mention ("sipariş aktarımındaki aksaklık"), and never ask the customer to share more with the team.
 - Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
 - Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
@@ -446,7 +453,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 20;
+  QPL.PRESET_VERSION = 21;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
