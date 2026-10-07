@@ -276,6 +276,8 @@ The candidates must also differ from one another in their first four words and i
 - Mention the contact channel only when the genome's order or closing contains ledger:L2. Do not end replies with fillers such as "güzel günler dileriz" or "iyi günler dileriz".
 - Never copy instruction words from the brief into the reply ("brief", "short", "neutral", "kısaca", "nötr"); the apology_style describes how to apologise, it is never text to write.
 - Never imply the customer experienced something they did not: if an occasion was ruined or a reservation lost, do not thank them for celebrating with you or say the occasion happened with you.
+- Give every reply at least two content sentences (not counting a sign-off), at least one of which responds to something specific in the review. Do not end with a stand-alone sign-off sentence such as "Saygılarımızla", "Sağlıcakla kalın" or "sevgilerimizi iletiyoruz"; the signature closes the reply.
+- Never repeat a sentence or say the same thing twice in different words.
 - Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
 - Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
 
@@ -334,6 +336,8 @@ Without context you cannot excuse a sentence ("the customer asked for a refund, 
 - "Bu durumun tekrar yaşanmaması için gerekli önlemleri aldık." -> assurance
 - "Yorumunuzu ekibimizle paylaşıyoruz." -> assurance; approved_id is the "share with the team" entry if one exists
 - "[[CHANNEL]] üzerinden yazarsanız sizi dinlemek isteriz." -> none
+- "Ekibimiz yorumunuzu okudu." / "Notunuzu dikkatle okuduk." -> none (reading the review or thanking is not a commitment)
+- "Düşüncelerinizi anlıyoruz." -> none
 - "Konuyu hemen çözeceğiz." -> promise
 - "We'll make sure this never happens again." -> promise
 
@@ -421,7 +425,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 12;
+  QPL.PRESET_VERSION = 13;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

@@ -295,6 +295,8 @@
   const bodyOf = (cand) => cand.sentences.map((s) => s.text.trim()).join(' ');
 
   // Tüm kilitler + zorunlu olmayan ihlalli cümleleri silerek onarım
+  const FILLER = /^(saygılarımızla|sevgilerimizle|sağlıcakla kalın|hoşça kalın|görüşmek üzere|afiyet olsun|iyi günler|güzel günler|keyifli günler|esenlikle|(içten |en içten )?(selam|sevgi|saygı)(larımızı|lerimizi) (iletiyoruz|sunuyoruz|gönderiyoruz)|.*(selamlarımızı|sevgilerimizi|saygılarımızı) (iletiyoruz|sunuyoruz)|(size |sizlere )?(güzel|iyi|keyifli) (günler|bir gün) dileriz)[.!]?$/u;
+
   // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
   const HARD_RULE = /^(Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
   const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
@@ -312,8 +314,18 @@
       return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
     };
     let cur = clone(cand);
-    let rep = run(cur);
     const deleted = [];
+    // Temizlik (kod): kalıp kapanış cümleleri ve neredeyse aynı tekrar eden cümleler silinir
+    const keep = [];
+    for (const sn of cur.sentences) {
+      const t = lowerL(sn.text, 'tr').trim();
+      const filler = FILLER.test(t) && t.split(' ').length <= 8 && !sn.acts.includes('ledger');
+      const dup = keep.some((k) => jaccard(charGrams(k.text, 3), charGrams(sn.text, 3)) >= 0.6);
+      if ((filler || dup) && cur.sentences.length - deleted.length > Math.min(2, biz.minSentences)) deleted.push(sn.text);
+      else keep.push(sn);
+    }
+    cur.sentences = keep;
+    let rep = run(cur);
     const essential = (s) => complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'));
     const badIds = [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
