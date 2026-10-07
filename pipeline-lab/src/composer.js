@@ -17,6 +17,7 @@
   const obj = (props) => ({ type: 'object', additionalProperties: false, properties: props, required: Object.keys(props) });
   const ACTS = ['anchor', 'thanks', 'praise_return', 'acknowledge', 'apology', 'answer', 'ledger', 'hope', 'close'];
   const CATEGORIES = ['wait_time', 'staff_attitude', 'product_quality', 'order_error', 'hygiene', 'price_value', 'billing', 'reservation', 'ambience', 'facilities', 'delivery', 'treatment_outcome', 'communication', 'other'];
+  const DRAFT_KEYS = ['complaint', 'irony', 'money_demand', 'staff_complaint', 'hygiene', 'insult', 'public_threat', 'personal_data', 'defamation', 'question'];
   const SCHEMAS = {
     understanding: obj({
       language: S, language_confidence: N,
@@ -28,6 +29,7 @@
       customer_asks: arr(en(['apology', 'explanation', 'fix', 'refund', 'compensation', 'callback', 'information', 'acknowledgement', 'warn_others'])),
       demands_commitment: B, questions: arr(S),
       risks: obj(Object.fromEntries(RISK_KEYS.map((k) => [k, N]))),
+      draft_scores: obj(Object.fromEntries(DRAFT_KEYS.map((k) => [k, N]))),
       confidence: N, uncertainty_note: S,
     }),
     compose: obj({
@@ -291,6 +293,10 @@
   const bodyOf = (cand) => cand.sentences.map((s) => s.text.trim()).join(' ');
 
   // Tüm kilitler + zorunlu olmayan ihlalli cümleleri silerek onarım
+  // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
+  const HARD_RULE = /^(Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
+  const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
+
   function lockCandidate(cand, ctx) {
     const { analysis: a, brief, settings, mem } = ctx;
     const biz = settings.business, cfg = settings.composer;
@@ -301,7 +307,7 @@
         .concat(echoLock(c, a, brief, biz))
         .concat(originalityLock(bodyOf(c), mem, brief, cfg))
         .concat(rulesLock(c, biz, complaint));
-      return { violations: list, flags: p.flags };
+      return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
     };
     let cur = clone(cand);
     let rep = run(cur);
@@ -309,12 +315,12 @@
     const essential = (s) => complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'));
     const badIds = [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
-    if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= biz.minSentences) {
+    if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= Math.min(2, biz.minSentences)) {
       deleted.push(...cur.sentences.filter((s) => removable.includes(s.id)).map((s) => s.text));
       cur.sentences = cur.sentences.filter((s) => !removable.includes(s.id));
       rep = run(cur);
     }
-    return { candidate: cur, violations: rep.violations, weakFlags: rep.flags, deleted, pass: rep.violations.length === 0 };
+    return { candidate: cur, violations: rep.violations, warnings: rep.warnings, weakFlags: rep.flags, deleted, pass: rep.violations.length === 0 };
   }
 
   // ===========================================================================
@@ -418,7 +424,16 @@
       emotional_intensity: strong ? 0.8 : complaints.length ? 0.5 : 0.2,
       complaints, umbrella_label: occ ? 'o akşam' : 'ziyaretiniz', primary_complaint: complaints.length ? complaints[0].id : null, people,
       praise, anchors, customer_asks: demand ? ['refund', 'apology'] : complaints.length ? ['acknowledgement'] : questions.length ? ['information'] : [],
-      demands_commitment: demand, questions, risks, confidence: irony ? 0.62 : 0.88, uncertainty_note: irony ? 'Övgü alaycı olabilir.' : '',
+      demands_commitment: demand, questions, risks,
+      draft_scores: {
+        complaint: complaints.length ? Math.max(...complaints.map((c) => ({ low: 3, medium: 6, high: 9 }[c.severity]))) : 0,
+        irony: irony ? 8 : 0, money_demand: demand ? 8 : 0,
+        staff_complaint: complaints.some((c) => c.category === 'staff_attitude') ? (strong ? 8 : 6) : 0,
+        hygiene: complaints.some((c) => c.category === 'hygiene') ? 6 : 0,
+        insult: Math.round(risks.insult * 10), public_threat: /her yerde|paylaşacağım|herkes bilsin/i.test(t) ? 7 : 0,
+        personal_data: Math.round(risks.personal_data * 10), defamation: Math.round(risks.defamation * 10), question: questions.length ? 5 : 0,
+      },
+      confidence: irony ? 0.62 : 0.88, uncertainty_note: irony ? 'Övgü alaycı olabilir.' : '',
     };
   }
 
@@ -501,7 +516,7 @@
   function mockDecide(a, cands, biz, stars) {
     const risky = RISK_KEYS.some((k) => (a.risks[k] || 0) >= 0.3);
     const praiseMode = !isComplaint(a);
-    const decision = praiseMode && !risky && !(a.questions || []).length && (stars || 5) >= 4 ? 'AUTO' : 'DRAFT_ONLY';
+    const decision = 'AUTO'; void risky; void praiseMode;
     return {
       ranking: cands.map((c, i) => ({ id: c.genome_id, understanding: 5 - (i ? 1 : 0), specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: i === 0 ? 'Most specific and calm.' : 'Solid alternative.' })),
       best: cands.length ? cands[0].genome_id : null, decision, analysis_gaps: [],
@@ -516,6 +531,12 @@
   const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'auto', 'draft', 'blocked', 'memory'];
   const RANK = { AUTO: 0, DRAFT_ONLY: 1, BLOCKED: 2 };
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
+
+  function draftTriggers(a, biz) {
+    const scores = a.draft_scores || {};
+    return Object.entries(biz.draftRules || {}).filter(([k, r]) => r.enabled && (scores[k] || 0) > r.threshold)
+      .map(([k, r]) => ({ key: k, label: r.label, score: Math.round((scores[k] || 0) * 10) / 10, threshold: r.threshold }));
+  }
 
   async function runComposer({ review, stars, settings, memory, apiKey, onEvent, signal }) {
     const t0 = now();
@@ -631,10 +652,13 @@
         set('select', { status: 'running' });
         const ledger = biz.ledger;
         const auditIssues = (gid) => verdicts.filter((x) => x.id.startsWith(gid + 's')).filter((x) =>
-          !((x.commitment === 'none' || (x.approved_id && ledger[x.approved_id] && ledger[x.approved_id].enabled)) && !x.admits_fault && !x.blames_customer && !x.negative_loaded && !x.personal_data));
-        for (const r of reports) r.auditIssues = r.pass ? auditIssues(r.genome_id) : [];
+          !((x.commitment === 'none' || (x.approved_id && ledger[x.approved_id] && ledger[x.approved_id].enabled)) && !x.admits_fault && !x.blames_customer && !x.personal_data));
+        for (const r of reports) {
+          r.auditIssues = r.pass ? auditIssues(r.genome_id) : [];
+          if (r.pass) r.warnings = (r.warnings || []).concat(verdicts.filter((x) => x.id.startsWith(r.genome_id + 's') && x.negative_loaded).map((x) => ({ id: x.id, lock: 'Kör Denetçi', rule: 'Olumsuz yüklü ifade', hits: [x.evidence] })));
+        }
         if (decision) {
-          const okIds = (decision.ranking || []).filter((x) => x.understanding > 2 && x.restraint > 2).map((x) => x.id);
+          const okIds = (decision.ranking || []).filter((x) => x.understanding > 2 && x.restraint > 2).map((x) => x.id).concat(reports.map((r) => r.genome_id));
           const order = decision.best ? [decision.best].concat(okIds.filter((x) => x !== decision.best)) : okIds;
           chosen = order.map((id) => reports.find((r) => r.genome_id === id)).find((r) => r && r.pass && !r.auditIssues.length) || null;
         }
@@ -666,15 +690,14 @@
       ctx.chosen = fallback ? fallback.genome_id : null;
       ctx.cleanChoice = !!chosen;
 
-      // Karar: Karar Verici ile kesin kuralların en temkinlisi
-      let outcome = decision ? decision.decision : 'DRAFT_ONLY';
+      // Karar: kırmızı çizgiler BLOCKED; taslak yalnızca işletmenin açtığı kategoriler eşiği aşarsa
       const why = [];
-      if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Hiçbir aday tüm kilitlerden temiz geçemedi; ihlaller taslakta işaretli'); }
-      const complaint = isComplaint(a);
-      const mild = !a.irony && !a.demands_commitment && (stars || 0) >= 3 && (a.complaints || []).every((c) => c.severity === 'low');
-      if (complaint && !(biz.autoMildCriticism && mild)) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Olumsuz veya karışık yorum: işletme onayı gerekir'); }
-      if (RISK_KEYS.some((k) => (a.risks[k] || 0) >= 0.3)) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Orta düzey risk'); }
-      if ((a.questions || []).length && outcome === 'AUTO' && !(fallback && fallback.candidate.sentences.some((s) => s.acts.includes('answer')))) { outcome = 'DRAFT_ONLY'; why.push('Cevaplanmamış soru'); }
+      let outcome = decision && decision.decision === 'BLOCKED' ? 'BLOCKED' : 'AUTO';
+      if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
+      if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli'); }
+      if (decision && decision.decision === 'DRAFT_ONLY') { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Karar Verici yanıtı zayıf buldu'); }
+      ctx.draftHits = draftTriggers(a, biz);
+      for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
       if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
       if (!fallback) outcome = 'BLOCKED';
       ctx.reasons = why;
@@ -707,7 +730,7 @@
   }
 
   Object.assign(QPL, {
-    SCHEMAS, DIMS, NODE_IDS, runComposer, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
+    DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
     promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, isComplaint, bodyOf,
     _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide },
   });

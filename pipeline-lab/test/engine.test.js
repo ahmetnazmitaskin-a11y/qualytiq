@@ -30,7 +30,7 @@ global.fetch = async (url, opts) => {
   const review = (user.match(/<<<\n([\s\S]*?)\n>>>/) || [])[1] || '';
   let parsed;
   const settings = JSON.parse(JSON.stringify(QPL.DEFAULTS));
-  if (name === 'understanding') parsed = QPL._mock.mockUnderstanding(review, 2, QPL.runRules(review, 2, settings));
+  if (name === 'understanding') { const st = +((user.match(/REVIEW \((\d)/) || [])[1] || 3); parsed = QPL._mock.mockUnderstanding(review, st, QPL.runRules(review, st, settings)); }
   if (name === 'compose') {
     const brief = JSON.parse(user.split('WRITING BRIEF (decided by code; follow it exactly):\n')[1].split('\n\nREVIEW')[0]);
     parsed = { candidates: brief.genomes.map((g) => ({ genome_id: g.id, sentences: [
@@ -40,7 +40,7 @@ global.fetch = async (url, opts) => {
     ] })) };
   }
   if (name === 'audit') parsed = QPL._mock.mockAudit(JSON.parse(user.split('SENTENCES:\n')[1]), settings.business);
-  if (name === 'decide') parsed = { ranking: JSON.parse(user.split('CANDIDATES (each with its genome and lock report):\n')[1]).map((c, i) => ({ id: c.id, understanding: 5, specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: '' })), best: null, decision: 'DRAFT_ONLY', analysis_gaps: [], owner_notes: [], rationale: 'test' };
+  if (name === 'decide') parsed = { ranking: JSON.parse(user.split('CANDIDATES (each with its genome and lock report):\n')[1]).map((c, i) => ({ id: c.id, understanding: 5, specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: '' })), best: null, decision: 'AUTO', analysis_gaps: [], owner_notes: [], rationale: 'test' };
   return { ok: true, status: 200, json: async () => ({ model: body.model, choices: [{ message: { content: JSON.stringify(parsed) } }], usage: { prompt_tokens: 3000, completion_tokens: 2000, prompt_tokens_details: { cached_tokens: 2000 }, completion_tokens_details: { reasoning_tokens: 1500 } } }) };
 };
 
@@ -120,4 +120,18 @@ global.fetch = async (url, opts) => {
   assert.ok(!requests.some((r) => r.body.response_format.json_schema.name === 'decide'), 'hızlı yol');
   assert.strictEqual(c.brief.genomes.length, 1);
   console.log('Hız testi geçti.');
+})().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });
+// Taslak kuralları: hafif eleştiri AUTO; şikâyet kategorisi kapatılırsa ağır şikâyet de AUTO; iftira kırmızı çizgi değil, taslak
+(async () => {
+  await new Promise((r) => setTimeout(r, 3000));
+  const st = JSON.parse(JSON.stringify(QPL.DEFAULTS));
+  let c = await QPL.runComposer({ review: 'İş yemeği için geldik, mantı harikaydı ama müzik biraz yüksekti.', stars: 4, settings: st, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
+  assert.strictEqual(c.outcome, 'AUTO', 'hafif eleştiri AUTO olmalı: ' + c.reasons.join(' | '));
+  const off = JSON.parse(JSON.stringify(st));
+  for (const r of Object.values(off.business.draftRules)) r.enabled = false;
+  c = await QPL.runComposer({ review: QPL.SAMPLE_REVIEWS[0].text, stars: 2, settings: off, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
+  assert.strictEqual(c.outcome, 'AUTO', 'kurallar kapalıyken AUTO: ' + c.reasons.join(' | '));
+  c = await QPL.runComposer({ review: 'Garson Ahmet cüzdanımdan para çaldı, hırsız çalıştırıyorlar.', stars: 1, settings: st, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
+  assert.strictEqual(c.outcome, 'DRAFT_ONLY', 'iftira taslak olmalı: ' + c.outcome);
+  console.log('Taslak kuralı testi geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });

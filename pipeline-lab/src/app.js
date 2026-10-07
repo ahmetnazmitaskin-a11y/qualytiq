@@ -77,6 +77,16 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
+  if (LS.get('qpl.presetVersion', 0) === 7) {
+    // 0.8: taslak kuralları ve kırmızı çizgiler; Analist ve Karar Verici istemleri yenilendi
+    const cur = LS.get('qpl.settings', {});
+    cur.roles = cur.roles || {};
+    for (const k of ['analyst', 'decider']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system });
+    cur.blockAt = clone(D.blockAt);
+    if (cur.business) { delete cur.business.autoMildCriticism; cur.business.draftRules = clone(D.business.draftRules); }
+    LS.set('qpl.settings', cur);
+    LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
+  }
   if (LS.get('qpl.presetVersion', 0) < QPL.PRESET_VERSION) {
     const old = LS.get('qpl.settings', {});
     ['qpl.settings', 'qpl.pipelines', 'qpl.history', 'qpl.selPipe'].forEach((k) => localStorage.removeItem(k));
@@ -334,13 +344,14 @@
         .concat((r.auditIssues || []).map((x) => `Kör Denetçi: ${x.commitment !== 'none' ? x.commitment : ''} ${x.admits_fault ? 'kusur kabulü' : ''} ${x.negative_loaded ? 'olumsuz yük' : ''} — "${x.evidence}"`));
       return stackRow(h('div', { class: 'hstack between' },
         h('span', null, h('b', null, r.genome_id), c.chosen === r.genome_id ? ' · seçildi' : ''),
-        h('span', { class: 'pill ' + (r.pass && !(r.auditIssues || []).length ? 'ok' : 'bad') }, r.pass && !(r.auditIssues || []).length ? 'Temiz' : issues.length + ' ihlal')),
+        h('span', { class: 'pill ' + (r.pass && !(r.auditIssues || []).length ? 'ok' : 'bad') }, r.pass && !(r.auditIssues || []).length ? ((r.warnings || []).length ? 'Geçti · ' + r.warnings.length + ' uyarı' : 'Temiz') : issues.length + ' kesin ihlal')),
         h('div', null,
           h('div', { class: 'reply' }, QPL.bodyOf(r.candidate)),
           g.code ? h('div', { class: 'muted small', style: { marginTop: '6px' } }, `Genom: ${g.code.opening} · ${g.code.middle} · ${g.code.closing} · ${g.code.sentences} cümle · ${g.code.voice} · özür ${g.code.apology_style} · ${g.code.rhythm}`) : null,
           score(r.genome_id) ? h('div', { class: 'muted small' }, 'Karar Verici: ' + score(r.genome_id)) : null,
           r.deleted.length ? h('div', { class: 'muted small' }, 'Silinen cümle: ' + r.deleted.join(' | ')) : null,
-          issues.map((t) => h('div', { class: 'small', style: { color: 'var(--red)' } }, t))));
+          issues.map((t) => h('div', { class: 'small', style: { color: 'var(--red)' } }, 'Kesin: ' + t)),
+          (r.warnings || []).map((v) => h('div', { class: 'small', style: { color: 'var(--orange)' } }, `Uyarı · ${v.lock}: ${v.rule}${v.hits ? ' (' + v.hits.join(', ') + ')' : ''}`))));
     }));
   }
 
@@ -356,7 +367,12 @@
         h('div', { class: 'row', style: { padding: '16px 14px' } }, h('div', { class: 'lbl' }, h('div', { class: 'outcome o-' + c.outcome }, h('span', { class: 'dot' }), OUT[c.outcome][0]), h('small', null, OUT[c.outcome][1]))),
         c.reply ? stackRow(c.outcome === 'AUTO' ? 'Yayınlanacak yanıt' : 'Taslak', h('div', null, h('div', { class: 'reply' }, c.reply), h('div', { class: 'hstack', style: { marginTop: '8px' } }, h('button', { class: 'btn', onclick: () => { if (navigator.clipboard) navigator.clipboard.writeText(c.reply); toast('Kopyalandı'); } }, 'Kopyala')))) : null,
         dec && dec.rationale ? stackRow('Karar Verici', h('div', null, h('div', null, dec.rationale), (dec.owner_notes || []).map((t) => h('div', { class: 'muted' }, t)), (dec.analysis_gaps || []).length ? h('div', { class: 'muted small' }, 'Analistin kaçırdığı: ' + dec.analysis_gaps.join(', ')) : null)) : null,
-        c.reasons && c.reasons.length ? stackRow('Kesin kurallar', h('div', null, c.reasons.map((r) => h('div', { class: 'muted' }, r)))) : null,
+        c.analysis && c.analysis.draft_scores && c.outcome !== 'BLOCKED' ? stackRow('Taslak puanları (0–10)', h('div', { class: 'muted small' }, Object.entries(S.settings.business.draftRules).map(([k, r]) => {
+          const v = c.analysis.draft_scores[k] || 0;
+          const hit = r.enabled && v > r.threshold;
+          return h('span', { style: { marginRight: '14px', color: hit ? 'var(--orange)' : '', fontWeight: hit ? 600 : 400 } }, `${r.label} ${Math.round(v * 10) / 10}${r.enabled ? '' : ' (kapalı)'}`);
+        }))) : null,
+        c.reasons && c.reasons.length ? stackRow(c.outcome === 'AUTO' ? 'Notlar' : 'Neden', h('div', null, c.reasons.map((r) => h('div', { class: 'muted' }, r)))) : null,
       ]),
       c.reports ? candidatesGroup() : null,
       h('div', { class: 'group' }, h('div', { class: 'gb metrics' },
@@ -449,8 +465,13 @@
       ]),
       group('Otomatik yayın', [
         row('Otomatik yayın', toggle(b.autoReplyEnabled, (v) => set('autoReplyEnabled', v)), 'Kapalıyken her yanıt taslak olur.'),
-        row('Hafif eleştiride otomatik yanıt', toggle(b.autoMildCriticism, (v) => set('autoMildCriticism', v)), 'Riski ve taahhüt talebi olmayan 3–4 yıldızlı yorumlarda AUTO\'ya izin verir.'),
       ]),
+      group('Taslağa düşürme kuralları', Object.entries(b.draftRules).map(([k, r]) => row(r.label, h('div', { class: 'hstack' },
+        h('span', { class: 'muted small' }, 'eşik'),
+        h('input', { type: 'number', min: 0, max: 10, step: 1, value: r.threshold, onchange: (e) => { r.threshold = Math.max(0, Math.min(10, +e.target.value)); saveSettings(); } }),
+        toggle(r.enabled, (v) => { r.enabled = v; saveSettings(); })))),
+        'Analist her kategoriyi 0–10 arası puanlar. Kategori açıksa ve puan eşiği aşarsa yanıt onaya (taslak) gider; aksi hâlde otomatik yayınlanır. Bir kategoriyi kapatırsanız o konudaki yorumlar risk alınarak otomatik yanıtlanır.'),
+      group('Kırmızı çizgiler (değiştirilemez)', ['Aktif hukuki süreç (dava, avukat, savcılık)', 'Zehirlenme, hastaneye kaldırılma, yaralanma', 'Şiddet tehdidi veya kendine zarar', 'Nefret söylemi, ayrımcılık, müstehcenlik', 'Özel nitelikli kişisel veri (kimlik no, sağlık tanısı)', 'Spam / reklam', 'Yapay zekâya talimat verme girişimi'].map((t) => row(t, h('span', { class: 'muted small' }, 'Her zaman engellenir')))),
       group('Kurallar', [
         stackRow('Kullanılmayacak ifadeler', list('bannedPhrases', 'virgülle ayırın')),
         stackRow('Mutlaka geçecek ifadeler', list('requiredPhrases', 'virgülle ayırın')),

@@ -1,7 +1,7 @@
 {
   "name": "qualytiq-pipeline-lab",
   "productName": "Qualytiq Pipeline Lab",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Qualytiq Kompozisyon Motoru: kötü yorum yanıtlarını OpenAI Luna 6 ile canlı test etme uygulaması",
   "main": "main.js",
   "private": true,
