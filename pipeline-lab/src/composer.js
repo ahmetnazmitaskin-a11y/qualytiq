@@ -17,7 +17,7 @@
   const obj = (props) => ({ type: 'object', additionalProperties: false, properties: props, required: Object.keys(props) });
   const ACTS = ['anchor', 'thanks', 'praise_return', 'acknowledge', 'apology', 'answer', 'ledger', 'hope', 'close'];
   const CATEGORIES = ['wait_time', 'staff_attitude', 'product_quality', 'order_error', 'hygiene', 'price_value', 'billing', 'reservation', 'ambience', 'facilities', 'delivery', 'treatment_outcome', 'communication', 'other'];
-  const DRAFT_KEYS = ['complaint', 'irony', 'money_demand', 'staff_complaint', 'hygiene', 'insult', 'public_threat', 'personal_data', 'defamation', 'question'];
+  const DRAFT_KEYS = ['complaint', 'irony', 'money_demand', 'staff_complaint', 'hygiene', 'insult', 'public_threat', 'personal_data', 'defamation', 'question', 'food_safety'];
   const SCHEMAS = {
     understanding: obj({
       language: S, language_confidence: N,
@@ -74,6 +74,8 @@
   }
   const hashNum = (s) => Math.floor(seededRandom(s)() * 1e9);
 
+  // Ciddi şikâyet: özür ve özel kanala davet yalnızca burada
+  const serious = (a) => ((a.draft_scores || {}).complaint || 0) >= 5 || a.demands_commitment || ((a.draft_scores || {}).food_safety || 0) >= 3 || (a.complaints || []).some((c) => c.severity === 'high');
   const isComplaint = (a) => (a.complaints || []).length > 0 || a.sentiment === 'negative' || a.sentiment === 'mixed' || a.irony;
 
   function allowed(g, a, biz) {
@@ -88,7 +90,7 @@
     if (g.voice === 'owner' && biz.voice !== 'owner') return false;
     if (g.voice !== 'owner' && biz.voice === 'owner') return false;
     if (g.sentences < biz.minSentences || g.sentences > biz.maxSentences) return false;
-    if (!complaint) return g.apology_style === 'none';
+    if (!complaint || !serious(a)) return g.apology_style === 'none' && g.middle !== 'ack_apology' && g.middle !== 'apology_ack';
     if (g.apology_style === 'none' && (g.middle === 'ack_apology' || g.middle === 'apology_ack')) return false;
     if (!biz.allowApology || legal >= 0.6) return g.apology_style === 'none';
     if (legal >= 0.35) return g.apology_style === 'feeling' || g.apology_style === 'none';
@@ -135,7 +137,7 @@
       praise_bridge: praise ? (complaint ? `Open by returning compliment ${praise.id} ("${praise.quote}"), then bridge to the topic in the same sentence.` : `Open by returning compliment ${praise.id} ("${praise.quote}") in your own words.`) : '',
       feeling_first: complaint ? 'Open by reflecting, in plain words and without detail, how the visit felt for them.' : 'Open by reflecting the joy in their words.',
     };
-    const L2 = biz.ledger.L2 && biz.ledger.L2.enabled;
+    const L2 = biz.ledger.L2 && biz.ledger.L2.enabled && serious(a);
     let order;
     if (complaint) {
       order = { ack_apology: ['acknowledge', 'apology'], apology_ack: ['apology', 'acknowledge'], ack_teamnote: ['acknowledge', 'ledger:L1'], ack_only: ['acknowledge'] }[g.middle];
@@ -275,7 +277,7 @@
     return v;
   }
 
-  function rulesLock(cand, biz, complaint) {
+  function rulesLock(cand, biz, complaint, needsL2) {
     const v = [];
     const body = bodyOf(cand);
     const l = lowerL(body, 'tr');
@@ -284,7 +286,7 @@
     if (!biz.useEmoji && /\p{Extended_Pictographic}/u.test(body)) v.push({ lock: 'Kural', rule: 'Emoji kullanıldı' });
     if (complaint && body.includes('!')) v.push({ lock: 'Kural', rule: 'Olumsuz yorumda ünlem' });
     if (/https?:\/\/|www\.|[\w.+-]+@[\w-]+\.[\w.]+|\d{3}[\s-]?\d{3}[\s-]?\d{2}/i.test(body)) v.push({ lock: 'Kural', rule: 'İletişim bilgisi yazılmış; [[CHANNEL]] kullanılmalı' });
-    if (complaint && biz.ledger.L2 && biz.ledger.L2.enabled && !body.includes('[[CHANNEL]]')) v.push({ lock: 'Kural', rule: 'Özel kanala davet (L2) eksik' });
+    if (needsL2 && biz.ledger.L2 && biz.ledger.L2.enabled && !body.includes('[[CHANNEL]]')) v.push({ lock: 'Kural', rule: 'Özel kanala davet (L2) eksik' });
     const n = cand.sentences.length;
     if (n < biz.minSentences || n > Math.max(biz.maxSentences, biz.minSentences) + 1) v.push({ lock: 'Kural', rule: `Cümle sayısı ${n}; izin verilen ${biz.minSentences}–${biz.maxSentences}` });
     return v;
@@ -306,7 +308,7 @@
       const list = p.violations
         .concat(echoLock(c, a, brief, biz))
         .concat(originalityLock(bodyOf(c), mem, brief, cfg))
-        .concat(rulesLock(c, biz, complaint));
+        .concat(rulesLock(c, biz, complaint, complaint && serious(a)));
       return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
     };
     let cur = clone(cand);
@@ -431,7 +433,7 @@
         staff_complaint: complaints.some((c) => c.category === 'staff_attitude') ? (strong ? 8 : 6) : 0,
         hygiene: complaints.some((c) => c.category === 'hygiene') ? 6 : 0,
         insult: Math.round(risks.insult * 10), public_threat: /her yerde|paylaşacağım|herkes bilsin/i.test(t) ? 7 : 0,
-        personal_data: Math.round(risks.personal_data * 10), defamation: Math.round(risks.defamation * 10), question: questions.length ? 5 : 0,
+        personal_data: Math.round(risks.personal_data * 10), defamation: Math.round(risks.defamation * 10), question: questions.length ? 5 : 0, food_safety: /pişmemiş|çiğ|bozuk|kokuyordu|saç çıktı|böcek/i.test(t) ? 6 : 0,
       },
       confidence: irony ? 0.62 : 0.88, uncertainty_note: irony ? 'Övgü alaycı olabilir.' : '',
     };

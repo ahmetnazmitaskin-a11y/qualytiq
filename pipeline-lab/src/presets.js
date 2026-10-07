@@ -70,6 +70,7 @@
       personal_data: { label: 'Kişisel veri (ad, telefon, e-posta)', enabled: true, threshold: 7 },
       defamation: { label: 'Kişiye suçlama / iftira', enabled: true, threshold: 3 },
       question: { label: 'Cevap gerektiren soru', enabled: true, threshold: 7 },
+      food_safety: { label: 'Gıda güvenliği (pişmemiş, bozuk, yabancı madde)', enabled: true, threshold: 3 },
     },
     ledger: LEDGER,
     safeDerived: ['beklenti'],
@@ -182,10 +183,10 @@ confidence: your certainty about the whole analysis; below 0.70 when irony, ambi
 
 uncertainty_note: one sentence on what you were unsure about, or "".
 
-draft_scores: rate from 0 to 10 how strongly each item is present (0 absent, 10 extreme). A mild suggestion is 2-3, clear disappointment 5-6, an angry or repeated complaint 8-10.
-- complaint: how severe the overall dissatisfaction is.
+draft_scores: rate from 0 to 10 how strongly each item is present (0 absent, 10 extreme). Use the whole scale and let the star rating anchor the complaint score:
+- complaint: 1 star with a real complaint is at least 8; 2 stars at least 7; 3 stars 4-6; 4-5 stars with a small remark 1-3. Add 1-2 points for anger, ruined occasions, lost reservations or "never again". A mild suggestion alone is 2-3.
 - irony: sarcasm or mocking praise.
-- money_demand: a refund, compensation or overcharge claim.
+- money_demand: a refund, compensation or overcharge claim. A bill that differs from the menu price is at least 6 even without an explicit refund request.
 - staff_complaint: a complaint about a staff member's behaviour.
 - hygiene: cleanliness or hygiene criticism.
 - insult: profanity or degrading language.
@@ -193,6 +194,7 @@ draft_scores: rate from 0 to 10 how strongly each item is present (0 absent, 10 
 - personal_data: ordinary personal data such as a name, phone number or e-mail.
 - defamation: an accusation of wrongdoing against an identifiable person.
 - question: a request for information that needs a factual answer.
+- food_safety: undercooked or raw meat, spoiled food, a foreign object, an allergen mistake, or anything that could make someone ill short of an actual poisoning. Undercooked chicken is at least 7.
 
 # FINAL CHECK (silent)
 - Every complaint has echo_terms, echo_roots and a neutral_label that shares no word with its echo_terms.
@@ -264,6 +266,10 @@ The candidates must also differ from one another in their first four words and i
 - Never use a phrase from worn_phrases, and never begin the way any line in recent_openings begins.
 - Build each candidate around this review's anchors, so that it could not be posted under any other review.
 - Choose plain, concrete words over stock service language. In a negative or mixed review, use no exclamation marks.
+- Apologise only when the genome's apology_style is not none. For mild criticism, acknowledge the point warmly instead of apologising.
+- Mention the contact channel only when the genome's order or closing contains ledger:L2. Do not end replies with fillers such as "güzel günler dileriz" or "iyi günler dileriz".
+- Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
+- Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
 
 # FACTS, PLACEHOLDERS AND LANGUAGE
 - State facts (hours, prices, menu items, policies, addresses) only from the knowledge base, citing kb_ids. Without a source, invite the customer to ask privately instead of guessing.
@@ -407,7 +413,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 10;
+  QPL.PRESET_VERSION = 11;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

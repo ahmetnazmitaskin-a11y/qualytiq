@@ -77,11 +77,12 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if (LS.get('qpl.presetVersion', 0) === 8 || LS.get('qpl.presetVersion', 0) === 9) {
+  if ([8, 9, 10].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
     for (const k of ['analyst', 'writer', 'decider']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system });
+    if (cur.business && cur.business.draftRules && !cur.business.draftRules.food_safety) cur.business.draftRules.food_safety = clone(D.business.draftRules.food_safety);
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
