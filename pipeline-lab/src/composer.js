@@ -85,7 +85,7 @@
     const legal = (a.risks || {}).legal || 0;
     if (g.opening === 'anchor_first' && !(a.anchors || []).length) return false;
     if (g.opening === 'praise_bridge' && !(a.praise || []).length) return false;
-    if (g.middle === 'ack_teamnote' && !(ledger.L1 && ledger.L1.enabled)) return false;
+    if (g.middle === 'ack_teamnote' && (!(ledger.L1 && ledger.L1.enabled) || !complaint || !serious(a))) return false;
     if (g.closing === 'hope' && (high || !(ledger.L5 && ledger.L5.enabled))) return false;
     if (g.voice === 'owner' && biz.voice !== 'owner') return false;
     if (g.voice !== 'owner' && biz.voice === 'owner') return false;

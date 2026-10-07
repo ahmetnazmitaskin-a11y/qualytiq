@@ -111,6 +111,12 @@
     'en kısa sürede',
     'memnuniyetiniz bizim için önemli',
     'anlayışınız için teşekkür ederiz',
+    'güzel günler dileriz',
+    'iyi günler dileriz',
+    'hoşça kalın',
+    'görüşmek üzere',
+    'içten selamlarımızı',
+    'selamlarımızı iletiyoruz',
   ];
 
   // ---------------------------------------------------------------------------
@@ -268,6 +274,8 @@ The candidates must also differ from one another in their first four words and i
 - Choose plain, concrete words over stock service language. In a negative or mixed review, use no exclamation marks.
 - Apologise only when the genome's apology_style is not none. For mild criticism, acknowledge the point warmly instead of apologising.
 - Mention the contact channel only when the genome's order or closing contains ledger:L2. Do not end replies with fillers such as "güzel günler dileriz" or "iyi günler dileriz".
+- Never copy instruction words from the brief into the reply ("brief", "short", "neutral", "kısaca", "nötr"); the apology_style describes how to apologise, it is never text to write.
+- Never imply the customer experienced something they did not: if an occasion was ruined or a reservation lost, do not thank them for celebrating with you or say the occasion happened with you.
 - Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
 - Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
 
@@ -413,7 +421,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 11;
+  QPL.PRESET_VERSION = 12;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
