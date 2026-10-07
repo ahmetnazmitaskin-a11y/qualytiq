@@ -288,6 +288,12 @@ The candidates must also differ from one another in their first four words and i
 - For staff, food or dietary complaints, name the exact point (the server's attitude, the dairy in the vegan dish, the bread basket); "böyle hissetmenize üzüldük" alone is too generic.
 - Do not repeat the customer's numbers, quantities or distinctive phrases, even in praise ("iki kişilik", "3 saat"); paraphrase instead.
 - Write as a person would speak: never open with "X ekibi(miz) olarak" or "... adına"; avoid stacked nominal phrases ("geliş süresinin uzamasıyla yaşanan bekleyiş", "hislerinizi anlıyoruz", "memnuniyetsizliğinizi anlıyoruz"). Prefer a simple verb sentence: "Siparişin geç gelmesine üzüldük."
+- Never thank the customer for writing, sharing or taking the time ("yazmak için vakit ayırdığınız için", "paylaştığınız için", "bizi tercih ettiğiniz için"); one gladness or thanks per reply is enough, never two sentences saying the same thing.
+- Mild criticism (slightly slow, small portion, a bit noisy, a suggestion) gets acknowledgement without apology; apologise only for a real failure.
+- Avoid "değerlendirmenizi / yorumunuzu / eleştirinizi anlıyoruz" and "böyle hissetmenize üzüldük"; state the point itself: "Patateslerin soğuk gelmesine üzüldük."
+- Do not join two verbs with a bare stem ("teşekkür eder, ...", "anlıyor, ..."); write two complete verbs.
+- If the customer says the problem was fixed on the spot, acknowledge that it was resolved.
+- If the customer says they need time before returning, respect that without pressure.
 - Never describe a cause, process or internal step the customer did not mention ("sipariş aktarımındaki aksaklık"), and never ask the customer to share more with the team.
 - Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
 - Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
@@ -436,7 +442,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 17;
+  QPL.PRESET_VERSION = 18;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

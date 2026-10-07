@@ -51,7 +51,7 @@
   // 1) Yanıt Genomu
   // ===========================================================================
   const DIMS = {
-    opening: ['anchor_first', 'direct_topic', 'thanks_for_writing', 'praise_bridge', 'feeling_first'],
+    opening: ['anchor_first', 'direct_topic', 'praise_bridge', 'feeling_first'],
     middle: ['ack_apology', 'apology_ack', 'ack_teamnote', 'ack_only'],
     closing: ['invite', 'hope', 'last_content'],
     sentences: [2, 3, 4, 5],
