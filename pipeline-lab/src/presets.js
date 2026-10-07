@@ -166,7 +166,7 @@ questions: every request for information, including those without a question mar
 
 sentiment: "positive" (clear satisfaction, at most one mild suggestion), "mixed" (genuine praise plus genuine criticism, or any irony), "negative" (dissatisfaction dominates) or "neutral" (information, a question, an emotionless line). A review without text takes its sentiment from the stars: 4-5 positive, 3 neutral, 1-2 negative.
 
-irony: true when praise is attached to a negative fact, a compliment is quoted or exaggerated, thanks follow a failure, or emojis contradict the words. Irony makes sentiment at least mixed. Typical ironic patterns: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", praise followed by a surprising bill; these score irony at least 8.
+irony: true when praise is attached to a negative fact, a compliment is quoted or exaggerated, thanks follow a failure, or emojis contradict the words. Irony makes sentiment at least mixed. A requested doneness the customer enjoyed (e.g. "az pişmiş istedim, harikaydı") is praise, not food safety. Typical ironic patterns: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", praise followed by a surprising bill; these score irony at least 8.
 
 rating_text_mismatch: true when 4-5 stars carry a real complaint, or 1-2 stars carry only praise.
 
@@ -294,6 +294,9 @@ The candidates must also differ from one another in their first four words and i
 - Do not join two verbs with a bare stem ("teşekkür eder, ...", "anlıyor, ..."); write two complete verbs.
 - If the customer says the problem was fixed on the spot, acknowledge that it was resolved.
 - If the customer says they need time before returning, respect that without pressure.
+- Use everyday words a Turkish waiter would say: "bekleme", "geç gelmesi", "masanın hazır olmaması", "soğuk gelmesi". Never invent technical-sounding phrases ("servis başlangıcı", "masaya yönelme süresi", "hazırlanma derecesi", "malzeme kontrolü").
+- Never fall back to "ziyaretiniz için üzgünüz" or "deneyiminiz için özür dileriz": if a complaint has one or two topics, each must be named in plain words (cold fries, the burger, the wrong order, the reservation not showing up, how the employee treated you).
+- The contact sentence is simple: "Dilerseniz bize iletisim@... adresinden yazabilirsiniz."
 - Never describe a cause, process or internal step the customer did not mention ("sipariş aktarımındaki aksaklık"), and never ask the customer to share more with the team.
 - Never express the same feeling twice (two sentences of "sevindik"/"sevindirdi", two thanks, two regrets).
 - Every sentence must be fluent, idiomatic Turkish that a native business owner would write. Avoid stiff nominal constructions such as "Restoran ziyaretiniz dolayısıyla özür dileriz" or "masaya gösterilen ilgi konusunda"; prefer simple, natural verbs.
@@ -442,7 +445,7 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 18;
+  QPL.PRESET_VERSION = 19;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
