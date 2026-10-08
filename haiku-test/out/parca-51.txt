@@ -1,0 +1,50 @@
+51. Garson çok nazikti ama mutfaktaki gecikme nedeniyle servis uzadı.
+52. Servis hızlıydı ama çalışanların tavrı biraz soğuktu.
+53. Mekan sakindi, çalışanlar ilgiliydi, yemekler de güzeldi. Gayet keyifliydi.
+54. O kadar sakin bir yer ki insan bazen çalışanların da orada olduğunu unutuyor.
+55. Doğum günü için geldik, masa süslemesi gerçekten çok güzeldi.
+56. Doğum günü için önceden bilgi vermemize rağmen hiçbir hazırlık yapılmamıştı.
+57. Rezervasyonumuz sistemde görünmüyordu ama çalışanlar başka bir masa ayarlamak için uğraştı.
+58. Rezervasyon görünmedi, çalışan da “yapacak bir şey yok” deyip bizi gönderdi.
+59. Hesabı iki kez kontrol ettim çünkü beklediğimden çok daha düşük geldi. Böyle bir fiyat için yemekler fazlasıyla iyiydi.
+60. Hesabı iki kez kontrol ettim çünkü beklediğimden çok daha yüksek geldi.
+61. Çay ikramı için teşekkür ederiz, güzel bir jestti.
+62. Çayın yanında ikram beklemiyorduk ama hesapta ayrıca ücret görünce şaşırdık.
+63. Yemekten sonra rahatsızlandım. Bunun restorandan kaynaklandığını kesin olarak söyleyemem ama işletmenin konuyla ilgilenmesini beklerdim.
+64. Yemekten sonra midem ağrıdı, kesinlikle buradaki yemekten oldu. Bir daha asla gelmem.
+65. Herkes aynı yemekten yedi, sadece bende sorun oldu. Belki benim bünyemle alakalıdır.
+66. Masamızın temizlenmesini birkaç kez rica ettik.
+67. Masamız daha biz kalkmadan temizlendi, biraz acele ettiriliyormuşuz gibi hissettik.
+68. Garsonlar sürekli masaya gelip bir şey isteyip istemediğimizi sordular. İlgi güzel ama biraz fazla oldu.
+69. Kimse masamıza bakmadı, sonunda kalkıp çalışan çağırmak zorunda kaldık.
+70. Restoranın atmosferi gerçekten çok başarılı. Yemekten çok ortamı için bile gelinir.
+71. Yemekler çok başarılıydı fakat müzik seçimi mekana hiç uymamış.
+72. Müzik güzeldi ama ses seviyesi yüzünden yemeğe odaklanmak zorlaştı.
+73. Otopark konusunda büyük kolaylık sağlıyorlar.
+74. Otopark olmadığı için arabayı oldukça uzağa bırakmak zorunda kaldık.
+75. Mekanın konumu güzel ama özellikle hafta sonu ulaşım biraz problemli.
+76. Kahvaltıdaki peynirler ve zeytinler gerçekten kaliteli.
+77. Kahvaltı tabağında birkaç ürünün son kullanma tarihi konusunda emin olamadım.
+78. Ürünlerin son kullanma tarihlerini kontrol ettim, hepsi uygundu. Bu konuda hassas davranmaları hoşuma gitti.
+79. Çalışanlardan biri diğer müşterilerin yanında işletme hakkında sürekli şikâyet ediyordu.
+80. Garsonlardan biri bizi çok güzel karşıladı, diğer çalışanların da aynı enerjide olması güzel olurdu.
+81. Müdür bey sorunla bizzat ilgilendi ve çözüm buldu. Teşekkür ederiz.
+82. Sorun yaşadığımızda yetkili biriyle görüşmek istedik ama kimse ilgilenmedi.
+83. Yanlış yemek geldiğinde ücretsiz olarak değiştirdiler. Hatalar olabilir, önemli olan çözüm.
+84. Yanlış yemek geldi, değiştirdiler ama yeni yemek gelene kadar diğerimiz yemeğini bitirmişti.
+85. Siparişimizin gecikmesini anlayabilirim fakat kimsenin bilgi vermemesi asıl sorun.
+86. Yoğun bir saatte geldik, doğal olarak biraz bekledik. Buna rağmen servis oldukça iyiydi.
+87. Yoğunluk bahanesi her şeyi açıklamıyor. Bir saat beklemek normal değil.
+88. Yemeklerin lezzeti gerçekten çok iyi ama sunum biraz özensizdi.
+89. Sunum harikaydı, tadı ise aynı seviyede değildi.
+90. Fotoğraf çekmek için güzel bir yer, yemek konusunda ise beklentiyi biraz düşük tutmak lazım.
+91. Çocuk menüsü olması bizim için büyük avantaj.
+92. Çocuk menüsü var ama fiyatları yetişkin menüsünden pek farklı değil.
+93. Bebek arabasıyla geldik, çalışanlar yer açmak için çok yardımcı oldu.
+94. Bebek arabasıyla içeri girmek neredeyse mümkün değildi, geçiş alanları çok dardı.
+95. Evcil hayvan kabul etmeleri çok hoşumuza gitti.
+96. Evcil hayvanla geldiğimiz için diğer müşterilerin rahatsız olduğu söylendi ve masamız değiştirildi.
+97. Çalışanlar bu konuda önceden bilgi verseydi sorun olmayacaktı.
+98. Mekan oldukça romantik, çiftler için güzel bir seçenek.
+99. Romantik bir akşam geçirmek için geldik ama yan masadaki yüksek sesli grup bütün atmosferi bozdu.
+100. Genel olarak iyi ama bir daha özel bir günümü burada kutlar mıyım, sanmıyorum.

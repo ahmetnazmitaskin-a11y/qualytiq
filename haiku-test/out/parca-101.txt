@@ -1,0 +1,50 @@
+101. Lahmacun gerçekten çıtır ve lezzetliydi.
+102. Lahmacunun altı fazla yanmıştı ama üst tarafı güzeldi.
+103. Pizza çok başarılıydı, hamuru özellikle hoşuma gitti.
+104. Pizza soğuk geldi. Isıtılmasını rica ettik, tekrar geldiğinde de pek değişen bir şey olmadı.
+105. Tatlı için özellikle geldik ve beklentimizi fazlasıyla karşıladı.
+106. Tatlı güzeldi fakat yanında gelen dondurma erimiş haldeydi.
+107. Kahve oldukça başarılıydı, çekirdeğin tadı gerçekten hissediliyordu.
+108. Kahve o kadar acıydı ki iki şeker bile kurtarmadı.
+109. Çay söyledik, 25 dakika sonra geldi. Bu kadar basit bir siparişin bu kadar sürmesi şaşırtıcı.
+110. Çayımız biraz geç geldi ama yanında küçük bir ikram yapılması hoşumuza gitti.
+111. Masadaki bardaklardan biri temiz değildi. Fark edip değiştirdiler.
+112. Bardak temiz değildi, çalışan değiştirirken özür diledi. Olabilir, sonuçta insanlık hali.
+113. Bardak temiz değildi ve çalışan bunu söylediğimizde “normal” olduğunu söyledi.
+114. Çatalın üzerinde leke vardı. Böyle bir şeyin mutfaktan çıkmadan fark edilmesi gerekirdi.
+115. Restoran genel olarak temiz görünüyordu ama detaylara biraz daha dikkat edilebilir.
+116. Mutfak görünür olduğu için çalışanların temizliğine dikkat ettiğini görmek güven vericiydi.
+117. Açık mutfak fikri güzel ama gördüklerimden sonra keşke kapalı olsaydı dedim.
+118. Garsonlardan biri sipariş sırasında sürekli esniyordu. Çok profesyonel görünmedi.
+119. Çalışanlar yoğun olmasına rağmen ellerinden geleni yaptılar, teşekkür ederiz.
+120. Personel sayısı yetersiz gibi görünüyor, çalışanlar da bu yüzden yetişemiyor.
+121. Siparişimiz karıştı ama bizim de aynı anda birkaç şey istememizden kaynaklanmış olabilir.
+122. Siparişimizin karışması bir yana, çalışan bunu bizim üzerimize yıkmaya çalıştı.
+123. Çok güzel bir akşam geçirdik, emeği geçen herkese teşekkürler.
+124. Akşamın en güzel kısmı hesabı ödeyip dışarı çıkmaktı.
+125. Kötü değildi. Çok iyi de değildi. Kısacası ortalama.
+126. Beklentim düşüktü, o yüzden şaşırtıcı şekilde memnun kaldım.
+127. Herkes çok övünce merak edip geldik. Belki de beklentiyi fazla yükselttik.
+128. İnternetteki yorumları okuyarak geldim ama benim deneyimim biraz farklı oldu.
+129. Buradaki olumlu yorumları görünce aynı yeri deneyimlediğimizden emin olamadım.
+130. Beş yıldız vermek isterdim ama fiyat politikası nedeniyle bir puan kırıyorum.
+131. Dört yıldız veriyorum çünkü genel olarak çok iyi ama servis daha hızlı olabilir.
+132. Üç yıldız. Ne kötü ne iyi, ortalama bir deneyim.
+133. İki yıldız bile fazla olabilir ama çalışanlardan biri sonradan özür dilediği için biraz insaflı davranıyorum.
+134. Bir yıldız çünkü sorun yaşadığımızda kimse çözüm üretmedi.
+135. Bir yıldız verdim ama yemekler aslında kötü değildi. Yaşadığımız başka bir sorun vardı.
+136. Yemeği beğenmedim fakat bunun kişisel damak zevkim olduğunu düşünüyorum.
+137. Ben sevmedim ama yanımdaki arkadaşım çok beğendi. O yüzden kesin bir şey söylemek zor.
+138. Et çok sertti. Belki de benim seçtiğim parça böyleydi, emin değilim.
+139. Garson çok ilgisizdi veya belki de yoğunlardı. Tam karar veremedim.
+140. Mekan çok güzel fakat bizim gittiğimiz gün işler biraz ters gitti sanırım.
+141. Bugün şansımıza her şey kötü denk geldi.
+142. Normalde memnun kalıyorum ama bugün yaşananlardan sonra tekrar düşünmem gerekecek.
+143. Daha önce hiç sorun yaşamamıştık, bu seferki deneyimimizi istisna olarak değerlendirmek istiyorum.
+144. İlk kez geldik ve yaşadığımız sorun nedeniyle bir daha gelmek konusunda kararsızız.
+145. Çalışanların yaklaşımı olmasa yemekle ilgili sorunları bile göz ardı edebilirdik.
+146. Yemek çok güzeldi, fakat sonrasında yaşanan iletişim problemi bütün deneyimi değiştirdi.
+147. Sorunu çözmeleri güzel ama keşke sorun hiç yaşanmasaydı.
+148. Özür dilemeleri güzel fakat aynı şeyin tekrar yaşanmayacağından emin değilim.
+149. İşletmenin yorumlara verdiği cevaplardan çok daha ilgili olduğunu düşündüm, keşke bunu içeride de görebilseydik.
+150. Yoruma cevap vermek yerine müşterinin yaşadığı sorunu çözmeye odaklanılsa daha iyi olur.
