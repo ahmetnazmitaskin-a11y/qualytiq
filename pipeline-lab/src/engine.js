@@ -122,6 +122,13 @@
       } finally { clearTimeout(timer); }
     };
     let { res, data } = await send();
+    // Hız sınırı (429) ve geçici sağlayıcı hatalarında bekleyip yeniden dene
+    for (let attempt = 1; attempt <= (settings.api.maxRetries != null ? settings.api.maxRetries : 6) && (res.status === 429 || res.status === 502 || res.status === 503); attempt++) {
+      if (signal && signal.aborted) break;
+      const ra = +(res.headers && res.headers.get && res.headers.get('retry-after'));
+      await new Promise((ok) => setTimeout(ok, ra > 0 ? ra * 1000 : Math.min(60000, 5000 * attempt)));
+      ({ res, data } = await send());
+    }
     const eff = body.reasoning ? body.reasoning.effort : body.reasoning_effort;
     if (!res.ok && res.status === 400 && eff === 'xhigh' && /reasoning/i.test(JSON.stringify(data))) {
       if (body.reasoning) body.reasoning.effort = 'high'; else body.reasoning_effort = 'high';
