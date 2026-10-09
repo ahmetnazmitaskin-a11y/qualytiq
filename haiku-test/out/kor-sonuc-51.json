@@ -1,0 +1,914 @@
+[
+ {
+  "id": 51,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "'mutfakla paylaşıyoruz' doğal değil"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 52,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 53,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 54,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": [
+    {
+     "type": "missed_irony",
+     "severity": "major",
+     "detail": "Alaycı yorumu övgü sanmış"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 55,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 56,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 57,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "İlk cümle ağır ve çeviri gibi"
+    }
+   ]
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "filler",
+     "severity": "minor",
+     "detail": "Uzun, süslü kapanış"
+    }
+   ]
+  },
+  "winner": "B"
+ },
+ {
+  "id": 58,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "generic",
+     "severity": "minor",
+     "detail": "Konuyu adlandırmıyor"
+    }
+   ]
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 59,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "generic",
+     "severity": "minor",
+     "detail": "Fiyat/değer övgüsüne değinmiyor"
+    }
+   ]
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "generic",
+     "severity": "major",
+     "detail": "Neredeyse tamamen genel"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 60,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": [
+    {
+     "type": "repetition",
+     "severity": "minor",
+     "detail": "Aynı şeyi iki kez söylüyor"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 61,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "'sizi' eksik"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 62,
+  "A": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "Cümle ağır; ücretli ürüne 'ikram' denmiş"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 63,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "İlk cümle çok ağır ve yapay"
+    },
+    {
+     "type": "filler",
+     "severity": "minor",
+     "detail": "Gereksiz yeniden ağırlama dileği"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 64,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 65,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 66,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 67,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "'hissettiğiniz durumu' yapay"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 68,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 69,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": [
+    {
+     "type": "wrong_tone",
+     "severity": "minor",
+     "detail": "'böyle hissetmenize' sorunu küçümsüyor"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 70,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 71,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 72,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 73,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 74,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "echo",
+     "severity": "minor",
+     "detail": "Müşterinin cümlesini tekrar ediyor"
+    },
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "Ağır, yapay cümle"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 75,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 76,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 77,
+  "A": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "'tereddüdünüz için özür' garip"
+    }
+   ]
+  },
+  "winner": "B"
+ },
+ {
+  "id": 78,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "'beğenmeniz için sağ olun' hatalı"
+    },
+    {
+     "type": "repetition",
+     "severity": "minor",
+     "detail": "Aynı övgü iki kez"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 79,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 80,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 81,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "'Müdür beyimizin' doğal değil"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 82,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "misread",
+     "severity": "minor",
+     "detail": "Geri dönüş değil görüşme istenmişti"
+    },
+    {
+     "type": "filler",
+     "severity": "minor",
+     "detail": "Gereksiz kapanış"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 83,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "wrong_tone",
+     "severity": "minor",
+     "detail": "Teşekkür yok, 'çok yerinde' garip"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 84,
+  "A": {
+   "perfect": false,
+   "outcome_ok": false,
+   "issues": [
+    {
+     "type": "generic",
+     "severity": "minor",
+     "detail": "'aksaklıklar' genel"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 85,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "generic",
+     "severity": "minor",
+     "detail": "Bilgilendirme eksikliği net adlandırılmamış"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 86,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "generic",
+     "severity": "minor",
+     "detail": "Övgüye 'ekibe iletiyoruz' yersiz"
+    }
+   ]
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "misread",
+     "severity": "major",
+     "detail": "Müşteri beklemeyi doğal bulmuş, 'haklısınız' yanlış"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 87,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "generic",
+     "severity": "minor",
+     "detail": "Yavan ve kısa"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 88,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 89,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "major",
+     "detail": "'Sunumunuzu' iyelik hatası"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 90,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "Nesne eksik, cümle bozuk"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 91,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "repetition",
+     "severity": "minor",
+     "detail": "Çocuk menüsü iki kez tekrar"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 92,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "misread",
+     "severity": "minor",
+     "detail": "Müşteri menüyü övmemiş"
+    }
+   ]
+  },
+  "winner": "A"
+ },
+ {
+  "id": 93,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "unnatural_turkish",
+     "severity": "minor",
+     "detail": "'gelişiniz sevindirdi' garip"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 94,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 95,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 96,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "A"
+ },
+ {
+  "id": 97,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "invented_fact",
+     "severity": "major",
+     "detail": "Yorumda evcil hayvan geçmiyor"
+    }
+   ]
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "B"
+ },
+ {
+  "id": 98,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 99,
+  "A": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "B": {
+   "perfect": true,
+   "outcome_ok": true,
+   "issues": []
+  },
+  "winner": "tie"
+ },
+ {
+  "id": 100,
+  "A": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "wrong_tone",
+     "severity": "minor",
+     "detail": "'ağırlayamayacak olmamıza' küskün ton"
+    }
+   ]
+  },
+  "B": {
+   "perfect": false,
+   "outcome_ok": true,
+   "issues": [
+    {
+     "type": "misread",
+     "severity": "minor",
+     "detail": "Kötü özel gün deneyimi yaşandığı söylenmemiş"
+    }
+   ]
+  },
+  "winner": "B"
+ }
+]
