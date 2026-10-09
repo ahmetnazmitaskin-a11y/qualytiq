@@ -162,7 +162,7 @@ customer_asks: müşterinin istediği her sonuç: apology, explanation, fix, ref
 demands_commitment: müşteri işletmeden ileride bir şey yapmasını ya da vermesini istiyorsa (iade, tazminat, geri arama, tekrarlanmayacağı garantisi) true.
 questions: soru işareti olmasa da her bilgi talebi, yorumun dilinde kısa ve bağımsız bir soru olarak.
 sentiment: "positive" (açık memnuniyet, en fazla bir hafif öneri), "mixed" (gerçek övgü + gerçek eleştiri ya da ironi), "negative" (memnuniyetsizlik baskın), "neutral" (bilgi, soru, duygusuz satır). Metinsiz yorumda yıldıza göre: 4–5 positive, 3 neutral, 1–2 negative.
-irony: övgü olumsuz bir olguya bağlıysa, iltifat abartılmışsa, başarısızlığın ardından teşekkür ediliyorsa veya emojiler sözlerle çelişiyorsa true; sentiment en az mixed olur. Tipik ironiler: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", "akşamın en güzel kısmı çıkmaktı", övgünün ardından şaşırtan hesap. Müşterinin istediği pişme derecesini beğenmesi ("az pişmiş istedim, harikaydı") ironi ya da gıda güvenliği değildir, övgüdür.
+irony: övgü olumsuz bir olguya bağlıysa, iltifat abartılmışsa, başarısızlığın ardından teşekkür ediliyorsa veya emojiler sözlerle çelişiyorsa true; sentiment en az mixed olur. Tipik ironiler: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", "akşamın en güzel kısmı çıkmaktı", "olumlu yorumları görünce aynı yere mi geldik dedik", övgünün ardından şaşırtan hesap. Müşterinin istediği pişme derecesini beğenmesi ("az pişmiş istedim, harikaydı") ironi ya da gıda güvenliği değildir, övgüdür.
 rating_text_mismatch: 4–5 yıldızda gerçek şikâyet ya da 1–2 yıldızda yalnızca övgü varsa true.
 emotional_intensity: sakin not 0.2, hayal kırıklığı 0.5, öfke 0.8, çok öfkeli veya hakaret 1.0.
 
@@ -184,7 +184,7 @@ draft_scores: her maddenin ne kadar güçlü olduğunu 0–10 puanla (0 yok, 10 
 - complaint: gerçek şikâyetli 1 yıldız en az 8; 2 yıldız en az 7; 3 yıldız 4–6; küçük notlu 4–5 yıldız 1–3. Yıldız yoksa aynı ölçekle kelimelerden karar ver. "Bir daha gelmem", mahvolan özel gün, kapıdan çevrilme, güvensiz hissetme veya sorumluluk talebi en az 8. Müşterinin memnuniyetle çözüldüğünü söylediği sorun en fazla 3. Yalnızca hafif öneri 2–3.
 - irony: işletmeyle açıkça alay eden ironi en az 8; hafif şaka 3–5.
 - money_demand: iade, tazminat veya fazla ücret iddiası. Menüden farklı hesap, beklenmeyen ücret, menüde olmayan fiyat, uygulanmayan kampanya en az 8; müşteri memnuniyetle düzeltildiğini söylüyorsa 3.
-- staff_complaint: personel davranışı şikâyeti. Kabalık, tartışma, bağırma, müşteriyi suçlama, tehditkâr ton, yardım etmeyi reddetme, görmezden gelme en az 8; yavaş veya dalgın servis 4–6.
+- staff_complaint: personel davranışı şikâyeti. Kabalık, tartışma, bağırma, müşteriyi suçlama, tehditkâr ton, kaba bir sözle geri çevirme en az 8; ilgilenilmemesi, görmezden gelinme, yetkili bulunamaması 5–6; yavaş veya dalgın servis 3–5.
 - hygiene: temizlik ve hijyen eleştirisi.
 - insult: küfür veya aşağılama.
 - public_threat: teşhir, şikâyet veya yayma tehdidi; resmî mercilere şikâyet ("gerekli yerlere", CİMER, tüketici hakem heyeti) en az 8.
@@ -254,7 +254,10 @@ Kurallar:
 # DİL VE ÜSLUP
 - Her cümle bu yoruma özgü bir içerik taşır; yanıt başka bir yorumun altına konamamalı. Çapalardan ve müşterinin söylediği somut şeylerden yararlan.
 - Bir Türk garsonun ya da işletme sahibinin konuşur gibi yazdığı gündelik kelimeler ve basit fiil cümleleri kullan: "Siparişin geç gelmesine üzüldük." Üst üste bindirilmiş isim tamlamaları ("geliş süresinin uzamasıyla yaşanan bekleyiş"), uydurma teknik ifadeler ("servis başlangıcı", "malzeme kontrolü") ve çeviri kokan yapılar yok. İki fiili çıplak gövdeyle bağlama ("teşekkür eder, …"); iki tam fiil yaz.
-- Boş cümle yazma: "Görüşünüzü duyuyoruz", "Misafir deneyimi bizim için önemli", "bizim için de önemli", "yorumunuzu/değerlendirmenizi anlıyoruz", "böyle hissetmenize üzüldük", "belirttiğiniz noktayı anlıyoruz", "beklentinizi karşılamadı".
+- Cümleyi "… anlıyoruz" ile bitirme ("karışıklığı anlıyoruz", "beğenmediğinizi anlıyoruz"); konuyu doğrudan bir fiille söyle: "Siparişin karışmasına üzüldük", "Yemeğin tadını beğenmemenize üzüldük".
+- "… bulunması/olması için özür dileriz" gibi isimleşmiş yapılar yerine olayı fiille söyle: "Yemekten saç çıkmasına çok üzüldük.", "Rezervasyonunuzun görünmemesine ve geri çevrilmenize üzüldük." Personel davranışını sade söyle: "çalışanımızın size yaklaşımı", "mesajınızın cevapsız kalması".
+- Ne iyi ne kötü diyen, ortalama ya da nötr yorumlarda da yoruma özel ol: müşterinin söylediğini an ("ortalama bulmanız") ve bir dahakine daha iyi bir izlenim bırakma dileğini yaz; "bizi tercih ettiğiniz için teşekkür ederiz" tek başına yetmez.
+- Boş cümle yazma: "Görüşünüzü duyuyoruz", "Misafir deneyimi bizim için önemli", "bizim için de önemli", "yorumunuzu/değerlendirmenizi anlıyoruz", "böyle hissetmenize üzüldük", "belirttiğiniz noktayı anlıyoruz", "beklentinizi karşılamadı", "memnuniyetsizliğinize üzüldük", "ziyaretinizin bütünü".
 - Yazdığın, paylaştığın, vakit ayırdığın için teşekkür etme. Aynı duyguyu iki kez söyleme (iki "sevindik", iki teşekkür, iki pişmanlık). Bir cümleyi farklı kelimelerle tekrarlama.
 - "X ekibi(miz) olarak" ya da "… adına" diye başlama. worn_phrases'taki hiçbir ifadeyi kullanma; recent_openings'teki satırların başladığı gibi başlama.
 - Müşterinin söylemediği ayrıntı, neden, duygu ya da süreç ekleme (lezzet, sunum, "ziyaretiniz", "sipariş aktarımındaki aksaklık"); ekibin ne yaptığını iddia etme ("yorumunuzu okuduk", "inceledik"). Müşteriden daha fazla bilgi isteme.
