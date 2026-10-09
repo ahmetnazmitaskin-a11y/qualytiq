@@ -322,7 +322,8 @@
       const dup = keep.some((k) => jaccard(charGrams(k.text, 3), charGrams(sn.text, 3)) >= 0.6);
       // Aynı övgüye ikinci teşekkür ("... sevindirdi." + "Güzel sözleriniz için teşekkür ederiz.")
       const thanksAgain = !complaint && keep.some((k) => /sevin|mutlu et/.test(lowerL(k.text, 'tr'))) && /(söz|yorum|değerlendirme|takdir|ilgi|paylaş|tercih|ziyaret)\p{L}*\s.*(teşekkür|sağ ol)/u.test(t);
-      if ((filler || dup || thanksAgain) && cur.sentences.length - deleted.length > Math.min(2, biz.minSentences)) deleted.push(sn.text);
+      const floor = thanksAgain ? 1 : Math.min(2, biz.minSentences);
+      if ((filler || dup || thanksAgain) && cur.sentences.length - deleted.length > floor) deleted.push(sn.text);
       else keep.push(sn);
     }
     cur.sentences = keep;
