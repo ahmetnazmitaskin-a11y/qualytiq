@@ -1,0 +1,302 @@
+[
+ {
+  "id": 4,
+  "review": "Garson arkadaşın masamızı fark etmesi yaklaşık yarım saat sürdü ama sonunda sipariş verebildik.\r",
+  "A": "Siparişinizi sonunda verebilmenize sevindik. Masanıza geç ilgi gösterilmesiyle ilgili yorumunuzu ekibimize iletiyoruz. — Lezzet Durağı Ekibi",
+  "B": "Masaya ilgi gösterilmesiyle ilgili deneyiminiz için özür dileriz. Dilerseniz bizimle iletisim@lezzetduragi.com üzerinden özel olarak iletişime geçebilirsiniz. Sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 8,
+  "review": "Hesap geldiğinde yemeklerin tadından daha fazla şaşırdık.\r",
+  "A": "Hesap tutarıyla ilgili yaşadığınız duruma üzüldük. Dilerseniz iletisim@lezzetduragi.com üzerinden bizimle iletişime geçebilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Hesabın beklediğinizden farklı gelmesiyle ilgili yorumunuzu ilgili ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 14,
+  "review": "Garsonun tavrı hiç hoş değildi. Sorduğumuz her şeye ters cevap verdi.\r",
+  "A": "[TASLAK] Garsonun yanıtlarıyla ilgili yaşadığınız deneyim için özür dileriz. Dilerseniz bizimle iletisim@lezzetduragi.com üzerinden özel olarak iletişime geçebilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Garsonumuzun sorularınıza verdiği yanıtlarla ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 19,
+  "review": "Çocuklarla geldik, bekleme süresi sayesinde çocuklarımıza sabretmeyi öğrettik.\r",
+  "A": "[TASLAK] Bekleme süresiyle ilgili yorumunuzu ekibimize iletiyoruz. Çocuklarınızın sabırlı davranmasına sevindik, sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çocuklarınızla ziyaretinizde masaya servis konusunda çok üzgünüz. Bu yorumu ilgili ekibimizle paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz; sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 20,
+  "review": "Her şey çok güzeldi, sadece müzik biraz yüksek olduğu için sohbet etmek zor oldu.\r",
+  "A": "Genel olarak güzel vakit geçirmenize sevindik. Sohbet etmenin müzik düzeyi nedeniyle güçleştiğini anlıyoruz. — Lezzet Durağı Ekibi",
+  "B": "Her şeyi beğenmenize sevindik. Müziğin ses seviyesiyle ilgili görüşünüzü ekibimize iletiyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 28,
+  "review": "Yanlış sipariş geldi, değiştirilmesini istediğimizde sanki bizim hatamızmış gibi davranıldı.\r",
+  "A": "[TASLAK] Ziyaretinizin böyle geçmesine çok üzgünüz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden ulaşabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Yanlış gelen siparişinizin değiştirilmesi sırasında yaşadıklarınızı ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 37,
+  "review": "Bir daha gelmeyeceğiz. Sebebini işletmenin de tahmin edebileceğini düşünüyorum.\r",
+  "A": "[TASLAK] Bu yorumu ekibimize iletiyoruz. Yaşadıklarınızı doğrudan bize iletmek isterseniz iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Ziyaretiniz için özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden özel olarak ulaşabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 39,
+  "review": "Siparişin geç gelmesi dışında herhangi bir sorun yaşamadık.\r",
+  "A": "Siparişin ulaşma süresinin uzamasıyla ilgili notunuzu anlıyoruz. Bir başka ziyaretinizde Lezzet Durağı’nda sizi yeniden ağırlamayı içtenlikle umarız. — Lezzet Durağı Ekibi",
+  "B": "Siparişinizin geç ulaşmasıyla ilgili yorumunuzu mutfakla paylaşıyoruz. Diğer konularda memnun kalmanıza sevindik. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 40,
+  "review": "Bir yıldız vermek istemezdim ama sistem izin vermiyor.\r",
+  "A": "[TASLAK] Ziyaretinizin iyi geçmemiş olmasından dolayı özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden özel olarak yazabilirsiniz; sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Yaşadığınız olumsuz deneyimi ekibimize iletiyoruz. Yaşadıklarınızı ayrıntılı olarak paylaşmak isterseniz iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 44,
+  "review": "Eti az pişmiş istemiştim, neredeyse tamamen çiğ geldi.\r",
+  "A": "[TASLAK] Etin iç tarafının böyle olması bizi üzdü. Dilerseniz bize iletisim@lezzetduragi.com üzerinden özel olarak ulaşabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Etinizin istediğiniz pişme derecesinde gelmemesiyle ilgili yorumunuzu mutfakla paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 54,
+  "review": "O kadar sakin bir yer ki insan bazen çalışanların da orada olduğunu unutuyor.\r",
+  "A": "Mekânımızın sakin atmosferini beğenmenize sevindik. Çalışanlarımızın sizi fark etmesiyle ilgili yorumunuzu ekibimize iletiyoruz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Masaya ilgi gösterilmemesine üzüldük. Bu notu ilgili ekibimizle paylaşıyoruz; dilerseniz konuyu iletisim@lezzetduragi.com üzerinden özel olarak sürdürebilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 58,
+  "review": "Rezervasyon görünmedi, çalışan da “yapacak bir şey yok” deyip bizi gönderdi.\r",
+  "A": "[TASLAK] Rezervasyonunuzla ilgili yaşadığınız durumu ve sizinle yapılan görüşmeyi ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Ziyaretinizin böyle sonuçlanmasından dolayı özür dileriz. Bu yorumu ilgili ekibimizle paylaşıyoruz. Dilerseniz iletisim@lezzetduragi.com üzerinden bizimle özel olarak iletişime geçebilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 60,
+  "review": "Hesabı iki kez kontrol ettim çünkü beklediğimden çok daha yüksek geldi.\r",
+  "A": "[TASLAK] Hesabın beklediğinizden farklı gelmesiyle ilgili yorumunuzu ilgili ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Hesap tutarı konusunda özür dileriz. Yorumunuzu ilgili ekibimizle paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz; sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 62,
+  "review": "Çayın yanında ikram beklemiyorduk ama hesapta ayrıca ücret görünce şaşırdık.\r",
+  "A": "[TASLAK] Çay yanında sunulan ürünün hesapta görünmesine üzüldük. Dilerseniz bizimle iletisim@lezzetduragi.com üzerinden özel olarak iletişime geçebilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çayın hesaba ayrıca yansımasıyla ilgili yorumunuzu ilgili ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 72,
+  "review": "Müzik güzeldi ama ses seviyesi yüzünden yemeğe odaklanmak zorlaştı.\r",
+  "A": "Müziği beğenmenize sevindik. Müzik ses seviyesinin yemeğe odaklanmanızı etkilemesini anlıyoruz. — Lezzet Durağı Ekibi",
+  "B": "Müziğimizi beğenmenize sevindik. Ses seviyesiyle ilgili görüşünüzü ekibimize iletiyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 77,
+  "review": "Kahvaltı tabağında birkaç ürünün son kullanma tarihi konusunda emin olamadım.\r",
+  "A": "[TASLAK] Kahvaltı tabağındaki bazı ürünlerin tarihleriyle ilgili yorumunuzu mutfakla paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Kahvaltı tabağındaki ürünlerin son kullanma tarihleriyle ilgili tereddüdünüz için özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 79,
+  "review": "Çalışanlardan biri diğer müşterilerin yanında işletme hakkında sürekli şikâyet ediyordu.\r",
+  "A": "Çalışanın işletme hakkındaki konuşmasına gerçekten üzüldük. Bu yorumu ilgili ekibimizle paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çalışanlarımızın diğer misafirlerin yanında yaptığı konuşmayla ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 107,
+  "review": "Kahve oldukça başarılıydı, çekirdeğin tadı gerçekten hissediliyordu.\r",
+  "A": "Kahvenizin tadını beğenmenize sevindik. Çekirdek aromasına dair güzel sözleriniz için teşekkür ederiz; bir sonraki gelişinizde de kahvenizi keyifle içmenizi umarız. — Lezzet Durağı Ekibi",
+  "B": "Kahvemizin tadını beğenmenize sevindik. Sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 111,
+  "review": "Masadaki bardaklardan biri temiz değildi. Fark edip değiştirdiler.\r",
+  "A": "[TASLAK] Bardaklardan birinin hijyen durumunun fark edilip değiştirildiğini belirtmeniz için teşekkür ederiz. Umarız başka bir zaman yeniden uğrarsınız. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Bardağın fark edilip değiştirilmesiyle sorunun yerinde çözülmesine sevindik. Bardağın temizliğiyle ilgili yorumunuzu ekibimize iletiyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 112,
+  "review": "Bardak temiz değildi, çalışan değiştirirken özür diledi. Olabilir, sonuçta insanlık hali.\r",
+  "A": "[TASLAK] Bardakların yıkanmasıyla ilgili durumu anlayışla karşılamanıza ve bardağın değiştirildiğini belirtmenize teşekkür ederiz. Bu geri bildirimi ilgili ekibimizle paylaşıyoruz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Bardağın değiştirilmesiyle ilgili yaşadığınız durumu ekibimize iletiyoruz. Bardak temizliğiyle ilgili yorumunuzu mutfakla paylaşıyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 113,
+  "review": "Bardak temiz değildi ve çalışan bunu söylediğimizde “normal” olduğunu söyledi.\r",
+  "A": "[TASLAK] Bardağın temizliği ve çalışanımızın bu konudaki yanıtıyla ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Ziyaretinizin iyi geçmemesi nedeniyle özür dileriz. Dilerseniz iletisim@lezzetduragi.com üzerinden bizimle iletişime geçebilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 114,
+  "review": "Çatalın üzerinde leke vardı. Böyle bir şeyin mutfaktan çıkmadan fark edilmesi gerekirdi.\r",
+  "A": "[TASLAK] Çatalın temizliğiyle ilgili yorumunuzu mutfakla paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çatalın temizliğiyle ilgili yaşadığınız duruma üzüldük. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 117,
+  "review": "Açık mutfak fikri güzel ama gördüklerimden sonra keşke kapalı olsaydı dedim.\r",
+  "A": "[TASLAK] Mutfak bölümünün misafir alanına açık olmasıyla ilgili düşünceniz bizi üzdü. Dilerseniz bize iletisim@lezzetduragi.com üzerinden özelden yazabilirsiniz; ileride misafirimiz olmanızı isteriz. — Lezzet Durağı Ekibi",
+  "B": "Açık mutfağımızı beğenmenize sevindik. Bu konudaki görüşünüzü ekibimize iletiyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 122,
+  "review": "Siparişimizin karışması bir yana, çalışan bunu bizim üzerimize yıkmaya çalıştı.\r",
+  "A": "[TASLAK] Siparişinizin karışmasının ardından yaşadığınız çalışan yaklaşımını ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Ziyaretinizin olumsuz geçmesi için özür dileriz. Dilerseniz bu konuyu iletisim@lezzetduragi.com adresinden bize iletebilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 124,
+  "review": "Akşamın en güzel kısmı hesabı ödeyip dışarı çıkmaktı.\r",
+  "A": "[TASLAK] Akşamınızın bu şekilde geçmesiyle ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Restoran ziyaretinizde hesapla ilgili yaşadığınız durum için özür dileriz; değerlendirmenizi ilgili ekibimizle paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 133,
+  "review": "İki yıldız bile fazla olabilir ama çalışanlardan biri sonradan özür dilediği için biraz insaflı davranıyorum.\r",
+  "A": "[TASLAK] Yaşadığınız sorunla ilgili yorumunuzu ekibimize iletiyoruz. Çalışanımızın sonradan yaklaşımını da dikkate alıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çalışanın yaklaşımını olumlu değerlendirmeniz güzel; çalışanla yaşanan olay için çok üzgünüz. Uygun görürseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz; yeniden uğramanızı umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 134,
+  "review": "Bir yıldız çünkü sorun yaşadığımızda kimse çözüm üretmedi.\r",
+  "A": "[TASLAK] Sorun yaşadığınızda çözüm bulunamamasıyla ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Müşteri desteği alamamanıza üzüldük. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz; sizi yeniden ağırlamayı isteriz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 135,
+  "review": "Bir yıldız verdim ama yemekler aslında kötü değildi. Yaşadığımız başka bir sorun vardı.\r",
+  "A": "[TASLAK] Yemeklerle ilgili olumlu görüşünüze sevindik. Yaşadığınız diğer sorunu ekibimize iletiyoruz ve ayrıntılarını bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Yemekleri beğenmiş olmanıza sevindik; yaşadığınız diğer konu için de üzüldük. Bu değerlendirmeyi ilgili ekibe aktarıyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 143,
+  "review": "Daha önce hiç sorun yaşamamıştık, bu seferki deneyimimizi istisna olarak değerlendirmek istiyorum.\r",
+  "A": "Daha önce hiç sorun yaşamadığınızı duymak bizi sevindirdi. Bu seferki yaşadığınız durumu ekibimize iletiyoruz. — Lezzet Durağı Ekibi",
+  "B": "Önceki ziyaretlerinizin sorunsuz geçmesine sevindik; bu ziyaretinizin onlardan farklı geçtiğini anlıyoruz. İleride sizi Lezzet Durağı'nda yeniden görmeyi umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 144,
+  "review": "İlk kez geldik ve yaşadığımız sorun nedeniyle bir daha gelmek konusunda kararsızız.\r",
+  "A": "İlk ziyaretinizin Lezzet Durağı'nda olması bizi sevindirdi. Restoran ziyaretinizde yaşadıklarınıza üzüldük. Bu yorumu ilgili ekibe aktarıyoruz; dilerseniz iletisim@lezzetduragi.com üzerinden bize özel olarak yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "Yaşadığınız sorunu ekibimize iletiyoruz. Tekrar gelme kararınızı kendi zamanınızda vermeniz doğaldır. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 145,
+  "review": "Çalışanların yaklaşımı olmasa yemekle ilgili sorunları bile göz ardı edebilirdik.\r",
+  "A": "[TASLAK] Ziyaretinizin bu şekilde geçmesinden dolayı özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden özel olarak ulaşabilirsiniz. Sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çalışanlarımızın yaklaşımıyla ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 151,
+  "review": "Yemeğin içinden küçük bir taş çıktığını fark ettim. Çalışana söyledim ve hemen ilgilendiler.\r",
+  "A": "[TASLAK] Yemeğin içindeki parçayla karşılaşmanız için özür dileriz. Çalışanlarımızın size gösterdiği ilgiye sevindik. Dilerseniz iletisim@lezzetduragi.com üzerinden bize yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Sorunun hemen ilgilenilmesiyle çözüldüğünü duymak bizi sevindirdi. Yemekteki yabancı maddeyle ilgili yorumunuzu mutfakla paylaşıyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 152,
+  "review": "Yemeğin içinden sert bir parça çıktı. Ne olduğunu anlamadım ama böyle bir şeyle karşılaşmak hoş değil.\r",
+  "A": "[TASLAK] Yemeğinizde fark ettiğiniz parçayla ilgili yorumunuzu mutfakla paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Yemeğin içinden parça çıkması sizi rahatsız etmiş; buna üzüldük. Bu yorumu ilgili ekibimizle paylaşıyoruz; dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 153,
+  "review": "Çorbanın içinde saç teli çıktı. Söylediğimizde yenisini getirdiler.\r",
+  "A": "[TASLAK] Çorbanın içeriğiyle ilgili yaşadığınız durum için özür dileriz; yenisinin getirilmiş olmasına sevindik. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çorbadaki yabancı maddeyle ilgili yaşadığınız durumu ve yenisinin getirilmesini ekibimize iletiyoruz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 154,
+  "review": "Yemekten çıkan saç için özür dilediler fakat hijyen konusunda ister istemez soru işareti oluştu.\r",
+  "A": "[TASLAK] Yemekteki yabancı maddeyle ilgili yaşadığınız durumu mutfakla paylaşıyoruz. Hijyenle ilgili görüşünüzü de ekibimize iletiyoruz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Yemek hazırlama koşullarıyla ilgili endişeniz için özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden özel olarak yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 155,
+  "review": "Masaya gelen ekmek sepeti daha önce başka masada kullanılmış gibi görünüyordu.\r",
+  "A": "[TASLAK] Masanıza gelen ekmek sepetinin durumuyla ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Ekmek sepetinin temizliğiyle ilgili yaşadığınız deneyim için özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. Bir kez daha konuğumuz olmanızı umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 158,
+  "review": "Balığın kokusu biraz farklıydı. Yemeden önce değiştirilmesini istedik.\r",
+  "A": "[TASLAK] Balığın kokusu hoşunuza gitmemiş; bu nedenle içtenlikle özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Balığın yemeden önce değiştirilmesini istemenizle ilgili yaşadığınız durumu mutfakla paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 159,
+  "review": "Etin kokusunda bir gariplik vardı, çalışan kontrol edip başka ürün getirdi.\r",
+  "A": "[TASLAK] Ziyaretinizde etin durumunun sizi rahatsız etmesine üzüldük. Dilerseniz bize iletisim@lezzetduragi.com üzerinden özel olarak ulaşabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Etin durumuyla ilgili yorumunuzu mutfakla paylaşıyoruz. Konuyu kontrol edip farklı bir ürün getirilmesine de sevindik. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 161,
+  "review": "Yemek kötüydü, üstüne bir de “beğenmediyseniz yemeyin” denmesi gerçekten şaşırtıcıydı.\r",
+  "A": "[TASLAK] Ziyaretinizde yaşananlar için çok özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Yemeklerle ilgili görüşünüzü ve çalışanın sizinle konuşma şekliyle ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 163,
+  "review": "Garsonun bizimle tartışmaya girmesi profesyonellik açısından hiç hoş değildi.\r",
+  "A": "[TASLAK] Garsonun yaklaşımı için üzgünüz. Dilerseniz bu konuyu iletisim@lezzetduragi.com üzerinden bizimle görüşebilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Garsonumuzun sizinle olan iletişimiyle ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 172,
+  "review": "Şikayetimi dile getirdikten sonra çalışanlardan biri beni tehdit eder gibi konuştu. Bu yaklaşımı kabul edilemez buluyorum.\r",
+  "A": "[TASLAK] Şikayetinizin ardından çalışanımızın sizinle konuşma şekliyle ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Çalışanın konuşma biçimiyle ilgili yaşadığınız deneyimden ötürü özür dileriz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 174,
+  "review": "Yemek kötü olabilir, gecikme olabilir; ama müşteriye bağırılması kesinlikle kabul edilemez.\r",
+  "A": "[TASLAK] Yemek ve gecikmeyle ilgili görüşünüzü mutfakla paylaşıyoruz. Yaşadığınız iletişimle ilgili yorumunuzu da ekibimize iletiyoruz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Size hitap ediliş biçimi konusunda yaşadığınız deneyim için özür dileriz. Bu değerlendirmeyi konuyla ilgilenen ekibimizle paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz; tekrar gelmenizi umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 175,
+  "review": "Yaşadığımız olay nedeniyle kendimi güvende hissetmedim ve mekandan ayrıldım.\r",
+  "A": "[TASLAK] Yaşadığınız olayı ilgili ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Mekândaki olayın sizde yarattığı kaygıya üzüldük. Bu yorumu ilgili ekibimizle paylaşıyoruz. Dilerseniz iletisim@lezzetduragi.com üzerinden bizimle özel olarak iletişime geçebilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 180,
+  "review": "Menüde fiyat göremedik, hesap geldiğinde şaşırdık.\r",
+  "A": "[TASLAK] Menüde fiyatların görünmemesiyle ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Menü ve hesap tutarıyla ilgili yaşadığınız memnuniyetsizliğe üzüldük. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 181,
+  "review": "Servis ücretinin ayrıca yazıldığını sonradan fark ettik. Önceden belirtilseydi daha iyi olurdu.\r",
+  "A": "[TASLAK] Servis ücreti bilgisi konusunda yaşadığınız rahatsızlığa üzüldük. Yorumunuzu ilgili ekibimizle paylaşıyoruz. Dilerseniz bize iletisim@lezzetduragi.com üzerinden yazabilirsiniz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Servis ücretinin önceden belirtilmemesiyle ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 184,
+  "review": "Çalışanlar bahşiş konusunda doğrudan bir beklenti içinde değildi, bu hoşuma gitti.\r",
+  "A": "Çalışanlarımızın bahşiş konusunda sizi zorlamayan tutumunu beğenmenize sevindik. — Lezzet Durağı Ekibi",
+  "B": "Çalışanlarımızın bahşiş konusunda doğrudan beklenti göstermemesini olumlu bulmanız bizi mutlu etti. Takdiriniz için teşekkür ederiz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 187,
+  "review": "Kartla ödeme yapamadık ve bize önceden bilgi verilmemişti.\r",
+  "A": "Kartla ödeme imkânı konusunda yaşadığınız güçlüğü anlıyoruz. Bu geri bildirimi ilgili ekibimizle paylaşıyoruz. — Lezzet Durağı Ekibi",
+  "B": "[TASLAK] Kartla ödeme yapamamanızla ve bu konuda önceden bilgilendirilmemenizle ilgili yorumunuzu ekibimize iletiyoruz. Dilerseniz bize iletisim@lezzetduragi.com adresinden yazabilirsiniz. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 190,
+  "review": "İnternet bağlantısı sayesinde çocuklar da sıkılmadan oturdu, bizim için avantajdı.\r",
+  "A": "Çocuklarınızın rahat vakit geçirmesine yardımcı olan internet bağlantımızdan memnun kalmanıza sevindik. Sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi",
+  "B": "Çocuklarınızla uğradığınız için sağ olun. İnternet bağlantımızı sizin için avantajlı bulmanıza sevindik. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 191,
+  "review": "Mekanın fotoğraflarını çektik, gerçekten fotoğraflardaki kadar güzel.\r",
+  "A": "Mekânımızın fotoğraflardaki hâlini beğenmeniz yüzümüzü güldürdü; sağ olun. Sizi yeniden görmek isteriz. — Lezzet Durağı Ekibi",
+  "B": "Mekânımızı fotoğraflardaki gibi bulmanıza sevindik. Sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi"
+ },
+ {
+  "id": 196,
+  "review": "İndirimden yararlanmak için gereken koşullar açıkça belirtilmişti, bu yüzden sorun yaşamadık.\r",
+  "A": "Koşulların net biçimde belirtilmesini takdir etmenize sevindik. Bu konudaki takdiriniz için sağ olun. — Lezzet Durağı Ekibi",
+  "B": "İndirim koşullarını net bulmanıza sevindik. Sizi yeniden ağırlamayı umarız. — Lezzet Durağı Ekibi"
+ }
+]
