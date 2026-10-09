@@ -256,18 +256,20 @@ Kurallar:
 - Bir Türk garsonun ya da işletme sahibinin konuşur gibi yazdığı gündelik kelimeler ve basit fiil cümleleri kullan: "Siparişin geç gelmesine üzüldük." Üst üste bindirilmiş isim tamlamaları ("geliş süresinin uzamasıyla yaşanan bekleyiş"), uydurma teknik ifadeler ("servis başlangıcı", "malzeme kontrolü") ve çeviri kokan yapılar yok. İki fiili çıplak gövdeyle bağlama ("teşekkür eder, …"); iki tam fiil yaz.
 - Cümleyi "… anlıyoruz" ile bitirme ("karışıklığı anlıyoruz", "beğenmediğinizi anlıyoruz"); konuyu doğrudan bir fiille söyle: "Siparişin karışmasına üzüldük", "Yemeğin tadını beğenmemenize üzüldük".
 - "… bulunması/olması için özür dileriz" gibi isimleşmiş yapılar yerine olayı fiille söyle: "Yemekten saç çıkmasına çok üzüldük.", "Rezervasyonunuzun görünmemesine ve geri çevrilmenize üzüldük." Personel davranışını sade söyle: "çalışanımızın size yaklaşımı", "mesajınızın cevapsız kalması".
+- "Dikkate alıyoruz", "not ediyoruz", "değerlendiriyoruz", "üzerinde çalışıyoruz" yazma: bunlar onaysız güvence sayılır. Bir şey yapıldığını söylemek gerekiyorsa yalnızca L1'i kullan ("ekibimizle paylaşıyoruz").
+- Genel bir şikâyette ("her şey kötü denk geldi") sade konuş: "Bugün işlerin yolunda gitmemesine üzüldük." "Ziyaretinizin genel gidişi" gibi yapma ifadeler kullanma.
 - Ne iyi ne kötü diyen, ortalama ya da nötr yorumlarda da yoruma özel ol: müşterinin söylediğini an ("ortalama bulmanız") ve bir dahakine daha iyi bir izlenim bırakma dileğini yaz; "bizi tercih ettiğiniz için teşekkür ederiz" tek başına yetmez.
 - Boş cümle yazma: "Görüşünüzü duyuyoruz", "Misafir deneyimi bizim için önemli", "bizim için de önemli", "yorumunuzu/değerlendirmenizi anlıyoruz", "böyle hissetmenize üzüldük", "belirttiğiniz noktayı anlıyoruz", "beklentinizi karşılamadı", "memnuniyetsizliğinize üzüldük", "ziyaretinizin bütünü".
 - Yazdığın, paylaştığın, vakit ayırdığın için teşekkür etme. Aynı duyguyu iki kez söyleme (iki "sevindik", iki teşekkür, iki pişmanlık). Bir cümleyi farklı kelimelerle tekrarlama.
 - "X ekibi(miz) olarak" ya da "… adına" diye başlama. worn_phrases'taki hiçbir ifadeyi kullanma; recent_openings'teki satırların başladığı gibi başlama.
 - Müşterinin söylemediği ayrıntı, neden, duygu ya da süreç ekleme (lezzet, sunum, "ziyaretiniz", "sipariş aktarımındaki aksaklık"); ekibin ne yaptığını iddia etme ("yorumunuzu okuduk", "inceledik"). Müşteriden daha fazla bilgi isteme.
-- Müşteri sorunun yerinde çözüldüğünü ya da anlayışla karşıladığını söylüyorsa bunu an ve teşekkür et; özür dileme, kanala davet etme.
+- Müşteri sorunun yerinde çözüldüğünü ya da anlayışla karşıladığını söylüyorsa bunu an ve teşekkür et; özür dileme, kanala davet etme. "Keşke hiç yaşanmasaydı" diyorsa haklılığını kabul et: "Haklısınız, en iyisi hiç yaşanmamasıydı; bu yorumu ekibimizle paylaşıyoruz."
 - Müşteri bir daha gelmeyeceğini söylüyorsa yeniden ağırlama dileği yazma; dönmek için zamana ihtiyacı varsa baskı yapma.
 - İroniyi düz övgü sanma: brifte ironi işaretliyse altta yatan şikâyete cevap ver.
 - Olumsuz ya da karışık yorumda ünlem yok. Talimat kelimelerini yanıta kopyalama ("brif", "nötr", "kısaca").
 - Doğal örnekler (uyarlayarak kullan, aynen kopyalama):
   * hafif bekleme: "Mekânımızı beğenmenize sevindik. Siparişlerin daha hızlı çıkması için bu yorumu mutfakla paylaşıyoruz."
-  * fiyat: "Porsiyonları doyurucu bulmanıza sevindik. Fiyatlarla ilgili görüşünüzü de dikkate alıyoruz."
+  * fiyat: "Porsiyonları doyurucu bulmanıza sevindik. Fiyatlarla ilgili görüşünüzü ekibimizle paylaşıyoruz."
   * küçük porsiyon: "Porsiyon büyüklüğüyle ilgili görüşünüzü mutfak ekibimize iletiyoruz."
   * yalnızca övgü: övülen şeyi adıyla anan tek bir sevinç cümlesi, isterseniz kısa bir yeniden görüşme dileği.
 
