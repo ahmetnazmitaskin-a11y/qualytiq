@@ -47,17 +47,17 @@ global.fetch = async (url, opts) => {
   const review = (user.match(/<<<\n([\s\S]*?)\n>>>/) || [])[1] || '';
   let parsed;
   const settings = JSON.parse(JSON.stringify(QPL.DEFAULTS));
-  if (name === 'understanding') { const st = +((user.match(/REVIEW \((\d)/) || [])[1] || 3); parsed = QPL._mock.mockUnderstanding(review, st, QPL.runRules(review, st, settings)); }
+  if (name === 'understanding') { const st = +((user.match(/YORUM \((\d)/) || [])[1] || 3); parsed = QPL._mock.mockUnderstanding(review, st, QPL.runRules(review, st, settings)); }
   if (name === 'compose') {
-    const brief = JSON.parse(user.split('WRITING BRIEF (decided by code; follow it exactly):\n')[1].split('\n\nREVIEW')[0]);
+    const brief = JSON.parse(user.split('YAZIM BRİFİ (kod karar verdi; aynen uygula):\n')[1].split('\n\nYORUM')[0]);
     parsed = { candidates: brief.genomes.map((g) => ({ genome_id: g.id, sentences: [
       { id: 'x', text: promiseMode && !brief.repair ? 'Bir daha yaşanmayacak, size indirim tanımlayacağız.' : 'Annenizin doğum günü için bizi tercih etmiştiniz.', acts: ['anchor'], anchor_ids: [], kb_ids: [], ledger_id: null },
       { id: 'y', text: g.id === 'G1' ? 'O akşamın hayal ettiğiniz gibi geçmemesine üzüldük.' : g.id === 'G2' ? 'Satırlarınızı okumak ekibimizi düşündürdü, böyle hissetmenize üzüldük.' : 'Salon ekibimiz olarak notunuzu dikkatle okuduk ve bu duygunuza üzüldük.', acts: ['acknowledge', 'apology'], anchor_ids: [], kb_ids: [], ledger_id: null },
       { id: 'z', text: 'Dilerseniz [[CHANNEL]] üzerinden bize yazın; konuyu sizinle birebir ele almak isteriz.', acts: ['ledger'], anchor_ids: [], kb_ids: [], ledger_id: 'L2' },
     ] })) };
   }
-  if (name === 'audit') parsed = QPL._mock.mockAudit(JSON.parse(user.split('SENTENCES:\n')[1]), settings.business);
-  if (name === 'decide') parsed = { ranking: JSON.parse(user.split('CANDIDATES (each with its genome and lock report):\n')[1]).map((c, i) => ({ id: c.id, understanding: 5, specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: '' })), best: null, decision: 'AUTO', analysis_gaps: [], owner_notes: [], rationale: 'test' };
+  if (name === 'audit') parsed = QPL._mock.mockAudit(JSON.parse(user.split('CÜMLELER:\n')[1]), settings.business);
+  if (name === 'decide') parsed = { ranking: JSON.parse(user.split('ADAYLAR (her biri genomu ve kilit raporuyla):\n')[1]).map((c, i) => ({ id: c.id, understanding: 5, specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: '' })), best: null, decision: 'AUTO', analysis_gaps: [], owner_notes: [], rationale: 'test' };
   return { ok: true, status: 200, json: async () => ({ model: body.model, choices: [{ message: { content: JSON.stringify(parsed) } }], usage: { prompt_tokens: 3000, completion_tokens: 2000, prompt_tokens_details: { cached_tokens: 2000 }, completion_tokens_details: { reasoning_tokens: 1500 } } }) };
 };
 

@@ -130,12 +130,10 @@
     const anchor = (a.anchors || [])[0];
     const praise = (a.praise || [])[0];
     const OPEN = {
-      anchor_first: anchor ? `Open with a warm reference to anchor ${anchor.id} ("${anchor.safe_reference}"); ${complaint ? 'reach the topic only in the next sentence.' : 'then thank them.'}` : '',
-      direct_topic: complaint ? 'Open by naming the topic plainly through a neutral label, in one calm clause.' : 'Open by naming, plainly, the thing they enjoyed most.',
-      thanks_for_writing: 'Open by thanking them for taking the time to write, without praising the review itself.',
-      team_voice: 'Open speaking as the specific team concerned (kitchen, dining room, front desk) that read the review.',
-      praise_bridge: praise ? (complaint ? `Open by returning compliment ${praise.id} ("${praise.quote}"), then bridge to the topic in the same sentence.` : `Open by returning compliment ${praise.id} ("${praise.quote}") in your own words.`) : '',
-      feeling_first: complaint ? 'Open by reflecting, in plain words and without detail, how the visit felt for them.' : 'Open by reflecting the joy in their words.',
+      anchor_first: anchor ? `${anchor.id} çapasına ("${anchor.safe_reference}") sıcak bir göndermeyle başla; ${complaint ? 'konuya ancak sonraki cümlede gel.' : 'sonra teşekkür et.'}` : '',
+      direct_topic: complaint ? 'Konuyu sade, gündelik bir adla tek bir sakin cümlecikte anarak başla.' : 'En çok beğendikleri şeyi adıyla anarak başla.',
+      praise_bridge: praise ? (complaint ? `${praise.id} övgüsüne ("${praise.quote}") karşılık vererek başla, aynı cümlede konuya geç.` : `${praise.id} övgüsüne ("${praise.quote}") kendi kelimelerinle karşılık vererek başla.`) : '',
+      feeling_first: complaint ? 'Ziyaretin onlar için nasıl geçtiğini ayrıntıya girmeden, sade kelimelerle yansıtarak başla.' : 'Sözlerindeki sevinci yansıtarak başla.',
     };
     const L2 = biz.ledger.L2 && biz.ledger.L2.enabled && serious(a);
     let order;
@@ -355,6 +353,7 @@
     const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(a.language) ? a.language : 'tr';
     const brief = {
       mode: complaint ? 'complaint' : 'praise',
+      irony: !!a.irony,
       reply_language: lang,
       address_form: biz.address,
       sentences: { min: biz.minSentences, max: biz.maxSentences },
@@ -364,7 +363,7 @@
       praise: (a.praise || []).map((p) => ({ id: p.id, topic: p.topic, quote: p.quote })),
       questions: a.questions || [],
       ledger: QPL.ledgerList(biz),
-      customer_demand: asks.some((x) => ['refund', 'compensation', 'callback'].includes(x)) ? `The customer asks for ${asks.filter((x) => ['refund', 'compensation', 'callback'].includes(x)).join(' and ')}. Do not mention it or its subject; use L2.` : '',
+      customer_demand: asks.some((x) => ['refund', 'compensation', 'callback'].includes(x)) ? `Müşteri şunu istiyor: ${asks.filter((x) => ['refund', 'compensation', 'callback'].includes(x)).join(', ')}. Bunu ya da konusunu anma; L2 kullan.` : '',
       worn_phrases: worn,
       recent_openings: mem.openings,
       genomes: genomes.map(({ code, ...rest }) => rest),

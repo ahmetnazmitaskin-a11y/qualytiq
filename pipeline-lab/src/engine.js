@@ -11,17 +11,17 @@
   // ---------------------------------------------------------------------------
   function businessText(b) {
     const lines = [
-      `Business: ${b.name} (${b.sector}, ${b.city})`,
-      `Tone: ${b.tone} · Address form: "${b.address}" · Sentences: ${b.minSentences}-${b.maxSentences}`,
-      `Apology allowed: ${b.allowApology ? 'yes' : 'no'} · Emoji: ${b.useEmoji ? 'allowed' : 'never'}`,
-      `Supported languages: ${(b.languages || []).join(', ')} · Reply in the review's language: ${b.replyInReviewLanguage ? 'yes' : 'no, always Turkish'}`,
-      `Banned phrases: ${(b.bannedPhrases || []).join(' | ') || '-'}`,
-      `Required phrases: ${(b.requiredPhrases || []).join(' | ') || '-'}`,
+      `İşletme: ${b.name} (${b.sector}, ${b.city})`,
+      `Ton: ${b.tone} · Hitap: "${b.address}" · Cümle: ${b.minSentences}-${b.maxSentences}`,
+      `Özür izni: ${b.allowApology ? 'evet' : 'hayır'} · Emoji: ${b.useEmoji ? 'serbest' : 'asla'}`,
+      `Desteklenen diller: ${(b.languages || []).join(', ')} · Yorumun dilinde yanıt: ${b.replyInReviewLanguage ? 'evet' : 'hayır, her zaman Türkçe'}`,
+      `Yasak ifadeler: ${(b.bannedPhrases || []).join(' | ') || '-'}`,
+      `Zorunlu ifadeler: ${(b.requiredPhrases || []).join(' | ') || '-'}`,
     ];
-    if (b.customInstructions) lines.push(`Extra instructions: ${b.customInstructions}`);
+    if (b.customInstructions) lines.push(`Ek talimatlar: ${b.customInstructions}`);
     return lines.join('\n');
   }
-  const businessSummary = (b) => `${b.name}, ${b.sector}, ${b.city}. Languages: ${(b.languages || []).join(', ')}.`;
+  const businessSummary = (b) => `${b.name}, ${b.sector}, ${b.city}. Diller: ${(b.languages || []).join(', ')}.`;
   const kbText = (b) => (b.kb || []).map((k) => `[${k.id}] ${k.text}`).join('\n') || '-';
   const ledgerList = (b) => Object.entries(b.ledger || {}).filter(([, e]) => e.enabled).map(([id, e]) => ({ id, meaning: e.meaning }));
 

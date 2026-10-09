@@ -78,11 +78,12 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
-    for (const k of ['analyst', 'writer', 'auditor', 'decider']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system });
+    for (const k of ['analyst', 'writer', 'auditor', 'decider']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system, user: D.roles[k].user });
+    if (cur.business && cur.business.ledger) for (const [id, e] of Object.entries(D.business.ledger)) if (cur.business.ledger[id]) cur.business.ledger[id].meaning = e.meaning;
     if (cur.business && cur.business.maxSentences === 4) cur.business.maxSentences = 3;
     cur.cliches = [...new Set((cur.cliches || D.cliches).concat(D.cliches))];
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.food_safety) cur.business.draftRules.food_safety = clone(D.business.draftRules.food_safety);
@@ -118,8 +119,8 @@
     settings: mergeDeep(clone(D), LS.get('qpl.settings', {})),
     memory: LS.get('qpl.memory', null) || QPL.emptyMemory(),
     history: LS.get('qpl.history', []),
-    apiKey: '', loggedIn: false, view: 'test-hybrid', ctxBy: {},
-    bulk: { text: '', profile: 'both', batch: undefined, running: false, status: '', rows: [], done: 0, total: 0, abort: null },
+    apiKey: '', loggedIn: false, view: 'test-luna', ctxBy: {},
+    bulk: { text: '', profile: 'luna', batch: undefined, running: false, status: '', rows: [], done: 0, total: 0, abort: null },
     review: QPL.SAMPLE_REVIEWS[0].text, stars: QPL.SAMPLE_REVIEWS[0].stars,
     running: false, ctx: null, sel: null, tab: 'summary', advTab: 'models', roleTab: 'analyst', abort: null,
   };
@@ -175,7 +176,7 @@
   // Pencere
   // ---------------------------------------------------------------------------
   const NAV = [
-    ['Test', [['test-hybrid', 'Haiku + Luna'], ['test-luna', 'Tam Luna'], ['bulk', 'Toplu test'], ['memory', 'Bellek']]],
+    ['Test', [['test-luna', 'Test (Tam Luna)'], ['bulk', 'Toplu test'], ['memory', 'Bellek']]],
     ['Yapılandırma', [['business', 'İşletme'], ['prompts', 'Modeller ve istemler'], ['advanced', 'Gelişmiş']]],
     ['Kayıtlar', [['history', 'Geçmiş']]],
   ];
@@ -522,8 +523,7 @@
       pageHead('Toplu test', 'Birçok yorumu aynı anda çalıştırın; iki profili yan yana karşılaştırın. Bellek her çalıştırmada kopyadan başlar ve kaydedilmez.', B.running ? stop : run),
       group(null, [
         stackRow('Yorumlar', ta, parseBulk(B.text).length + ' yorum'),
-        row('Profil', seg([['hybrid', 'Haiku + Luna'], ['luna', 'Tam Luna'], ['both', 'İkisi de']], B.profile, (v) => { if (!B.running) { B.profile = v; render(); } })),
-        row('Batch modu (≈ yarı fiyat, yavaş)', toggle(!!B.batch, (v) => { B.batch = v; render(); }), S.settings.api.demoMode ? 'Demo modunda batch kullanılmaz.' : 'Çağrılar her aşamada model başına tek batch olarak gönderilir; her aşama birkaç dakika sürebilir.'),
+                row('Batch modu (≈ yarı fiyat, yavaş)', toggle(!!B.batch, (v) => { B.batch = v; render(); }), S.settings.api.demoMode ? 'Demo modunda batch kullanılmaz.' : 'Çağrılar her aşamada model başına tek batch olarak gönderilir; her aşama birkaç dakika sürebilir.'),
         row('Örnek yorumlar', h('button', { class: 'btn', disabled: B.running, onclick: () => { B.text = QPL.SAMPLE_REVIEWS.map((x) => x.stars + ' | ' + x.text).join('\n'); render(); } }, 'Yükle')),
       ]),
       B.rows.length ? h('div', { class: 'group' },
