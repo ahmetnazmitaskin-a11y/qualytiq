@@ -573,11 +573,22 @@
       .map(([k, r]) => ({ key: k, label: r.label, score: Math.round((scores[k] || 0) * 10) / 10, threshold: r.threshold }));
   }
 
-  async function runComposer({ review, stars, settings, memory, apiKey, onEvent, signal }) {
+  // Profil: rol ayarlarının üstüne model/efor yazar (ör. Yazar = Haiku 5.5, diğerleri Luna)
+  function applyProfile(settings, profileKey) {
+    const p = profileKey && settings.profiles && settings.profiles[profileKey];
+    if (!p) return settings;
+    const out = clone(settings);
+    for (const [role, patch] of Object.entries(p.roles || {})) if (out.roles[role]) Object.assign(out.roles[role], patch);
+    out.profileKey = profileKey;
+    return out;
+  }
+
+  async function runComposer({ review, stars, settings: baseSettings, memory, apiKey, onEvent, signal, profile, transport }) {
+    const settings = applyProfile(baseSettings, profile);
     const t0 = now();
     const biz = settings.business, cfg = settings.composer;
     const demo = !!settings.api.demoMode;
-    const ctx = { review, stars, demo, nodes: {}, totalCost: 0, calls: 0, reasons: [] };
+    const ctx = { review, stars, demo, profile: profile || null, nodes: {}, totalCost: 0, calls: 0, reasons: [] };
     for (const id of NODE_IDS) ctx.nodes[id] = { id, status: 'pending', calls: [], notes: [], ms: 0, cost: 0, output: null };
     const emit = () => onEvent && onEvent(clone(ctx));
     const set = (id, patch) => { Object.assign(ctx.nodes[id], patch); emit(); };
@@ -598,11 +609,11 @@
         const est = (s) => Math.ceil((s || '').length / 3.6);
         res = { parsed, raw: JSON.stringify(parsed), modelReturned: r.model + ' (demo)', effortUsed: r.effort, usage: { input: est(system) + est(user), cached: Math.floor(est(system) * 0.8), output: est(JSON.stringify(parsed)) + 1500, reasoning: 1500 } };
       } else {
-        res = await QPL.callOpenAI({ apiKey, settings, model: r.model, system, user, schemaName, schema: SCHEMAS[schemaName], effort: r.effort, signal });
+        res = await (transport || QPL.callLLM)({ apiKey, settings, model: r.model, system, user, schemaName, schema: SCHEMAS[schemaName], effort: r.effort, signal });
       }
       const cost = QPL.costOf(r.model, res.usage, settings);
       const n = ctx.nodes[node];
-      n.calls.push({ label: label || r.label, model: r.model, effort: res.effortUsed, system, user, parsed: res.parsed, usage: res.usage, cost, ms: now() - ts, modelReturned: res.modelReturned });
+      n.calls.push({ label: label || r.label, model: r.model, effort: res.effortUsed, viaBatch: !!res.viaBatch, system, user, parsed: res.parsed, usage: res.usage, cost, ms: now() - ts, modelReturned: res.modelReturned });
       n.cost += cost; n.ms += now() - ts; ctx.totalCost += cost; ctx.calls++;
       return res.parsed;
     }
@@ -771,7 +782,7 @@
   }
 
   Object.assign(QPL, {
-    DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
+    DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, applyProfile, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
     promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, isComplaint, bodyOf,
     _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide },
   });

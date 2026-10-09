@@ -2,15 +2,22 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
 
-  // Model fiyatları (1M token başına USD). Gelişmiş > Modeller sekmesinden değiştirilebilir.
-  // Kullanmadan önce OpenAI fiyat sayfasından teyit edin.
+  // Model fiyatları (1M token başına USD, OpenRouter fiyat listesinden). slug: OpenRouter model adı.
+  // cacheWrite: önbelleğe yazma fiyatı; batchFactor: batch modunda uygulanan çarpan (OpenRouter batch ≈ %50).
+  // Gelişmiş > Modeller sekmesinden değiştirilebilir.
   const MODELS = [
-    { id: 'gpt-6-luna', label: 'GPT-6 Luna', input: 0.1, cached: 0.01, output: 0.5 },
-    { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', input: 2.0, cached: 0.1, output: 10.0 },
-    { id: 'gpt-6-sol', label: 'GPT-6 Sol', input: 2.0, cached: 0.2, output: 10.0 },
-    { id: 'gpt-6-astra', label: 'GPT-6 Astra', input: 10.0, cached: 1.0, output: 50.0 },
-    { id: 'gpt-5.6-terra', label: 'GPT-5.6 Terra', input: 2.0, cached: 0.2, output: 12.0 },
+    { id: 'gpt-6-luna', slug: 'openai/gpt-6-luna', label: 'GPT-6 Luna', input: 0.1, cached: 0.01, cacheWrite: 0.125, output: 0.5, batchFactor: 0.5 },
+    { id: 'claude-haiku-5.5', slug: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', input: 0.1, cached: 0.01, cacheWrite: 0.125, output: 0.5, batchFactor: 0.5 },
+    { id: 'gpt-6.1-sol', slug: 'openai/gpt-6.1-sol', label: 'GPT-6.1 Sol', input: 2.0, cached: 0.1, output: 10.0, batchFactor: 0.5 },
+    { id: 'gpt-6-sol', slug: 'openai/gpt-6-sol', label: 'GPT-6 Sol', input: 2.0, cached: 0.2, output: 10.0, batchFactor: 0.5 },
+    { id: 'gpt-6-astra', slug: 'openai/gpt-6-astra', label: 'GPT-6 Astra', input: 10.0, cached: 1.0, output: 50.0, batchFactor: 0.5 },
   ];
+
+  // Boru hattı profilleri: ana menüde iki ayrı test sayfası. Rol ayarlarının üstüne yalnızca model/efor yazar.
+  const PROFILES = {
+    hybrid: { label: 'Haiku + Luna', desc: 'Yanıtı Claude Haiku 5.5 (orta) yazar ve onarır; Analist, Kör Denetçi ve Karar Verici GPT-6 Luna.', roles: { writer: { model: 'claude-haiku-5.5', effort: 'medium' } } },
+    luna: { label: 'Tam Luna', desc: 'Bütün roller GPT-6 Luna.', roles: {} },
+  };
 
   const RISK_KEYS = ['legal', 'spam', 'insult', 'threat', 'manipulation', 'defamation', 'policy', 'personal_data', 'medical'];
   const RISK_LABELS = {
@@ -453,18 +460,19 @@ CANDIDATES (each with its genome and lock report):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 21;
+  QPL.PRESET_VERSION = 22;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
     models: MODELS,
+    profiles: PROFILES,
     roles: ROLES,
     business: BUSINESS,
     composer: COMPOSER,
     cliches: CLICHES,
     blockAt: BLOCK_AT,
     dictionary: DICTIONARY,
-    api: { baseUrl: 'https://api.openai.com/v1', timeoutSec: 90, demoMode: false, useReasoningEffort: true, useStrictSchema: true },
+    api: { baseUrl: 'https://openrouter.ai/api/v1', timeoutSec: 120, demoMode: false, useReasoningEffort: true, useStrictSchema: true, promptCache: true, batchMode: false },
   };
   QPL.RISK_KEYS = RISK_KEYS;
   QPL.RISK_LABELS = RISK_LABELS;

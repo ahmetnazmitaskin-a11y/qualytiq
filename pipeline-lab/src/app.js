@@ -68,6 +68,7 @@
     for (const k of Object.keys(over)) out[k] = base && typeof base[k] === 'object' && base[k] !== null && !Array.isArray(base[k]) ? mergeDeep(base[k], over[k]) : over[k];
     return out;
   }
+  const PREV_VER = LS.get('qpl.presetVersion', 0);
   if (LS.get('qpl.presetVersion', 0) === 5 || LS.get('qpl.presetVersion', 0) === 6) {
     // 0.6/0.7: yalnızca düşünme seviyesi ve aday sayısı güncellenir; diğer ayarlar korunur
     const cur = LS.get('qpl.settings', {});
@@ -77,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -98,6 +99,15 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
+  if (PREV_VER >= 7 && PREV_VER < 22) {
+    // 0.22: OpenRouter bağlantısı, Claude Haiku 5.5, iki profil (Haiku + Luna / Tam Luna), batch modu
+    const cur = LS.get('qpl.settings', {});
+    cur.models = clone(D.models);
+    cur.profiles = clone(D.profiles);
+    cur.api = Object.assign({}, cur.api || {}, { baseUrl: D.api.baseUrl, timeoutSec: D.api.timeoutSec, promptCache: true, batchMode: false });
+    LS.set('qpl.settings', cur);
+    LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
+  }
   if (LS.get('qpl.presetVersion', 0) < QPL.PRESET_VERSION) {
     const old = LS.get('qpl.settings', {});
     ['qpl.settings', 'qpl.pipelines', 'qpl.history', 'qpl.selPipe'].forEach((k) => localStorage.removeItem(k));
@@ -108,7 +118,8 @@
     settings: mergeDeep(clone(D), LS.get('qpl.settings', {})),
     memory: LS.get('qpl.memory', null) || QPL.emptyMemory(),
     history: LS.get('qpl.history', []),
-    apiKey: '', loggedIn: false, view: 'test',
+    apiKey: '', loggedIn: false, view: 'test-hybrid', ctxBy: {},
+    bulk: { text: '', profile: 'both', batch: undefined, running: false, status: '', rows: [], done: 0, total: 0, abort: null },
     review: QPL.SAMPLE_REVIEWS[0].text, stars: QPL.SAMPLE_REVIEWS[0].stars,
     running: false, ctx: null, sel: null, tab: 'summary', advTab: 'models', roleTab: 'analyst', abort: null,
   };
@@ -116,6 +127,11 @@
   const saveMemory = () => LS.set('qpl.memory', S.memory);
   const saveHistory = () => { S.history = S.history.slice(0, 40); LS.set('qpl.history', S.history); };
   const modelName = (id) => (S.settings.models.find((m) => m.id === id) || {}).label || id;
+  const isOR = () => /openrouter\.ai/.test(S.settings.api.baseUrl || '');
+  const providerName = () => (isOR() ? 'OpenRouter' : 'OpenAI');
+  const curProfile = () => (S.view === 'test-luna' ? 'luna' : 'hybrid');
+  const effSettings = (p) => QPL.applyProfile(S.settings, p || curProfile());
+  const profileLabel = (p) => ((S.settings.profiles || {})[p] || { label: p || '—' }).label;
 
   async function loadKey() { return window.qplNative ? (await window.qplNative.loadKey()) || '' : localStorage.getItem('qpl.key') || ''; }
   async function storeKey(k) { if (window.qplNative) return window.qplNative.saveKey(k); if (k) localStorage.setItem('qpl.key', k); else localStorage.removeItem('qpl.key'); }
@@ -130,7 +146,7 @@
   // Giriş
   // ---------------------------------------------------------------------------
   function renderLogin() {
-    const input = h('input', { type: 'password', placeholder: 'OpenAI API anahtarı', autocomplete: 'off' });
+    const input = h('input', { type: 'password', placeholder: providerName() + ' API anahtarı (sk-or-…)', autocomplete: 'off' });
     const err = h('div', { class: 'err' });
     const btn = h('button', { class: 'btn primary large', style: { width: '100%' } }, 'Devam');
     const go = async () => {
@@ -138,9 +154,7 @@
       if (!k) { err.textContent = 'Anahtarı girin.'; return; }
       btn.disabled = true; err.textContent = '';
       try {
-        const models = await QPL.testKey(k, S.settings);
-        const used = [...new Set(Object.values(S.settings.roles).map((r) => r.model))].filter((id) => !models.includes(id));
-        if (used.length) toast('Hesapta bulunamayan model: ' + used.join(', '));
+        await QPL.testKey(k, S.settings);
       } catch (e) { btn.disabled = false; err.textContent = e.message; return; }
       S.apiKey = k; S.settings.api.demoMode = false; saveSettings(); await storeKey(k);
       S.loggedIn = true; render();
@@ -150,10 +164,10 @@
     document.getElementById('app').replaceChildren(
       h('div', { class: 'login' }, h('div', { class: 'panel' },
         h('h1', null, 'Qualytiq Pipeline Lab'),
-        h('p', null, 'Kompozisyon Motoru. Başlamak için OpenAI API anahtarınızı girin.'),
+        h('p', null, 'Kompozisyon Motoru. Başlamak için ' + providerName() + ' API anahtarınızı girin. Haiku ve Luna aynı anahtarla çalışır.'),
         input, err, btn,
         h('div', { style: { marginTop: '10px' } }, h('button', { class: 'btn link', onclick: () => { S.settings.api.demoMode = true; saveSettings(); S.loggedIn = true; render(); } }, 'Anahtarsız dene')),
-        h('div', { class: 'note' }, 'Anahtar bu bilgisayarda şifreli saklanır ve yalnızca OpenAI\'a gönderilir.'))));
+        h('div', { class: 'note' }, 'Anahtar bu bilgisayarda şifreli saklanır ve yalnızca ' + providerName() + '\'a gönderilir.'))));
     setTimeout(() => input.focus(), 30);
   }
 
@@ -161,7 +175,7 @@
   // Pencere
   // ---------------------------------------------------------------------------
   const NAV = [
-    ['Test', [['test', 'Test'], ['memory', 'Bellek']]],
+    ['Test', [['test-hybrid', 'Haiku + Luna'], ['test-luna', 'Tam Luna'], ['bulk', 'Toplu test'], ['memory', 'Bellek']]],
     ['Yapılandırma', [['business', 'İşletme'], ['prompts', 'Modeller ve istemler'], ['advanced', 'Gelişmiş']]],
     ['Kayıtlar', [['history', 'Geçmiş']]],
   ];
@@ -170,15 +184,21 @@
     const spent = S.history.reduce((a, r) => a + (r.cost || 0), 0);
     const sidebar = h('nav', { class: 'sidebar' },
       h('div', { class: 'app' }, 'Pipeline Lab'),
-      NAV.map(([sec, items]) => [h('div', { class: 'sec' }, sec), items.map(([id, l]) => h('button', { class: 'item' + (S.view === id ? ' on' : ''), onclick: () => { S.view = id; render(); } }, l))]),
-      h('div', { class: 'bottom' }, S.settings.api.demoMode ? 'Demo modu' : 'OpenAI bağlı', h('br'), 'Bellekte ' + S.memory.replies.length + ' yanıt', h('br'), 'Harcanan: ' + usd(spent), h('br'),
+      NAV.map(([sec, items]) => [h('div', { class: 'sec' }, sec), items.map(([id, l]) => h('button', { class: 'item' + (S.view === id ? ' on' : ''), onclick: () => goView(id) }, l))]),
+      h('div', { class: 'bottom' }, S.settings.api.demoMode ? 'Demo modu' : providerName() + ' bağlı', h('br'), 'Bellekte ' + S.memory.replies.length + ' yanıt', h('br'), 'Harcanan: ' + usd(spent), h('br'),
         h('button', { class: 'btn link', style: { padding: '2px 0' }, onclick: logout }, S.settings.api.demoMode ? 'Anahtar gir' : 'Çıkış yap')));
-    const views = { test: viewTest, memory: viewMemory, business: viewBusiness, prompts: viewPrompts, advanced: viewAdvanced, history: viewHistory };
-    const content = h('main', { class: 'content' }, h('div', { class: 'page' }, views[S.view]()));
+    const views = { 'test-hybrid': viewTest, 'test-luna': viewTest, bulk: viewBulk, memory: viewMemory, business: viewBusiness, prompts: viewPrompts, advanced: viewAdvanced, history: viewHistory };
+    const content = h('main', { class: 'content' }, h('div', { class: 'page' }, (views[S.view] || viewTest)()));
     const old = document.querySelector('.content');
     const prevScroll = old ? old.scrollTop : 0;
     document.getElementById('app').replaceChildren(h('div', { class: 'window' }, sidebar, content));
     content.scrollTop = prevScroll;
+  }
+  function goView(id) {
+    if (S.running && id !== S.view && /^test-/.test(S.view) && /^test-/.test(id)) return toast('Önce çalışan testi bitirin');
+    S.view = id;
+    if (/^test-/.test(id)) { S.ctx = S.ctxBy[curProfile()] || null; S.sel = null; }
+    render();
   }
   async function logout() { await storeKey(''); S.apiKey = ''; S.loggedIn = false; S.settings.api.demoMode = false; saveSettings(); render(); }
 
@@ -229,6 +249,11 @@
     return S.ctx.nodes[id] ? S.ctx.nodes[id].status : 'idle';
   }
 
+  function nodeName(n) {
+    if (!n.role) return n.name;
+    return n.name.replace('(Luna 6)', '(' + modelName(effSettings().roles[n.role].model) + ')');
+  }
+
   function diagram() {
     const st = (id) => nodeState(id);
     const reached = (id) => ['done', 'running', 'error'].includes(st(id));
@@ -248,7 +273,7 @@
       const cls = `dg-node tone-${n.tone} st-${state}${S.sel === n.id ? ' sel' : ''}`;
       return s('g', { class: cls, onclick: () => { S.sel = S.sel === n.id ? null : n.id; S.tab = 'summary'; render(); } },
         s('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, class: 'dg-box' }),
-        s('text', { x: n.x + 16, y: n.y + 24, class: 'dg-name' }, n.name),
+        s('text', { x: n.x + 16, y: n.y + 24, class: 'dg-name' }, nodeName(n)),
         n.body.map((line, i) => s('text', { x: n.x + 16, y: n.y + 40 + 16 * i, class: 'dg-body' }, line)),
         s('text', { x: n.x + n.w - 12, y: n.y + 24, class: 'dg-meta', 'text-anchor': 'end' }, n.w < 300 && meta(n.id).length > 8 ? '' : meta(n.id)));
     };
@@ -259,7 +284,7 @@
       s('text', { x: 24, y: 32, class: 'dg-title' }, 'Yanıt, kilitlerden geçmeden yayına çıkamaz'),
       s('g', null,
         s('rect', { x: 24, y: 48, width: 14, height: 14, rx: 3, class: 'dg-legend tone-ai' }),
-        s('text', { x: 46, y: 59, class: 'dg-small' }, 'Luna 6 çağrısı'),
+        s('text', { x: 46, y: 59, class: 'dg-small' }, 'Model çağrısı'),
         s('rect', { x: 290, y: 48, width: 14, height: 14, rx: 3, class: 'dg-legend tone-code' }),
         s('text', { x: 312, y: 59, class: 'dg-small' }, 'Kod, deterministik')),
       s('g', null, EDGES.map(([d, a, b]) => edge(d, a, b))),
@@ -279,7 +304,7 @@
     const run = h('button', { class: 'btn primary large', onclick: runTest }, 'Çalıştır');
     const stop = h('button', { class: 'btn large', onclick: () => S.abort && S.abort.abort() }, 'Durdur');
     return h('div', null,
-      pageHead('Test', 'Yorumu Kompozisyon Motoru\'ndan geçirin. Aynı yorumu tekrar çalıştırdığınızda bellek sayesinde farklı bir yanıt çıkar.', S.running ? stop : run),
+      pageHead(profileLabel(curProfile()), ((S.settings.profiles || {})[curProfile()] || {}).desc + ' Aynı yorumu tekrar çalıştırdığınızda bellek sayesinde farklı bir yanıt çıkar.', S.running ? stop : run),
       group(null, [stackRow('Yorum', ta), row('Puan', stars), row('Örnek yorum', sample)]),
       h('div', { class: 'group' }, h('div', { class: 'gh' }, 'Akış'), h('div', { class: 'gb' }, diagram()), h('div', { class: 'gf' }, 'Bir kutuya tıklayarak istemi, yanıtı ve raporu görün.')),
       S.sel ? nodeDetail(S.sel) : null,
@@ -389,7 +414,7 @@
       h('div', { class: 'group' }, h('div', { class: 'gb metrics' },
         h('div', { class: 'metric' }, h('b', null, usd(c.totalCost, 5)), h('span', null, 'Maliyet')),
         h('div', { class: 'metric' }, h('b', null, dur(c.ms)), h('span', null, 'Süre')),
-        h('div', { class: 'metric' }, h('b', null, c.calls), h('span', null, 'Luna çağrısı')),
+        h('div', { class: 'metric' }, h('b', null, c.calls), h('span', null, 'Model çağrısı')),
         h('div', { class: 'metric' }, h('b', null, usd(c.totalCost * 2000, 2)), h('span', null, 'Pro kotası'))),
         h('div', { class: 'gb metrics', style: { marginTop: '10px' } }, packageRows(c.totalCost)),
         c.demo ? h('div', { class: 'gf' }, 'Demo modu: yanıtlar simüle edildi; kilitler ve bellek gerçekten çalışır.') : null));
@@ -397,26 +422,124 @@
 
   async function runTest() {
     if (!S.review.trim() && !S.stars) return toast('Bir yorum yazın');
+    const profile = curProfile();
     S.running = true; S.sel = null; S.abort = new AbortController();
     S.ctx = { nodes: Object.fromEntries(QPL.NODE_IDS.map((id) => [id, { id, status: 'pending', calls: [], notes: [], cost: 0, ms: 0 }])), totalCost: 0, calls: 0 };
     render();
     try {
       const ctx = await QPL.runComposer({
-        review: S.review, stars: S.stars, settings: S.settings, memory: S.memory, apiKey: S.apiKey, signal: S.abort.signal,
-        onEvent: (snap) => { S.ctx = snap; render(); },
+        review: S.review, stars: S.stars, settings: S.settings, memory: S.memory, apiKey: S.apiKey, signal: S.abort.signal, profile,
+        onEvent: (snap) => { if (curProfile() === profile) S.ctx = snap; S.ctxBy[profile] = snap; render(); },
       });
-      S.ctx = ctx;
+      S.ctxBy[profile] = ctx;
+      if (curProfile() === profile) S.ctx = ctx;
       if (ctx.memory) { S.memory = ctx.memory; saveMemory(); }
       const slim = clone(ctx);
       delete slim.memory;
       for (const n of Object.values(slim.nodes)) for (const c of n.calls) delete c.system;
-      S.history.unshift({ ts: new Date().toISOString(), review: S.review, stars: S.stars, outcome: ctx.outcome, reply: ctx.reply || '', cost: ctx.totalCost, ms: ctx.ms, demo: ctx.demo, ctx: slim });
+      S.history.unshift({ ts: new Date().toISOString(), profile, review: S.review, stars: S.stars, outcome: ctx.outcome, reply: ctx.reply || '', cost: ctx.totalCost, ms: ctx.ms, demo: ctx.demo, ctx: slim });
       saveHistory();
     } catch (e) {
       toast(e.message);
     } finally {
       S.running = false; render();
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // TOPLU TEST — birçok yorumu bir veya iki profilde çalıştırır; batch modunda
+  // çağrılar OpenRouter Batch API'ye toplanır (yaklaşık yarı fiyat, daha yavaş)
+  // ---------------------------------------------------------------------------
+  let bulkTimer = null;
+  const bulkRender = () => { if (bulkTimer) return; bulkTimer = setTimeout(() => { bulkTimer = null; if (S.view === 'bulk') render(); }, 300); };
+  function parseBulk(text) {
+    return text.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+      const m = l.match(/^([1-5])\s*\|\s*(.*)$/);
+      return m ? { stars: +m[1], review: m[2] } : { stars: null, review: l };
+    });
+  }
+  function bulkSummary(p) {
+    const rows = S.bulk.rows.filter((r) => r.profile === p && r.outcome);
+    const cost = rows.reduce((a, r) => a + (r.cost || 0), 0);
+    const cnt = (o) => rows.filter((r) => r.outcome === o).length;
+    return { n: rows.length, cost, avg: rows.length ? cost / rows.length : 0, auto: cnt('AUTO'), draft: cnt('DRAFT_ONLY'), blocked: cnt('BLOCKED'), errors: S.bulk.rows.filter((r) => r.profile === p && r.error).length };
+  }
+  function downloadCsv() {
+    const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [['#', 'profil', 'puan', 'yorum', 'sonuç', 'yanıt', 'maliyet_usd', 'batch', 'hata'].join(',')]
+      .concat(S.bulk.rows.map((r) => [r.idx, profileLabel(r.profile), r.stars || '', r.review, r.outcome || '', r.reply || '', (r.cost || 0).toFixed(6), r.viaBatch ? 'evet' : 'hayır', r.error || ''].map(esc).join(',')));
+    const a = h('a', { href: URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' })), download: 'toplu-test.csv' });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  async function runBulk() {
+    const B = S.bulk;
+    const items = parseBulk(B.text);
+    if (!items.length) return toast('En az bir yorum girin');
+    const demo = !!S.settings.api.demoMode;
+    const profiles = B.profile === 'both' ? ['hybrid', 'luna'] : [B.profile];
+    const useBatch = B.batch && !demo;
+    if (useBatch && !isOR()) return toast('Batch modu için API adresi OpenRouter olmalı (Gelişmiş > API)');
+    const run = (B.runId = (B.runId || 0) + 1);
+    B.running = true; B.status = ''; B.abort = new AbortController();
+    B.rows = profiles.flatMap((p) => items.map((it, i) => ({ idx: i + 1, profile: p, review: it.review, stars: it.stars, state: 'bekliyor' })));
+    render();
+    const transport = useBatch ? QPL.createBatchTransport({ apiKey: S.apiKey, settings: S.settings, onStatus: (m) => { if (B.runId === run) { B.status = m; bulkRender(); } } }) : null;
+    const mem = Object.fromEntries(profiles.map((p) => [p, clone(S.memory)]));
+    const queue = B.rows.slice();
+    const worker = async () => {
+      while (queue.length && B.runId === run && !B.abort.signal.aborted) {
+        const r = queue.shift();
+        r.state = useBatch ? 'batch kuyruğunda' : 'çalışıyor'; bulkRender();
+        try {
+          const c = await QPL.runComposer({ review: r.review, stars: r.stars, settings: S.settings, memory: mem[r.profile], apiKey: S.apiKey, profile: r.profile, transport, signal: B.abort.signal });
+          if (B.runId !== run) return;
+          if (c.error) throw new Error(c.error);
+          Object.assign(r, { state: 'bitti', outcome: c.outcome, reply: c.reply || '', cost: c.totalCost, calls: c.calls, viaBatch: Object.values(c.nodes).some((n) => n.calls.some((k) => k.viaBatch)), reasons: c.reasons });
+          if (c.memory) mem[r.profile] = c.memory;
+        } catch (e) { if (B.runId !== run) return; Object.assign(r, { state: 'hata', error: e.message }); }
+        B.done = B.rows.filter((x) => x.state === 'bitti' || x.state === 'hata').length;
+        bulkRender();
+      }
+    };
+    B.total = B.rows.length; B.done = 0;
+    await Promise.all(Array.from({ length: useBatch ? B.rows.length : Math.min(6, B.rows.length) }, worker));
+    if (B.runId === run) { B.running = false; B.status = ''; render(); toast('Toplu test bitti'); }
+  }
+  function viewBulk() {
+    const B = S.bulk;
+    if (B.batch === undefined) B.batch = !!S.settings.api.batchMode;
+    const ta = h('textarea', { rows: 8, placeholder: 'Her satıra bir yorum. Puan eklemek için: 4 | Yemek güzeldi ama müzik yüksekti', disabled: B.running, oninput: (e) => (B.text = e.target.value) });
+    ta.value = B.text;
+    const run = h('button', { class: 'btn primary large', onclick: runBulk }, 'Çalıştır');
+    const stop = h('button', { class: 'btn large', onclick: () => { B.runId++; B.abort && B.abort.abort(); B.running = false; B.status = ''; render(); toast('Durduruldu; gönderilmiş batch\'ler OpenRouter\'da tamamlanır'); } }, 'Durdur');
+    const profiles = B.profile === 'both' ? ['hybrid', 'luna'] : [B.profile];
+    const metrics = profiles.map((p) => { const m = bulkSummary(p); return h('div', { class: 'gb metrics', style: { marginTop: '8px' } },
+      h('div', { class: 'metric' }, h('b', null, profileLabel(p)), h('span', null, m.n + ' yorum' + (m.errors ? ' · ' + m.errors + ' hata' : ''))),
+      h('div', { class: 'metric' }, h('b', null, m.n ? usd(m.avg, 5) : '—'), h('span', null, 'Yorum başına')),
+      h('div', { class: 'metric' }, h('b', null, m.n ? usd(m.avg * 2000, 2) : '—'), h('span', null, 'Pro kotası (2000)')),
+      h('div', { class: 'metric' }, h('b', null, `${m.auto} / ${m.draft} / ${m.blocked}`), h('span', null, 'Oto / Taslak / Engel'))); });
+    return h('div', null,
+      pageHead('Toplu test', 'Birçok yorumu aynı anda çalıştırın; iki profili yan yana karşılaştırın. Bellek her çalıştırmada kopyadan başlar ve kaydedilmez.', B.running ? stop : run),
+      group(null, [
+        stackRow('Yorumlar', ta, parseBulk(B.text).length + ' yorum'),
+        row('Profil', seg([['hybrid', 'Haiku + Luna'], ['luna', 'Tam Luna'], ['both', 'İkisi de']], B.profile, (v) => { if (!B.running) { B.profile = v; render(); } })),
+        row('Batch modu (≈ yarı fiyat, yavaş)', toggle(!!B.batch, (v) => { B.batch = v; render(); }), S.settings.api.demoMode ? 'Demo modunda batch kullanılmaz.' : 'Çağrılar her aşamada model başına tek batch olarak gönderilir; her aşama birkaç dakika sürebilir.'),
+        row('Örnek yorumlar', h('button', { class: 'btn', disabled: B.running, onclick: () => { B.text = QPL.SAMPLE_REVIEWS.map((x) => x.stars + ' | ' + x.text).join('\n'); render(); } }, 'Yükle')),
+      ]),
+      B.rows.length ? h('div', { class: 'group' },
+        h('div', { class: 'gh' }, B.running ? `Çalışıyor: ${B.done}/${B.total}` + (B.status ? ' · ' + B.status : '') : `Sonuç: ${B.done}/${B.total}`),
+        metrics,
+        h('div', { class: 'gf' }, 'Maliyet, OpenRouter fiyatları ve gerçek token kullanımından hesaplanır; batch çağrıları batch çarpanıyla.')) : null,
+      B.rows.length ? group('Yanıtlar', [h('table', { class: 'list' },
+        h('tr', null, h('th', null, '#'), h('th', null, 'Profil'), h('th', null, 'Yorum'), h('th', { style: { width: '40%' } }, 'Yanıt'), h('th', null, 'Sonuç'), h('th', null, 'Maliyet')),
+        B.rows.map((r) => h('tr', null,
+          h('td', { class: 'small muted' }, r.idx),
+          h('td', { class: 'small' }, profileLabel(r.profile)),
+          h('td', { class: 'small' }, (r.stars ? r.stars + '★ ' : '') + r.review),
+          h('td', { class: 'small' }, r.error ? h('span', { class: 'err' }, r.error) : r.reply || (r.outcome === 'BLOCKED' ? '— (yanıt yazılmaz)' : r.state)),
+          h('td', null, r.outcome ? h('div', { class: 'outcome o-' + r.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.outcome][0]) : h('span', { class: 'small muted' }, r.state)),
+          h('td', { class: 'small' }, r.outcome ? usd(r.cost, 5) + (r.viaBatch ? ' · batch' : '') : ''))))]) : null,
+      B.rows.some((r) => r.outcome) ? h('button', { class: 'btn', onclick: downloadCsv }, 'CSV indir') : null);
   }
 
   // ---------------------------------------------------------------------------
@@ -505,17 +628,36 @@
     const modelOpts = S.settings.models.map((m) => [m.id, m.label]);
     if (!modelOpts.find((m) => m[0] === r.model)) modelOpts.push([r.model, r.model]);
     return h('div', null,
-      pageHead('Modeller ve istemler', 'Dört rolün modeli, düşünme seviyesi ve istemleri. Onarım, Yazar\'ın onarım modudur.', seg(Object.entries(roles).map(([k, v]) => [k, v.label]), S.roleTab, (v) => { S.roleTab = v; render(); })),
+      pageHead('Modeller ve istemler', 'Dört rolün modeli, düşünme seviyesi ve istemleri. Onarım, Yazar\'ın onarım modudur. Haiku + Luna profili yalnızca aşağıdaki Profiller bölümündeki rolleri değiştirir.', seg(Object.entries(roles).map(([k, v]) => [k, v.label]), S.roleTab, (v) => { S.roleTab = v; render(); })),
       group(null, [
         row('Model', select(modelOpts, r.model, (v) => { r.model = v; saveSettings(); render(); })),
         row('Düşünme seviyesi', select(QPL.EFFORTS, r.effort, (v) => { r.effort = v; saveSettings(); render(); }), 'xhigh desteklenmezse otomatik olarak high ile yeniden denenir.'),
         row('Tüm rolleri bu modele ve seviyeye eşitle', h('button', { class: 'btn', onclick: () => { for (const x of Object.values(roles)) { x.model = r.model; x.effort = r.effort; } saveSettings(); toast('Eşitlendi'); render(); } }, 'Eşitle')),
       ]),
+      profilesGroup(modelOpts),
       group('İstem', [
         stackRow('Sistem istemi', h('textarea', { class: 'code', rows: 22, onchange: (e) => { r.system = e.target.value; saveSettings(); } }, r.system)),
         stackRow('Kullanıcı mesajı', h('textarea', { class: 'code', rows: 9, onchange: (e) => { r.user = e.target.value; saveSettings(); } }, r.user)),
       ], 'Değişkenler: {{business}} {{business_summary}} {{kb}} {{brief}} {{review}} {{stars}} {{ledger}} {{sentences}} {{analysis}} {{candidates}}'),
       h('button', { class: 'btn', onclick: () => { roles[S.roleTab] = clone(D.roles[S.roleTab]); saveSettings(); render(); toast('Varsayılana döndü'); } }, 'Bu rolü varsayılana döndür'));
+  }
+
+  function profilesGroup(modelOpts) {
+    const P = S.settings.profiles || {};
+    const rows = [];
+    for (const [key, p] of Object.entries(P)) {
+      for (const role of Object.keys(S.settings.roles)) {
+        const o = (p.roles || {})[role];
+        if (!o) continue;
+        rows.push(row(p.label + ' · ' + S.settings.roles[role].label,
+          h('div', { class: 'hstack' },
+            select(modelOpts, o.model, (v) => { o.model = v; saveSettings(); render(); }),
+            select(QPL.EFFORTS, o.effort, (v) => { o.effort = v; saveSettings(); render(); })),
+          'Bu profilde rolün modeli ve düşünme seviyesi; istem yukarıdaki rol isteminin aynısı.'));
+      }
+    }
+    rows.push(row('Tam Luna', null, 'Bütün roller yukarıdaki rol ayarlarıyla çalışır.'));
+    return group('Profiller', rows);
   }
 
   // ---------------------------------------------------------------------------
@@ -534,11 +676,11 @@
       const cell = (m, k, t) => h('input', { type: t || 'number', step: 'any', value: m[k], onchange: (e) => { m[k] = t === 'text' ? e.target.value : +e.target.value; saveSettings(); } });
       body = h('div', null,
         group('Fiyatlar (1 milyon token, USD)', [h('table', { class: 'list' },
-          h('tr', null, h('th', null, 'Model kimliği'), h('th', null, 'Ad'), h('th', null, 'Girdi'), h('th', null, 'Önbellek'), h('th', null, 'Çıktı'), h('th')),
-          ms.map((m, i) => h('tr', null, h('td', null, cell(m, 'id', 'text')), h('td', null, cell(m, 'label', 'text')), h('td', null, cell(m, 'input')), h('td', null, cell(m, 'cached')), h('td', null, cell(m, 'output')),
-            h('td', null, h('button', { class: 'btn link destructive', onclick: () => { ms.splice(i, 1); saveSettings(); render(); } }, 'Sil')))))], 'Fiyatları OpenAI fiyat sayfasından teyit edin. Düşünme token\'ları çıktı fiyatından ücretlendirilir.'),
+          h('tr', null, h('th', null, 'Model kimliği'), h('th', null, 'OpenRouter adı'), h('th', null, 'Ad'), h('th', null, 'Girdi'), h('th', null, 'Önbellek okuma'), h('th', null, 'Önbellek yazma'), h('th', null, 'Çıktı'), h('th', null, 'Batch çarpanı'), h('th')),
+          ms.map((m, i) => h('tr', null, h('td', null, cell(m, 'id', 'text')), h('td', null, cell(m, 'slug', 'text')), h('td', null, cell(m, 'label', 'text')), h('td', null, cell(m, 'input')), h('td', null, cell(m, 'cached')), h('td', null, cell(m, 'cacheWrite')), h('td', null, cell(m, 'output')), h('td', null, cell(m, 'batchFactor')),
+            h('td', null, h('button', { class: 'btn link destructive', onclick: () => { ms.splice(i, 1); saveSettings(); render(); } }, 'Sil')))))], 'Fiyatlar OpenRouter model sayfasından alındı; teyit edin. Düşünme token\'ları çıktı fiyatından ücretlendirilir. Batch çarpanı 0,5 = yarı fiyat.'),
         h('div', { class: 'hstack' },
-          h('button', { class: 'btn', onclick: () => { ms.push({ id: 'model-id', label: 'Yeni model', input: 0, cached: 0, output: 0 }); saveSettings(); render(); } }, 'Model ekle'),
+          h('button', { class: 'btn', onclick: () => { ms.push({ id: 'model-id', slug: 'saglayici/model-id', label: 'Yeni model', input: 0, cached: 0, output: 0, batchFactor: 0.5 }); saveSettings(); render(); } }, 'Model ekle'),
           h('button', { class: 'btn', onclick: () => { S.settings.models = clone(D.models); saveSettings(); render(); } }, 'Varsayılana döndür')));
     } else if (S.advTab === 'locks') {
       const c = S.settings.composer, bl = S.settings.blockAt;
@@ -552,12 +694,14 @@
       const set = (k, v) => { a[k] = v; saveSettings(); };
       body = h('div', null,
         group(null, [
-          row('API adresi', h('input', { type: 'text', value: a.baseUrl, onchange: (e) => set('baseUrl', e.target.value) })),
+          row('API adresi', h('input', { type: 'text', value: a.baseUrl, onchange: (e) => set('baseUrl', e.target.value) }), 'OpenRouter: https://openrouter.ai/api/v1 · Haiku ve batch yalnızca OpenRouter ile çalışır.'),
           row('Zaman aşımı (sn)', h('input', { type: 'number', value: a.timeoutSec, onchange: (e) => set('timeoutSec', +e.target.value) }), 'En yüksek düşünme seviyesinde çağrılar uzun sürebilir.'),
           row('Yapılandırılmış çıktı (strict JSON)', toggle(a.useStrictSchema, (v) => set('useStrictSchema', v))),
           row('Düşünme seviyesini gönder', toggle(a.useReasoningEffort, (v) => set('useReasoningEffort', v)), 'Desteklemeyen modellerde kapatın.'),
           row('Hızlı yol (risksiz olumlu yorumda Karar Verici atlanır)', toggle(S.settings.composer.fastPraise, (v) => { S.settings.composer.fastPraise = v; saveSettings(); })),
-          row('Demo modu', toggle(a.demoMode, (v) => { set('demoMode', v); render(); }), 'OpenAI çağrılmaz; model yanıtları simüle edilir, kilitler ve bellek gerçek çalışır.'),
+          row('Anthropic önbelleği', toggle(a.promptCache !== false, (v) => set('promptCache', v)), 'Haiku\'ya giden sabit sistem istemi önbelleğe işaretlenir; tekrar eden girdi ~%90 ucuzlar. OpenAI modelleri otomatik önbellekler.'),
+          row('Toplu testte batch varsayılan', toggle(!!a.batchMode, (v) => set('batchMode', v)), 'OpenRouter Batch API: yaklaşık yarı fiyat, sonuçlar dakikalar (en geç 24 saat) içinde gelir.'),
+          row('Demo modu', toggle(a.demoMode, (v) => { set('demoMode', v); render(); }), 'Model çağrılmaz; yanıtlar simüle edilir, kilitler ve bellek gerçek çalışır.'),
         ]),
         group('Anahtar', [row(S.apiKey ? S.apiKey.slice(0, 7) + '•••' + S.apiKey.slice(-4) : 'Anahtar yok',
           h('div', { class: 'hstack' },
@@ -584,9 +728,10 @@
         hist.length ? h('div', { class: 'gb metrics', style: { marginTop: '10px' } }, packageRows(total / hist.length)) : null),
       hist.length
         ? group('Çalıştırmalar', [h('table', { class: 'list' },
-            h('tr', null, h('th', null, 'Tarih'), h('th', null, 'Yorum'), h('th', { style: { width: '40%' } }, 'Yanıt'), h('th', null, 'Sonuç'), h('th', null, 'Maliyet')),
-            hist.map((r) => h('tr', { class: 'click', onclick: () => { S.ctx = r.ctx; S.review = r.review; S.stars = r.stars; S.sel = null; S.view = 'test'; render(); } },
+            h('tr', null, h('th', null, 'Tarih'), h('th', null, 'Profil'), h('th', null, 'Yorum'), h('th', { style: { width: '40%' } }, 'Yanıt'), h('th', null, 'Sonuç'), h('th', null, 'Maliyet')),
+            hist.map((r) => h('tr', { class: 'click', onclick: () => { S.view = r.profile === 'luna' ? 'test-luna' : 'test-hybrid'; S.ctx = r.ctx; S.ctxBy[curProfile()] = r.ctx; S.review = r.review; S.stars = r.stars; S.sel = null; render(); } },
               h('td', { class: 'small muted' }, new Date(r.ts).toLocaleString('tr-TR')),
+              h('td', { class: 'small' }, r.profile ? profileLabel(r.profile) : 'Eski'),
               h('td', { class: 'small' }, (r.review || '').slice(0, 70)),
               h('td', { class: 'small' }, (r.reply || '—').slice(0, 140)),
               h('td', null, r.outcome ? h('div', { class: 'outcome o-' + r.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.outcome][0]) : '—'),
@@ -597,6 +742,7 @@
   // ---------------------------------------------------------------------------
   (async function boot() {
     S.apiKey = await loadKey();
+    if (S.apiKey && isOR() && !/^sk-or-/.test(S.apiKey)) S.apiKey = ''; // eski OpenAI anahtarı OpenRouter'da çalışmaz
     S.loggedIn = !!S.apiKey || S.settings.api.demoMode;
     render();
   })();

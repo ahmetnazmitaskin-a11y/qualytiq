@@ -1,4 +1,4 @@
-// Qualytiq Pipeline Lab — ortak motor parçaları: OpenAI istemcisi, maliyet, girdi kontrolü, metin yardımcıları
+// Qualytiq Pipeline Lab — ortak motor parçaları: LLM istemcisi (OpenRouter/OpenAI), batch, maliyet, girdi kontrolü, metin yardımcıları
 (function () {
   const QPL = (window.QPL = window.QPL || {});
 
@@ -47,68 +47,169 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Maliyet
+  // Maliyet (batch üzerinden giden çağrılar modelin batch indirimiyle hesaplanır)
   // ---------------------------------------------------------------------------
   function costOf(modelId, usage, settings) {
     const m = settings.models.find((x) => x.id === modelId) || { input: 0, cached: 0, output: 0 };
-    const cached = usage.cached || 0;
-    const fresh = Math.max(0, (usage.input || 0) - cached);
-    return (fresh * m.input + cached * m.cached + (usage.output || 0) * m.output) / 1e6;
+    const cached = usage.cached || 0, written = usage.cacheWrite || 0;
+    const fresh = Math.max(0, (usage.input || 0) - cached - written);
+    const writeRate = m.cacheWrite != null ? m.cacheWrite : m.input;
+    const full = (fresh * m.input + cached * m.cached + written * writeRate + (usage.output || 0) * m.output) / 1e6;
+    return usage.batch ? full * (m.batchFactor != null ? m.batchFactor : 0.5) : full;
   }
 
   // ---------------------------------------------------------------------------
-  // OpenAI istemcisi (Chat Completions + strict JSON şema + reasoning_effort)
-  // Desteklenmeyen düşünme seviyesinde bir kez "high" ile yeniden dener.
+  // LLM istemcisi: OpenRouter (varsayılan) veya OpenAI uyumlu Chat Completions
+  // Strict JSON şema + düşünme seviyesi. Anthropic modellerinde sabit sistem istemi
+  // önbelleğe işaretlenir (tekrar eden girdi ~%90 ucuzlar).
   // ---------------------------------------------------------------------------
-  async function callOpenAI({ apiKey, settings, model, system, user, schemaName, schema, effort, signal }) {
+  const isOpenRouter = (settings) => /openrouter\.ai/.test(settings.api.baseUrl || '');
+  const modelInfo = (settings, id) => settings.models.find((x) => x.id === id) || { id };
+  const slugOf = (settings, id) => { const m = modelInfo(settings, id); return isOpenRouter(settings) ? (m.slug || id) : id; };
+  const baseOf = (settings) => (settings.api.baseUrl || '').replace(/\/$/, '');
+  const headersOf = (apiKey, settings) => Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
+    isOpenRouter(settings) ? { 'HTTP-Referer': 'https://qualytiq.app', 'X-Title': 'Qualytiq Pipeline Lab' } : {});
+
+  function buildBody({ settings, model, system, user, schemaName, schema, effort }) {
+    const anthropic = /^claude|^anthropic\//.test(slugOf(settings, model));
+    const sys = anthropic && settings.api.promptCache !== false ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system;
     const body = {
-      model,
-      messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+      model: slugOf(settings, model),
+      messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
       response_format: settings.api.useStrictSchema ? { type: 'json_schema', json_schema: { name: schemaName, strict: true, schema } } : { type: 'json_object' },
     };
-    if (settings.api.useReasoningEffort && effort && effort !== 'none') body.reasoning_effort = effort;
+    if (settings.api.useReasoningEffort && effort && effort !== 'none') {
+      if (isOpenRouter(settings)) body.reasoning = { effort };
+      else body.reasoning_effort = effort;
+    }
+    return body;
+  }
+
+  function parseCompletion(data, body, extra) {
+    const choice = data.choices && data.choices[0];
+    if (!choice) throw new Error('Yanıt boş döndü');
+    if (choice.message && choice.message.refusal) throw new Error('Model yanıtı reddetti: ' + choice.message.refusal);
+    let content = choice.message && choice.message.content;
+    if (Array.isArray(content)) content = content.map((c) => c.text || '').join('');
+    let parsed;
+    try { parsed = JSON.parse(String(content || '').replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { throw new Error('JSON ayrıştırılamadı: ' + (content || '').slice(0, 200)); }
+    const u = data.usage || {};
+    const pd = u.prompt_tokens_details || {}, cd = u.completion_tokens_details || {};
+    return Object.assign({
+      parsed, raw: content, requestBody: body, effortUsed: (body.reasoning && body.reasoning.effort) || body.reasoning_effort, modelReturned: data.model,
+      usage: {
+        input: u.prompt_tokens || 0,
+        cached: pd.cached_tokens || 0,
+        cacheWrite: pd.cache_write_tokens || 0,
+        output: u.completion_tokens || 0,
+        reasoning: cd.reasoning_tokens || 0,
+      },
+    }, extra || {});
+  }
+
+  const errText = (data, res) => (data && data.error && (data.error.message || JSON.stringify(data.error))) || (res && res.statusText) || 'bilinmeyen hata';
+
+  async function callLLM(opts) {
+    const { apiKey, settings, signal } = opts;
+    const body = buildBody(opts);
     const send = async () => {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), (settings.api.timeoutSec || 240) * 1000);
       if (signal) signal.addEventListener('abort', () => ctrl.abort());
       try {
-        const res = await fetch(settings.api.baseUrl.replace(/\/$/, '') + '/chat/completions', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey }, body: JSON.stringify(body), signal: ctrl.signal,
-        });
+        const res = await fetch(baseOf(settings) + '/chat/completions', { method: 'POST', headers: headersOf(apiKey, settings), body: JSON.stringify(body), signal: ctrl.signal });
         return { res, data: await res.json().catch(() => ({})) };
       } finally { clearTimeout(timer); }
     };
     let { res, data } = await send();
-    let effortUsed = body.reasoning_effort;
-    if (!res.ok && res.status === 400 && body.reasoning_effort === 'xhigh' && /reasoning/i.test(JSON.stringify(data))) {
-      body.reasoning_effort = effortUsed = 'high';
+    const eff = body.reasoning ? body.reasoning.effort : body.reasoning_effort;
+    if (!res.ok && res.status === 400 && eff === 'xhigh' && /reasoning/i.test(JSON.stringify(data))) {
+      if (body.reasoning) body.reasoning.effort = 'high'; else body.reasoning_effort = 'high';
       ({ res, data } = await send());
     }
-    if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(data && data.error && data.error.message) || res.statusText}`);
-    const choice = data.choices && data.choices[0];
-    if (!choice) throw new Error('Yanıt boş döndü');
-    if (choice.message && choice.message.refusal) throw new Error('Model yanıtı reddetti: ' + choice.message.refusal);
-    const content = choice.message && choice.message.content;
-    let parsed;
-    try { parsed = JSON.parse(content); } catch { throw new Error('JSON ayrıştırılamadı: ' + (content || '').slice(0, 200)); }
-    const u = data.usage || {};
-    return {
-      parsed, raw: content, requestBody: body, effortUsed, modelReturned: data.model,
-      usage: {
-        input: u.prompt_tokens || 0,
-        cached: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0,
-        output: u.completion_tokens || 0,
-        reasoning: (u.completion_tokens_details && u.completion_tokens_details.reasoning_tokens) || 0,
-      },
+    if (!res.ok) throw new Error(`${isOpenRouter(settings) ? 'OpenRouter' : 'OpenAI'} ${res.status}: ${errText(data, res)}`);
+    if (data.error) throw new Error('Sağlayıcı hatası: ' + errText(data));
+    return parseCompletion(data, body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Batch taşıyıcı (OpenRouter Batch API, ~%50 ucuz, sonuç dakikalar-saatler sürebilir)
+  // Aynı anda çalışan boru hatlarının çağrıları kuyrukta toplanır; kuyruk bir süre
+  // sessiz kalınca her model için tek batch gönderilir, sonuçlar custom_id ile dağıtılır.
+  // Başarısız tekil istekler normal (senkron) çağrıyla yeniden denenir.
+  // ---------------------------------------------------------------------------
+  function createBatchTransport({ apiKey, settings, debounceMs = 1500, pollMs = 15000, onStatus } = {}) {
+    if (!isOpenRouter(settings)) throw new Error('Batch modu yalnızca OpenRouter bağlantısıyla çalışır');
+    const queue = [];
+    let timer = null, seq = 0;
+    const stats = { batches: 0, requests: 0, fallbacks: 0, active: 0 };
+    const status = (msg) => onStatus && onStatus(msg, Object.assign({}, stats));
+    const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const http = async (method, path, payload) => {
+      const res = await fetch(baseOf(settings) + path, { method, headers: headersOf(apiKey, settings), body: payload ? JSON.stringify(payload) : undefined });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`OpenRouter batch ${res.status}: ${errText(data, res)}`);
+      return data;
     };
+
+    async function runGroup(model, jobs) {
+      stats.batches++; stats.active++; stats.requests += jobs.length;
+      try {
+        status(`${model}: ${jobs.length} istek gönderiliyor`);
+        let batch;
+        try {
+          batch = await http('POST', '/batches', { endpoint: '/v1/chat/completions', model, requests: jobs.map((j) => ({ custom_id: j.id, body: Object.assign({}, j.body, { model: undefined }) })) });
+        } catch (e) {
+          status(`${model}: batch gönderilemedi (${e.message}); normal çağrıya geçiliyor`);
+          return await Promise.all(jobs.map(fallback));
+        }
+        while (!['completed', 'failed', 'expired', 'cancelled'].includes(batch.status)) {
+          await sleep(pollMs);
+          try { batch = await http('GET', '/batches/' + batch.id); } catch (e) { status(`${model}: durum alınamadı (${e.message}), tekrar denenecek`); continue; }
+          const rc = batch.request_counts || {};
+          status(`${model}: ${batch.status} · ${rc.completed || 0}/${rc.total || jobs.length} tamam`);
+        }
+        const byId = new Map((batch.results || []).map((r) => [r.custom_id, r]));
+        await Promise.all(jobs.map(async (j) => {
+          const r = byId.get(j.id);
+          if (r && r.response && r.response.status_code === 200 && r.response.body) {
+            try { return j.resolve(parseCompletion(r.response.body, j.body, { viaBatch: true, batchId: batch.id })); } catch { /* yeniden dene */ }
+          }
+          return fallback(j);
+        }));
+      } finally { stats.active--; status(''); }
+    }
+
+    async function fallback(j) {
+      stats.fallbacks++;
+      try { j.resolve(await callLLM(j.opts)); } catch (e) { j.reject(e); }
+    }
+
+    function flush() {
+      timer = null;
+      const jobs = queue.splice(0);
+      const groups = {};
+      for (const j of jobs) (groups[j.body.model] = groups[j.body.model] || []).push(j);
+      for (const [model, list] of Object.entries(groups)) runGroup(model, list).catch((e) => list.forEach((j) => j.reject(e)));
+    }
+
+    const call = (opts) => new Promise((resolve, reject) => {
+      const body = buildBody(opts);
+      queue.push({ id: 'q' + (++seq), body, opts, resolve: (r) => { r.usage.batch = !!r.viaBatch; resolve(r); }, reject });
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(flush, debounceMs);
+    });
+    call.stats = stats;
+    return call;
   }
 
   async function testKey(apiKey, settings) {
-    const res = await fetch(settings.api.baseUrl.replace(/\/$/, '') + '/models', { headers: { Authorization: 'Bearer ' + apiKey } });
+    const path = isOpenRouter(settings) ? '/key' : '/models';
+    const res = await fetch(baseOf(settings) + path, { headers: headersOf(apiKey, settings) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error((data.error && data.error.message) || 'Anahtar doğrulanamadı (' + res.status + ')');
-    return (data.data || []).map((m) => m.id);
+    return data.data || [];
   }
 
-  Object.assign(QPL, { clone, lowerTR, render, businessText, businessSummary, kbText, ledgerList, runRules, costOf, callOpenAI, testKey });
+  Object.assign(QPL, { clone, lowerTR, render, businessText, businessSummary, kbText, ledgerList, runRules, costOf, callLLM, callOpenAI: callLLM, createBatchTransport, buildBody, testKey });
 })();

@@ -21,10 +21,27 @@ for (const [n, s] of Object.entries(QPL.SCHEMAS)) checkStrict(s, n);
 // Sahte sunucu: demo üreticilerini kullanır; "promiseMode" açıkken Yazar vaat içeren aday döndürür
 const requests = [];
 let promiseMode = false, xhighUnsupported = false;
+const batches = {};
+let batchSeq = 0;
 global.fetch = async (url, opts) => {
+  // Sahte OpenRouter Batch API: istekleri kendi sahte sunucumuzdan geçirip sonucu tutar
+  if (/\/batches$/.test(url) && opts.method === 'POST') {
+    const b = JSON.parse(opts.body);
+    const id = 'batch_' + (++batchSeq);
+    const results = [];
+    for (const r of b.requests) {
+      const res = await global.fetch(url.replace(/\/batches$/, '/chat/completions'), { method: 'POST', headers: opts.headers, body: JSON.stringify(Object.assign({ model: b.model }, r.body)) });
+      results.push({ custom_id: r.custom_id, response: { status_code: 200, body: await res.json() }, error: null });
+    }
+    batches[id] = { id, status: 'completed', request_counts: { total: results.length, completed: results.length, failed: 0 }, results, model: b.model };
+    return { ok: true, status: 202, json: async () => ({ id, status: 'validating', request_counts: { total: results.length, completed: 0, failed: 0 } }) };
+  }
+  const m = url.match(/\/batches\/(batch_\d+)$/);
+  if (m) return { ok: true, status: 200, json: async () => batches[m[1]] };
   const body = JSON.parse(opts.body);
   requests.push({ url, body, headers: opts.headers });
-  if (xhighUnsupported && body.reasoning_effort === 'xhigh') return { ok: false, status: 400, json: async () => ({ error: { message: "Unsupported value: 'xhigh' for reasoning_effort" } }) };
+  const eff = body.reasoning ? body.reasoning.effort : body.reasoning_effort;
+  if (xhighUnsupported && eff === 'xhigh') return { ok: false, status: 400, json: async () => ({ error: { message: "Unsupported value: 'xhigh' for reasoning_effort" } }) };
   const name = body.response_format.json_schema.name;
   const user = body.messages[1].content;
   const review = (user.match(/<<<\n([\s\S]*?)\n>>>/) || [])[1] || '';
@@ -52,7 +69,8 @@ global.fetch = async (url, opts) => {
   let ctx = await QPL.runComposer({ review, stars: 2, settings, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   assert.deepStrictEqual(requests.map((r) => r.body.response_format.json_schema.name).slice(0, 2), ['understanding', 'compose']);
   assert.deepStrictEqual(requests.slice(2).map((r) => r.body.response_format.json_schema.name).sort(), ['audit', 'decide']);
-  assert.ok(requests.every((r) => r.body.model === 'gpt-6-luna' && r.body.response_format.json_schema.strict));
+  assert.ok(requests.every((r) => r.body.model === 'openai/gpt-6-luna' && r.body.response_format.json_schema.strict));
+  assert.ok(requests.every((r) => r.body.reasoning && r.body.reasoning.effort === 'high'), 'OpenRouter düşünme seviyesi');
   assert.strictEqual(requests[0].headers.Authorization, 'Bearer sk-test');
   assert.strictEqual(ctx.outcome, 'DRAFT_ONLY', 'kötü yorum taslak olmalı');
   assert.ok(ctx.cleanChoice, 'temiz aday seçilmeli: ' + JSON.stringify(ctx.reports.map((r) => r.violations)));
@@ -110,6 +128,33 @@ global.fetch = async (url, opts) => {
     assert.ok(['AUTO', 'DRAFT_ONLY', 'BLOCKED'].includes(c.outcome), r.label);
     if (c.memory) mem = c.memory;
   }
+  // 8) Haiku + Luna profili: Yazar Haiku 5.5 (orta), diğerleri Luna; Anthropic sistem istemi önbelleğe işaretli
+  requests.length = 0;
+  const base = JSON.parse(JSON.stringify(QPL.DEFAULTS));
+  ctx = await QPL.runComposer({ review, stars: 2, settings: base, memory: QPL.emptyMemory(), apiKey: 'sk-or-test', profile: 'hybrid' });
+  const wr = requests.filter((r) => r.body.response_format.json_schema.name === 'compose');
+  assert.ok(wr.length >= 1 && wr.every((r) => r.body.model === 'anthropic/claude-haiku-5.5' && r.body.reasoning.effort === 'medium'), 'Yazar Haiku orta');
+  assert.ok(wr.every((r) => Array.isArray(r.body.messages[0].content) && r.body.messages[0].content[0].cache_control), 'Haiku önbellek');
+  assert.ok(requests.filter((r) => r.body.response_format.json_schema.name !== 'compose').every((r) => r.body.model === 'openai/gpt-6-luna'), 'Denetçiler Luna');
+  assert.strictEqual(base.roles.writer.model, 'gpt-6-luna', 'profil temel ayarları değiştirmemeli');
+  const tam = await QPL.runComposer({ review, stars: 2, settings: base, memory: QPL.emptyMemory(), apiKey: 'sk-or-test', profile: 'luna' });
+  assert.ok(tam.nodes.writer.calls.every((c) => c.model === 'gpt-6-luna'), 'Tam Luna');
+  console.log('Profil testi geçti.');
+
+  // 9) Batch taşıyıcı: eşzamanlı boru hatlarının çağrıları model başına tek batch'te toplanır, maliyet yarıya iner
+  requests.length = 0;
+  const statusLog = [];
+  const tr = QPL.createBatchTransport({ apiKey: 'sk-or-test', settings: base, debounceMs: 20, pollMs: 5, onStatus: (m) => statusLog.push(m) });
+  const sync = await QPL.runComposer({ review: QPL.SAMPLE_REVIEWS[2].text, stars: 4, settings: base, memory: QPL.emptyMemory(), apiKey: 'sk-or-test', profile: 'hybrid' });
+  const runs = await Promise.all([0, 2, 3].map((i) => QPL.runComposer({ review: QPL.SAMPLE_REVIEWS[i].text, stars: QPL.SAMPLE_REVIEWS[i].stars, settings: base, memory: QPL.emptyMemory(), apiKey: 'sk-or-test', profile: 'hybrid', transport: tr })));
+  assert.ok(runs.every((c) => ['AUTO', 'DRAFT_ONLY', 'BLOCKED'].includes(c.outcome) && !c.error), 'batch boru hatları tamamlanmalı');
+  assert.ok(tr.stats.batches >= 2 && tr.stats.requests >= 6 && tr.stats.fallbacks === 0, 'istekler batch ile gitmeli');
+  assert.ok(Object.values(batches).some((b) => b.model === 'anthropic/claude-haiku-5.5') && Object.values(batches).some((b) => b.model === 'openai/gpt-6-luna'), 'model başına ayrı batch');
+  assert.ok(runs.every((c) => Object.values(c.nodes).every((n) => n.calls.every((k) => k.viaBatch))), 'tüm çağrılar batch');
+  const viaB = runs[1].nodes.analyst.calls[0], viaS = sync.nodes.analyst.calls[0];
+  assert.ok(Math.abs(viaB.cost - QPL.costOf(viaB.model, Object.assign({}, viaB.usage, { batch: false }), base) / 2) < 1e-12, 'batch maliyeti yarı');
+  assert.ok(viaS.cost > 0);
+  console.log('Batch testi geçti.');
   console.log('Tüm testler geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });
 // Hız: risksiz olumlu yorumda Karar Verici çağrılmaz, 2 aday yazılır
