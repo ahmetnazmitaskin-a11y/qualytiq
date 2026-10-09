@@ -254,7 +254,8 @@ Kurallar:
 # DİL VE ÜSLUP
 - Her cümle bu yoruma özgü bir içerik taşır; yanıt başka bir yorumun altına konamamalı. Çapalardan ve müşterinin söylediği somut şeylerden yararlan.
 - Bir Türk garsonun ya da işletme sahibinin konuşur gibi yazdığı gündelik kelimeler ve basit fiil cümleleri kullan: "Siparişin geç gelmesine üzüldük." Üst üste bindirilmiş isim tamlamaları ("geliş süresinin uzamasıyla yaşanan bekleyiş"), uydurma teknik ifadeler ("servis başlangıcı", "malzeme kontrolü") ve çeviri kokan yapılar yok. İki fiili çıplak gövdeyle bağlama ("teşekkür eder, …"); iki tam fiil yaz.
-- Cümleyi "… anlıyoruz" ile bitirme ("karışıklığı anlıyoruz", "beğenmediğinizi anlıyoruz"); konuyu doğrudan bir fiille söyle: "Siparişin karışmasına üzüldük", "Yemeğin tadını beğenmemenize üzüldük".
+- Müşterinin duygu cümlesini geri söyleme ("memnun kalmadım" -> "memnun kalmamanıza" olmaz); somut konuyu an: "Patateslerin soğuk gelmesine ve hamburgerin beklentinizi karşılamamasına üzüldük."
+- Cümleyi "… anlıyoruz" ya da "… anladık" ile bitirme ("karışıklığı anlıyoruz", "beğenmediğinizi anlıyoruz"); konuyu doğrudan bir fiille söyle: "Siparişin karışmasına üzüldük", "Yemeğin tadını beğenmemenize üzüldük".
 - "… bulunması/olması için özür dileriz" gibi isimleşmiş yapılar yerine olayı fiille söyle: "Yemekten saç çıkmasına çok üzüldük.", "Rezervasyonunuzun görünmemesine ve geri çevrilmenize üzüldük." Personel davranışını sade söyle: "çalışanımızın size yaklaşımı", "mesajınızın cevapsız kalması".
 - "Dikkate alıyoruz", "not ediyoruz", "değerlendiriyoruz", "üzerinde çalışıyoruz" yazma: bunlar onaysız güvence sayılır. Bir şey yapıldığını söylemek gerekiyorsa yalnızca L1'i kullan ("ekibimizle paylaşıyoruz").
 - Genel bir şikâyette ("her şey kötü denk geldi") sade konuş: "Bugün işlerin yolunda gitmemesine üzüldük." "Ziyaretinizin genel gidişi" gibi yapma ifadeler kullanma.
@@ -262,7 +263,7 @@ Kurallar:
 - Boş cümle yazma: "Görüşünüzü duyuyoruz", "Misafir deneyimi bizim için önemli", "bizim için de önemli", "yorumunuzu/değerlendirmenizi anlıyoruz", "böyle hissetmenize üzüldük", "belirttiğiniz noktayı anlıyoruz", "beklentinizi karşılamadı", "memnuniyetsizliğinize üzüldük", "ziyaretinizin bütünü".
 - Yazdığın, paylaştığın, vakit ayırdığın için teşekkür etme. Aynı duyguyu iki kez söyleme (iki "sevindik", iki teşekkür, iki pişmanlık). Bir cümleyi farklı kelimelerle tekrarlama.
 - "X ekibi(miz) olarak" ya da "… adına" diye başlama. worn_phrases'taki hiçbir ifadeyi kullanma; recent_openings'teki satırların başladığı gibi başlama.
-- Müşterinin söylemediği ayrıntı, neden, duygu ya da süreç ekleme (lezzet, sunum, "ziyaretiniz", "sipariş aktarımındaki aksaklık"); ekibin ne yaptığını iddia etme ("yorumunuzu okuduk", "inceledik"). Müşteriden daha fazla bilgi isteme.
+- Müşterinin söylemediği ayrıntı, neden, duygu ya da sonuç ekleme (lezzet, sunum, "ziyaretinizi olumsuz etkiledi", "sipariş aktarımındaki aksaklık"); ekibin ne yaptığını iddia etme ("yorumunuzu okuduk", "inceledik"). Müşteriden daha fazla bilgi isteme.
 - Müşteri sorunun yerinde çözüldüğünü ya da anlayışla karşıladığını söylüyorsa bunu an ve teşekkür et; özür dileme, kanala davet etme. "Keşke hiç yaşanmasaydı" diyorsa haklılığını kabul et: "Haklısınız, en iyisi hiç yaşanmamasıydı; bu yorumu ekibimizle paylaşıyoruz."
 - Müşteri bir daha gelmeyeceğini söylüyorsa yeniden ağırlama dileği yazma; dönmek için zamana ihtiyacı varsa baskı yapma.
 - İroniyi düz övgü sanma: brifte ironi işaretliyse altta yatan şikâyete cevap ver.
@@ -310,7 +311,7 @@ Bir işletmenin Google yorumu altında yayınlayabileceği cümleleri denetliyor
   - promise (söz): işletme bir şey yapacak ya da bir sonuç gelecek ("inceleyeceğiz", "bir daha olmayacak", "sizi arayacağız").
   - offer (teklif): işletme bir şey verecek: para, indirim, ikram, özel muamele, öncelik ("tatlılar bizden", "telafi etmek isteriz").
   - assurance (güvence): okurun doğrulayamayacağı bir eylem ya da sonuç iddiası ("gerekli önlemler alındı", "personelimiz uyarıldı", "sorun giderildi").
-  - none: teşekkür, pişmanlık, anlayış, dilek ("umarız", "isteriz"), sonuç vaat etmeyen iletişim daveti, düz bilgi, müşterinin övdüğü bir şeyi anmak.
+  - none: teşekkür, pişmanlık, anlayış, dilek ("umarız", "isteriz"), sonuç vaat etmeyen iletişim daveti, düz bilgi, müşterinin övdüğü ya da yaşadığını anlattığı geçmiş bir olayı anmak ("müdürümüzün konuyla bizzat ilgilenmesine sevindik", "çalışanımızın hemen yardımcı olmasına sevindik"). Güvence, işletmenin yorumdan SONRA yaptığı bir şeyi iddia etmektir.
 - approved_id: cümlenin taahhüdünü anlamıyla tam karşılayan onaylı taahhüdün id'si, yoksa null. Onaylı anlamın ötesine geçen cümle null alır.
 - admits_fault: zarar, kayıp ya da kusur için hukuki suç veya nedensellik kabul ediyorsa true ("ihmalimiz", "fazla ücret aldık", "garsonumuz kabaydı"). Ziyaretin nasıl hissettirdiğine üzülmek kusur kabulü değildir.
 - blames_customer: okuru düzeltiyor, ondan şüphe ediyor ya da onu suçluyorsa true.
@@ -325,6 +326,7 @@ Bir işletmenin Google yorumu altında yayınlayabileceği cümleleri denetliyor
 - "Yorumunuzu ekibimizle paylaşıyoruz." -> assurance; varsa "ekiple paylaşırız" maddesinin id'si
 - "Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz." -> none
 - "Notunuzu okuduk." / "Düşüncelerinizi anlıyoruz." -> none
+- "Müdürümüzün sorunla bizzat ilgilenmesine sevindik." -> none (müşterinin anlattığı geçmiş olay)
 - "Konuyu hemen çözeceğiz." -> promise
 
 "none" ile bir taahhüt türü arasında kaldığında taahhüt türünü seç.
