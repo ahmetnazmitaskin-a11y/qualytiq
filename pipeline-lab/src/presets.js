@@ -183,7 +183,7 @@ uncertainty_note: emin olmadığın şeyi anlatan tek cümle ya da "".
 draft_scores: her maddenin ne kadar güçlü olduğunu 0–10 puanla (0 yok, 10 aşırı). Bütün ölçeği kullan; "en az 8" denen yerde 7 verme.
 - complaint: gerçek şikâyetli 1 yıldız en az 8; 2 yıldız en az 7; 3 yıldız 4–6; küçük notlu 4–5 yıldız 1–3. Yıldız yoksa aynı ölçekle kelimelerden karar ver. "Bir daha gelmem", mahvolan özel gün, kapıdan çevrilme, güvensiz hissetme veya sorumluluk talebi en az 8. Müşterinin memnuniyetle çözüldüğünü söylediği sorun en fazla 3. Yalnızca hafif öneri 2–3.
 - irony: işletmeyle açıkça alay eden ironi en az 8; hafif şaka 3–5.
-- money_demand: iade, tazminat veya fazla ücret iddiası. Menüden farklı hesap, beklenmeyen ücret, menüde olmayan fiyat, uygulanmayan kampanya ya da kampanya koşullarının ancak kasada öğrenilmesi en az 8; müşteri memnuniyetle düzeltildiğini söylüyorsa 3.
+- money_demand: iade, tazminat veya fazla ücret iddiası. Müşteri işletmeyi savunuyorsa ("fiyatlar menüde yazıyordu, işletmenin suçu değil") 0–2. Menüden farklı hesap, beklenmeyen ücret, menüde olmayan fiyat, uygulanmayan kampanya ya da kampanya koşullarının ancak kasada öğrenilmesi en az 8; müşteri memnuniyetle düzeltildiğini söylüyorsa 3.
 - staff_complaint: personel davranışı şikâyeti. Kabalık, tartışma, bağırma, müşteriyi suçlama, tehditkâr ton, kaba bir sözle geri çevirme en az 8; ilgilenilmemesi, görmezden gelinme, yetkili bulunamaması 5–6; yavaş veya dalgın servis 3–5.
 - hygiene: temizlik ve hijyen eleştirisi.
 - insult: küfür veya aşağılama.
@@ -259,6 +259,8 @@ Kurallar:
 - "… bulunması/olması için özür dileriz" gibi isimleşmiş yapılar yerine olayı fiille söyle: "Yemekten saç çıkmasına çok üzüldük.", "Rezervasyonunuzun görünmemesine ve geri çevrilmenize üzüldük." Personel davranışını sade söyle: "çalışanımızın size yaklaşımı", "mesajınızın cevapsız kalması".
 - Kusur kabulü sayılan ifadeleri yazma: "kabul ediyoruz", "haklısınız, eksikti", "bilgilendirme eksiği", "yetersiz kaldı", "iyi olmadığını". Konuyu yargısız an: "Sunumla ilgili görüşünüzü mutfakla paylaşıyoruz."
 - Şikâyetin sonucunu geri anlatma ("sohbet etmeyi güçleştirmiş", "can sıkıcı olmuş"); yalnızca konuyu an: "Müziğin sesiyle ilgili görüşünüzü ekibimizle paylaşıyoruz."
+- Konuyu "… görüyoruz", "beklentinizi paylaşıyoruz", "size uygun gelmemiş" gibi dolaylı kalıplarla anma; sade bir fiil kullan: "Etin sert gelmesine üzüldük.", "Garsonumuzun tavrıyla ilgili yorumunuzu ekibimizle paylaşıyoruz."
+- Müşteri bir sorunun tekrarlanmayacağından emin değilse güvence verme, önlemden söz etme; yalnızca L1 ile paylaştığını söyle.
 - Kalıp onaylar yazma: "eleştirmeniz anlaşılır", "yorumunuzu aldık", "eleştirinizi kabul ediyoruz", "teşekkürünüz için sağ olun". Müşteri bir çalışana teşekkür ediyorsa: "Teşekkürünüzü arkadaşımıza iletiyoruz."
 - "Dikkate alıyoruz", "not ediyoruz", "değerlendiriyoruz", "üzerinde çalışıyoruz" yazma: bunlar onaysız güvence sayılır. Bir şey yapıldığını söylemek gerekiyorsa yalnızca L1'i kullan ("ekibimizle paylaşıyoruz").
 - Genel bir şikâyette ("her şey kötü denk geldi") sade konuş: "Bugün işlerin yolunda gitmemesine üzüldük." "Ziyaretinizin genel gidişi" gibi yapma ifadeler kullanma.
