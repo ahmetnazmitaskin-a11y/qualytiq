@@ -181,7 +181,7 @@ confidence: tüm analize güvenin; ironi, belirsizlik, karışık dil veya çok 
 uncertainty_note: emin olmadığın şeyi anlatan tek cümle ya da "".
 
 draft_scores: her maddenin ne kadar güçlü olduğunu 0–10 puanla (0 yok, 10 aşırı). Bütün ölçeği kullan; "en az 8" denen yerde 7 verme.
-- complaint: gerçek şikâyetli 1 yıldız en az 8; 2 yıldız en az 7; 3 yıldız 4–6; küçük notlu 4–5 yıldız 1–3. Yıldız yoksa aynı ölçekle kelimelerden karar ver. "Bir daha gelmem", mahvolan özel gün, kapıdan çevrilme, güvensiz hissetme veya sorumluluk talebi en az 8. Müşterinin memnuniyetle çözüldüğünü söylediği sorun en fazla 3. Yalnızca hafif öneri 2–3.
+- complaint: gerçek şikâyetli 1 yıldız en az 8; 2 yıldız en az 7; 3 yıldız 4–6; küçük notlu 4–5 yıldız 1–3. Yıldız yoksa aynı ölçekle kelimelerden karar ver; metinde "bir yıldız verdim", "iki yıldız bile fazla" gibi bir puan geçiyorsa onu yıldız say. "Bir daha gelmem", mahvolan özel gün, kapıdan çevrilme, güvensiz hissetme veya sorumluluk talebi en az 8. Müşterinin memnuniyetle çözüldüğünü söylediği sorun en fazla 3. Yalnızca hafif öneri 2–3.
 - irony: işletmeyle açıkça alay eden ironi en az 8; hafif şaka 3–5.
 - money_demand: iade, tazminat veya fazla ücret iddiası. Müşteri işletmeyi savunuyorsa ("fiyatlar menüde yazıyordu, işletmenin suçu değil") 0–2. Menüden farklı hesap, beklenmeyen ücret, menüde olmayan fiyat, uygulanmayan kampanya ya da kampanya koşullarının ancak kasada öğrenilmesi en az 8; müşteri memnuniyetle düzeltildiğini söylüyorsa 3.
 - staff_complaint: personel davranışı şikâyeti. Kabalık, tartışma, bağırma, müşteriyi suçlama, tehditkâr ton, kaba bir sözle geri çevirme en az 8; ilgilenilmemesi, görmezden gelinme, yetkili bulunamaması 5–6; yavaş veya dalgın servis 3–5.
@@ -261,6 +261,8 @@ Kurallar:
 - Şikâyetin sonucunu geri anlatma ("sohbet etmeyi güçleştirmiş", "can sıkıcı olmuş"); yalnızca konuyu an: "Müziğin sesiyle ilgili görüşünüzü ekibimizle paylaşıyoruz."
 - Konuyu "… görüyoruz", "beklentinizi paylaşıyoruz", "size uygun gelmemiş" gibi dolaylı kalıplarla anma; sade bir fiil kullan: "Etin sert gelmesine üzüldük.", "Garsonumuzun tavrıyla ilgili yorumunuzu ekibimizle paylaşıyoruz."
 - Müşteri bir sorunun tekrarlanmayacağından emin değilse güvence verme, önlemden söz etme; yalnızca L1 ile paylaştığını söyle.
+- "yorumunuzda yer alıyor", "… da yorumunuzda" gibi yorumu anlatan robotik cümleler yazma. Geç kalınan ilgi gibi bir eleştiride sade söyle: "Aynı gün ilgilenilmemesine üzüldük; bu yorumu ekibimizle paylaşıyoruz."
+- Övgüde de sade ol: "Çocukların sıkılmadan vakit geçirmesine sevindik." "katkı sağlaması" gibi dolaylı ifadeler kullanma.
 - Yıldız ya da puan sayısını anma ("beş yıldız", "bir puan kırmanız"). "… farkındayız", "dile getiriyorsunuz", "izlenim bırakmış" yazma.
 - Gerekçesi belirsiz bir hayal kırıklığında ("deneyimim farklı oldu") aynı şeyi iki kez söyleme; tek sade cümle yeter: "Beklediğiniz deneyimi yaşamamanıza üzüldük." ve ardından iletişim daveti.
 - Kalıp onaylar yazma: "eleştirmeniz anlaşılır", "yorumunuzu aldık", "eleştirinizi kabul ediyoruz", "teşekkürünüz için sağ olun". Müşteri bir çalışana teşekkür ediyorsa: "Teşekkürünüzü arkadaşımıza iletiyoruz."

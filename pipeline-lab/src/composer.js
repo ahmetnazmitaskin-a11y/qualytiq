@@ -553,7 +553,7 @@
   const BOOSTS = [
     [/ters cevap|bağır|tehdit|azarla|bizim (hatamız|üzerimize)|üzerimize yık|beğenmediyseniz|yapacak bir şey yok|kaba(ydı| davran)/i, 'staff_complaint', 8],
     [/gerekli yerlere|cimer|tüketici hakem|şikayette bulunaca|şikâyette bulunaca/i, 'public_threat', 8],
-    [/güvende hissetme|bir daha (asla )?gel(mem|meyece|mek istemiyoru)|son olacak|bir daha denemeyiz/i, 'complaint', 8],
+    [/güvende hissetme|bir daha (asla )?gel(mem|meyece|mek istemiyoru)|son olacak|bir daha denemeyiz|(bir|1) yıldız ver(dim|iyorum)|(iki|2) yıldız bile fazla/i, 'complaint', 8],
     [/beklediğimden (çok )?(daha )?yüksek|kampanya (bit|geçerli değil)|kampanya.*(kasada|sadece belirli|geçerli olmadığını)/i, 'money_demand', 8],
     [/çalışanların orada olduğunu unut|garson.*(umursamaz|ilgisiz|görmezden)/i, 'staff_complaint', 8],
     [/(1|bir) yıldız (bile )?ver(e|me)miyorum|fotoğraflarda daha temiz/i, 'irony', 8],
