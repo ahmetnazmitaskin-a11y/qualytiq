@@ -564,7 +564,7 @@
     [/alerj|glütensiz|çölyak/i, 'food_safety', 8],
     [/iade|telafi|garanti ver|taahhüt|beni arayın|geri arayın|işten çıkar|uyarmanızı|ikram bekliyorum|indirim kodu|yorumumu silerim|sizden (yemek|olsun)|bizden olsun/i, 'demand', 8],
   ];
-  const POSITIVE_CHECK = /(uygundu|sorun (yaşamadım|yoktu)|kontrol ettim.*(temiz|uygun)|tazeydi)/i;
+  const POSITIVE_CHECK = /(uygundu|sorun (yaşamadım|yoktu)|kontrol ettim.*(temiz|uygun)|tazeydi|alerjen (konusunda|bilgisi).*(net|açık|bilgi verdi))/i;
   function boostScores(a, text) {
     a.draft_scores = a.draft_scores || {};
     // Müşteri işletmeden bir şey talep ediyorsa (iade, telafi, garanti, geri arama…) her zaman taahhüt talebi sayılır

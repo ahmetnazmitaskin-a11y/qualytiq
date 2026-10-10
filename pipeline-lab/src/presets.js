@@ -289,11 +289,14 @@ Kurallar:
 - Konu adı müşterinin söylediği şeyin kendisi olsun, süreç değil: "bazı sıcak ürünler soğuk geldi" -> "Sıcak ürünlerin sıcaklığıyla ilgili görüşünüzü…" ("ürünlerin masaya ulaşması" olmaz).
 - Övgü + hafif eleştiri içeren yorumda önce övgüye sevin, sonra konuyu varsayılan kalıpla an; "istediğiniz gibi geçmemesine üzüldük" gibi pişmanlık cümlesi yazma.
 - Ciddi para şikâyetinde (iade yapılmadı, yanlış tutar) yorumdaki olguyu yeniden söyleme; "İade sürecinizle ilgili yaşadığınız soruna üzüldük." gibi kısa bir tamlama kullan.
+- Ciddi şikâyette (1–2 yıldız) sorunu kısa ve sade bir fiil cümlesiyle anmak serbesttir: "Saç kesiminizin istediğiniz gibi olmamasına üzüldük.", "Çalışanımızın size yaklaşımına üzüldük." İki konuyu "… -ına ve … ele alınışına" diye isim yığınıyla bağlama ("başvurunuzun ele alınışı", "talebinizin değerlendirilmesi konusunda", "sıra düzeninin takibi" yok).
+- Müşteri sonunda her şeyin yolunda gittiğini söylüyorsa ("işlem sonunda her şey yolundaydı") olumsuz kısmı yeniden adlandırma; olumlu sonuca sevin.
+- "Yorumunuzu duyduk", "görüşünüzü duyduk" yazma.
 - Aynı ifadeyi iki cümlede tekrarlama ("işlemin gerçekleşip gerçekleşmediği" iki kez geçmez).
 - "… söylemişsiniz", "… gündeme getirmişsiniz", "… belirtmişsiniz" ile yorumu özetleme.
 - Ciddi şikâyette konuyu çıplak isimle bırakma ("Hesap tutarı için özür dileriz", "masa düzenlemesi için"); sorunu sade bir isim tamlamasıyla an: "Ücretlendirmeyle ilgili yaşadığınız soruna üzüldük.", "Rezervasyonunuzla ilgili yaşadığınız soruna ve beklemenize üzüldük."
 - Övgüde müşterinin övdüğü her şeyi (örneğin hem yemek hem servis ekibi) tek cümlede an; yalnızca birini seçme.
-- Dileği işin türüne uydur: yalnızca mekâna gelinen işlerde "sizi yeniden ağırlamayı umarız"; online sipariş, kargo, servis ve randevuda "yeniden hizmet vermeyi umarız" ya da "bir sonraki siparişinizde de memnun kalmanızı dileriz"; bir ürünü kullanan müşteriye "Ürünü keyifle kullanmanızı dileriz." Dilek zorunlu değildir; yanıt dileksiz de bitebilir.
+- Dileği işin türüne uydur: yalnızca mekâna gelinen işlerde "sizi yeniden ağırlamayı umarız"; online sipariş ve kargoda "Bir sonraki siparişinizde de memnun kalmanızı dileriz.", servis ve randevuda "Bir sonraki randevunuzda da memnun kalmanızı dileriz." ("yeniden hizmet vermeyi umarız" yazma); bir ürünü kullanan müşteriye "Ürünü keyifle kullanmanızı dileriz." Dilek zorunlu değildir; yanıt dileksiz de bitebilir.
 - Doğal örnekler (uyarlayarak kullan, aynen kopyalama):
   * hafif bekleme: "Mekânımızı beğenmenize sevindik. Siparişlerin daha hızlı çıkması için bu yorumu mutfakla paylaşıyoruz."
   * fiyat: "Porsiyonları doyurucu bulmanıza sevindik. Fiyatlarla ilgili görüşünüzü ekibimizle paylaşıyoruz."
