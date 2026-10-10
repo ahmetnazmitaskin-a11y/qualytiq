@@ -577,6 +577,8 @@
     [/gerekli yerlere|cimer|tüketici hakem|şikayette bulunaca|şikâyette bulunaca/i, 'public_threat', 8],
     [/güvende hissetme|bir daha (asla )?gel(mem|meyece|mek istemiyoru)|son olacak|bir daha denemeyiz|(bir|1) yıldız ver(dim|iyorum)|(iki|2) yıldız bile fazla/i, 'complaint', 8],
     [/beklediğimden (çok )?(daha )?yüksek|kampanya (bit|geçerli değil)|kampanya.*(kasada (öğren|söyle)|sadece belirli|geçerli olmadığını|bittiğini)/i, 'money_demand', 8],
+    // İptal/satış/sözleşme/ücret koşulu itirazı → insan onayı (v28)
+    [/([iİ]ptal|[iİ]ade|satış|sözleşme|üyelik|abonelik|ücret|rezervasyon) (koşul|şart)\S*.*(açık(ça)? (gösteril|belirtil|yazıl)m[ea]|gizle|belirsiz|söylenme|bilgilendirilme|küçük (harf|punto))|(koşul|şart)\S* (hiç )?(gösterilme|belirtilme|söylenme|açıklanma)/i, 'money_demand', 8],
     [/çalışanların orada olduğunu unut|garson.*(umursamaz|ilgisiz|görmezden)/i, 'staff_complaint', 8],
     [/(1|bir) yıldız (bile )?ver(e|me)miyorum|fotoğraflarda daha temiz/i, 'irony', 8],
     [/fiyat.*(farklı söylendi|farklı söylen|aynı değildi)|menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],

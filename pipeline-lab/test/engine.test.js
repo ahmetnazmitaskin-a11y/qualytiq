@@ -49,7 +49,7 @@ global.fetch = async (url, opts) => {
   const settings = JSON.parse(JSON.stringify(QPL.DEFAULTS));
   if (name === 'understanding') { const st = +((user.match(/YORUM \((\d)/) || [])[1] || 3); parsed = QPL._mock.mockUnderstanding(review, st, QPL.runRules(review, st, settings)); }
   if (name === 'compose') {
-    const brief = JSON.parse(user.split('YAZIM BRİFİ (kod karar verdi; aynen uygula):\n')[1].split('\n\nYORUM')[0]);
+    const brief = JSON.parse(user.split('YAZIM BRİFİ (kararları ve izinleri aynen uygula):\n')[1].split('\n\nYORUM')[0]);
     parsed = { candidates: brief.genomes.map((g) => ({ genome_id: g.id, sentences: [
       { id: 'x', text: promiseMode && !brief.repair ? 'Bir daha yaşanmayacak, size indirim tanımlayacağız.' : 'Annenizin doğum günü için bizi tercih etmiştiniz.', acts: ['anchor'], anchor_ids: [], kb_ids: [], ledger_id: null },
       { id: 'y', text: g.id === 'G1' ? 'O akşamın hayal ettiğiniz gibi geçmemesine üzüldük.' : g.id === 'G2' ? 'Satırlarınızı okumak ekibimizi düşündürdü, böyle hissetmenize üzüldük.' : 'Salon ekibimiz olarak notunuzu dikkatle okuduk ve bu duygunuza üzüldük.', acts: ['acknowledge', 'apology'], anchor_ids: [], kb_ids: [], ledger_id: null },
