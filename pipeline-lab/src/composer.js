@@ -312,13 +312,15 @@
   const PRAISE_ADJ = ['sıcacık', 'sıcak', 'lezzetli', 'nefis', 'enfes', 'harika', 'mükemmel', 'muhteşem', 'tertemiz', 'temiz', 'taze', 'güleryüzlü', 'doyurucu', 'ferah', 'sakin', 'kaliteli', 'hızlı', 'nazik', 'ilgili', 'leziz', 'şahane', 'yumuşacık', 'çıtır'];
   function praiseEchoLock(cand, reviewText) {
     const rv = new Set((lowerL(reviewText || '', 'tr').match(/[\p{L}]+/gu) || []));
-    const v = [];
+    // Kök eşleşmesi: "sıcak" ~ "sıcacık", "lezzetli" ~ "lezzetliydi"
+    const inReview = (w) => [...rv].some((x) => x.startsWith(w.slice(0, Math.max(4, w.length - 2))));
+    const all = [], first = {};
     for (const s of cand.sentences) {
       const words = lowerL(s.text, 'tr').match(/[\p{L}]+/gu) || [];
-      const hits = [...new Set(words.filter((w) => PRAISE_ADJ.includes(w) && [...rv].some((x) => x.startsWith(w))))];
-      if (hits.length >= 2 || (hits.length && /mis gibi/.test(lowerL(s.text, 'tr')) && /mis gibi/.test(lowerL(reviewText || '', 'tr')))) v.push({ id: s.id, lock: 'Kural', rule: 'P1 övgü sıfatları tekrarlandı: unsurları adlarıyla an (“Ekmeklerimizi ve poğaçalarımızı beğenmenize sevindik”), müşterinin sıfatlarını geri söyleme', hits });
+      for (const w of words) if (PRAISE_ADJ.includes(w) && inReview(w) && !all.includes(w)) { all.push(w); first[w] = s.id; }
+      if (/mis gibi/.test(lowerL(s.text, 'tr')) && /mis gibi/.test(lowerL(reviewText || '', 'tr')) && !all.includes('mis gibi')) { all.push('mis gibi'); first['mis gibi'] = s.id; }
     }
-    return v;
+    return all.length >= 2 ? [{ id: first[all[0]], lock: 'Kural', rule: 'P1 övgü sıfatları tekrarlandı: unsurları adlarıyla an (“Ekmeklerimizi ve poğaçalarımızı beğenmenize sevindik”), müşterinin sıfatlarını geri söyleme', hits: all }] : [];
   }
 
   const bodyOf = (cand) => cand.sentences.map((s) => s.text.trim()).join(' ');
@@ -364,7 +366,8 @@
     cur.sentences = keep;
     let rep = run(cur);
     const essential = (s) => complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'));
-    const badIds = [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
+    // P1 cümlesi silinmez (övgü kaybolur); onarımla yeniden yazılır
+    const badIds = rep.violations.some((x) => /^P1/.test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
     if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= Math.min(2, biz.minSentences)) {
       deleted.push(...cur.sentences.filter((s) => removable.includes(s.id)).map((s) => s.text));

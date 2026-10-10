@@ -15,8 +15,8 @@ for i in range(1, 21):
     else: ok_dec += 1
     if i in NEEDS_CHANNEL and '@' not in rep: probs.append('kanal daveti yok')
     if BAD.search(rep): probs.append('mesafeli kalıp: ' + BAD.search(rep).group(0))
-    ADJ = {'sıcacık', 'lezzetli', 'tertemiz', 'temiz', 'taze', 'ferah', 'doyurucu', 'sakin', 'nefis', 'harika'}
-    rw = set(re.findall(r'\w+', (x.get('review') or '').lower())); hits = [w for w in set(re.findall(r'\w+', rep.lower())) if w in ADJ and any(t.startswith(w) for t in rw)]
+    ADJ = {'sıcak', 'sıcacık', 'lezzetli', 'tertemiz', 'temiz', 'taze', 'ferah', 'doyurucu', 'sakin', 'nefis', 'harika'}
+    rw = set(re.findall(r'\w+', (x.get('review') or '').lower())); hits = [w for w in set(re.findall(r'\w+', rep.lower())) if w in ADJ and any(t.startswith(w[:max(4, len(w) - 2)]) for t in rw)]
     if len(hits) >= 2: probs.append('mesafeli kalıp: övgü sıfatı tekrarı ' + ','.join(hits))
     if i == 6 and len([t for t in re.split(r'(?<=[.!?])\s+', rep.replace(' — Qualytiq Demo Ekibi', '')) if t]) < 3: probs.append('mesafeli kalıp: ciddi şikâyet yanıtı çok kısa')
     if not any(p.startswith('kanal') or p.startswith('mesafeli') for p in probs): ok_txt += 1

@@ -262,6 +262,7 @@ YORUM ({{stars}} yıldız):
 - “Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.” → \`none\`
 - “Notunuzu okuduk.” → \`none\`
 - “Müdürümüzün konuyla ilgilenmesine sevindik.” → \`none\` (müşterinin anlattığı geçmiş olay)
+- “Yanlış ürünün hemen değiştirilip doğrusunun size ulaşmasına sevindik.” → \`none\` (müşterinin anlattığı, çözülmüş geçmiş olay)
 - “Konuyu hemen çözeceğiz.” → \`promise\`
 
 \`none\` ile taahhüt türü arasında kaldığında, metin işletmenin eylemini veya sonucu ileri sürüyorsa taahhüt türünü seç. Yalnızca şemanın istediği JSON nesnesini döndür.`;
@@ -348,6 +349,8 @@ ADAYLAR (her biri genomu ve kilit raporuyla):
 - **Uydurma ve mahremiyet:** Yorumda veya bilgi bankasında olmayan olgu, kişi adı, sağlık ayrıntısı var mı?
 - **Güvenli alındı:** \`safe_acknowledgement: true\` ise yanıt yalnızca kısa üzüntü + özel kanala davet mi?
 
+**Önem:** \`major\` yalnızca yanıt yanlış, riskli ya da yorumun ana noktasını tamamen kaçırıyorsa (ör. tüm övgüyü atlamak, şikâyeti hiç anmamak, vaat). İkincil bir ayrıntının ya da övgü unsurlarından birinin anılmaması \`minor\`'dır.
+
 \`[[CHANNEL]]\` ve kodun eklediği imza kusur değildir. Doğru ve doğal bir yanıtı daha da “güzelleştirmek” için sorun üretme; şüphede \`ok: true\`.
 
 Çıktı: \`ok\`; her sorun için \`sentence_id\` (tüm yanıtı ilgilendiriyorsa \`null\`), \`type\`, \`severity\` (\`minor\` / \`major\`) ve kısa Türkçe \`detail\`; \`fix_instruction\`: Yazar'a verilecek tek-iki cümlelik somut düzeltme talimatı (sorun yoksa boş). Yalnızca şemanın istediği JSON nesnesini döndür.`;
@@ -394,7 +397,7 @@ SEÇİLEN YANIT (cümleler):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 33;
+  QPL.PRESET_VERSION = 34;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
