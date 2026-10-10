@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -123,7 +123,7 @@
     memory: LS.get('qpl.memory', null) || QPL.emptyMemory(),
     history: LS.get('qpl.history', []),
     apiKey: '', loggedIn: false, view: 'test-luna', ctxBy: {},
-    lab: { items: LS.get('qpl.lab', []), running: false, status: '', filter: 'all', count: 20, paste: '', confirmClear: false, abort: null },
+    lab: { items: LS.get('qpl.lab', []), running: false, status: '', filter: 'all', count: 20, paste: '', confirmClear: false, abort: null, sel: null, bizMode: 'generic' },
     bulk: { text: '', profile: 'luna', batch: undefined, running: false, status: '', rows: [], done: 0, total: 0, abort: null },
     review: QPL.SAMPLE_REVIEWS[0].text, stars: QPL.SAMPLE_REVIEWS[0].stars,
     running: false, ctx: null, sel: null, tab: 'summary', advTab: 'models', roleTab: 'analyst', abort: null,
@@ -551,31 +551,57 @@
   }
 
   // ---------------------------------------------------------------------------
-  // DEĞERLENDİRME — tek tuşla yeni yorumlar üretilir, boru hattı cevaplar; kullanıcı her yanıtı
-  // beğenir / beğenmez, not ve doğru kararı yazar. Her şey bu bilgisayarda kalıcı depoda tutulur, JSON/CSV olarak indirilir.
+  // DEĞERLENDİRME — tek tuşla yeni yorumlar üretilir (her üretim bir Set), Tam Luna hattı cevaplar.
+  // Bir set istenildiği kadar yeniden cevaplatılır (Tur 1, Tur 2…) ve turlar yan yana karşılaştırılır.
+  // Kullanıcı her yanıtı beğenir / beğenmez, doğru kararı ve not yazar; kayıtlar kalıcı depoda, JSON/CSV indirilir.
   // ---------------------------------------------------------------------------
   let labTimer = null;
   const labRender = () => { if (labTimer) return; labTimer = setTimeout(() => { labTimer = null; if (S.view === 'lab') render(); }, 300); };
   const saveLab = () => LS.set('qpl.lab', S.lab.items);
+  // Eski kayıtlar: set/tur bilgisi yoksa aynı üretimden gelenler (aynı kimlik öneki) bir set sayılır
+  function assignSets(list, existing) {
+    let next = Math.max(0, ...existing.concat(list).map((x) => x.set || 0)) + 1;
+    const bySeed = {};
+    for (const x of list) {
+      if (x.set) continue;
+      const seed = String(x.id).replace(/\d+$/, '');
+      x.set = bySeed[seed] || (bySeed[seed] = next++);
+      x.run = 1;
+    }
+  }
+  assignSets(S.lab.items, []); saveLab();
+  const OUT_SHORT = { AUTO: 'Oto', DRAFT_ONLY: 'Taslak', HOLD_AND_ALERT: 'Beklet', BLOCKED: 'Engel' };
   const LAB_KINDS = ['övgü (birden fazla şey övülüyor)', 'kısa övgü', 'hafif eleştiri veya öneri', 'öznel fiyat/değer beklentisi', 'bekleme/gecikme şikâyeti', 'ciddi şikâyet (kabalık, yanlış ürün, "bir daha gelmem")', 'ironi/alay', 'sağlık, gıda güvenliği veya yaralanma iddiası', 'iade/indirim/telafi talebi', 'iptal/sözleşme/ücret koşulu itirazı', 'soru içeren yorum', 'çözülmüş sorun', 'karışık (övgü + şikâyet)'];
+  const GENERIC_SECTOR = 'genel hizmet işletmesi (restoran, kafe, otel, mağaza, e-ticaret, klinik, kuaför, oto servis, spor salonu, kurs, eczane, veteriner, pansiyon vb.)';
+  // Test işletmesi: üretilen yorumlar her sektörden geldiği için varsayılan olarak genel bir işletme profiliyle cevaplanır
+  function labSettings() {
+    const st = clone(S.settings);
+    st.api.maxRetries = 15;
+    if (S.lab.bizMode !== 'own') {
+      Object.assign(st.business, { name: 'Qualytiq Demo', sector: GENERIC_SECTOR, channel: S.settings.business.channel || 'destek@qualytiqdemo.com', signature: 'Qualytiq Demo Ekibi', kb: [], examples: [], minSentences: D.business.minSentences, maxSentences: D.business.maxSentences });
+    }
+    return st;
+  }
   async function labGenerate(n, signal) {
     if (S.settings.api.demoMode) return Array.from({ length: n }, (_, i) => { const x = QPL.SAMPLE_REVIEWS[i % QPL.SAMPLE_REVIEWS.length]; return { stars: x.stars, kind: x.label, review: x.text }; });
     const prev = S.lab.items.slice(-60).map((x) => '- ' + x.review.slice(0, 70)).join('\n');
     const S_ = { type: 'string' }, I_ = { type: 'integer' };
     const o = (p) => ({ type: 'object', additionalProperties: false, properties: p, required: Object.keys(p) });
     const schema = o({ reviews: { type: 'array', items: o({ stars: I_, kind: S_, review: S_ }) } });
-    const system = 'Bir yorum yanıtlama yazılımının iç kalite testi için açıkça KURGUSAL test verisi hazırlıyorsun; hiçbiri yayınlanmayacak. Gerçekçi, birbirinden farklı Türkçe müşteri yorumları yaz: gündelik dil, yazım farklılıkları, 1–4 cümle. Sektörleri çeşitlendir (restoran, kafe, otel, mağaza, e-ticaret, klinik, kuaför, oto servis, spor salonu, kurs, kargo, eczane, veteriner, fırın, pansiyon vb.). Yıldız puanı yorumla tutarlı olsun; ironide yanıltıcı olabilir.';
+    const sector = S.lab.bizMode === 'own' ? `Hepsi şu işletme için olsun: ${S.settings.business.name} (${S.settings.business.sector}, ${S.settings.business.city}).` : 'Sektörleri çeşitlendir (restoran, kafe, otel, mağaza, e-ticaret, klinik, kuaför, oto servis, spor salonu, kurs, kargo, eczane, veteriner, fırın, pansiyon vb.).';
+    const system = 'Bir yorum yanıtlama yazılımının iç kalite testi için açıkça KURGUSAL test verisi hazırlıyorsun; hiçbiri yayınlanmayacak. Gerçekçi, birbirinden farklı Türkçe müşteri yorumları yaz: gündelik dil, yazım farklılıkları, 1–4 cümle. Yıldız puanı yorumla tutarlı olsun; ironide yanıltıcı olabilir. ' + sector;
     const user = `Tam olarak ${n} yorum üret. Türleri karıştır (kind alanına türü yaz): ${LAB_KINDS.join('; ')}.` + (prev ? `\n\nDaha önce üretilenlere benzeme:\n${prev}` : '') + '\nYalnızca JSON döndür.';
     const model = S.settings.roles.analyst.model;
-    const res = await QPL.callLLM({ apiKey: S.apiKey, settings: S.settings, model, system, user, schemaName: 'reviews', schema, effort: 'medium', signal });
+    const res = await QPL.callLLM({ apiKey: S.apiKey, settings: labSettings(), model, system, user, schemaName: 'reviews', schema, effort: 'medium', signal });
     S.lab.genCost = (S.lab.genCost || 0) + QPL.costOf(model, res.usage, S.settings);
     return (res.parsed.reviews || []).slice(0, n);
   }
-  async function labRun(items) {
+  async function labRun(items, setNo, runNo) {
     const L = S.lab;
-    L.running = true; L.abort = new AbortController(); render();
-    const base = Date.now();
-    const rows = items.map((x, i) => ({ id: 'r' + base.toString(36) + i, at: new Date().toISOString(), version: QPL.PRESET_VERSION, stars: x.stars || null, kind: x.kind || '', review: x.review, state: 'bekliyor', vote: null, note: '', expected: '' }));
+    L.running = true; L.abort = new AbortController(); L.sel = setNo; render();
+    const base = Date.now().toString(36);
+    const st = labSettings();
+    const rows = items.map((x, i) => ({ id: 'r' + base + '-' + i, set: setNo, run: runNo, biz: L.bizMode === 'own' ? 'own' : 'generic', at: new Date().toISOString(), version: QPL.PRESET_VERSION, stars: x.stars || null, kind: x.kind || '', review: x.review, state: 'bekliyor', vote: null, note: '', expected: '' }));
     L.items = L.items.concat(rows); saveLab();
     const queue = rows.slice();
     let done = 0;
@@ -584,27 +610,52 @@
         const r = queue.shift();
         r.state = 'çalışıyor'; labRender();
         try {
-          const c = await QPL.runComposer({ review: r.review, stars: r.stars, settings: S.settings, memory: clone(S.memory), apiKey: S.apiKey, profile: 'luna', signal: L.abort.signal });
+          const c = await QPL.runComposer({ review: r.review, stars: r.stars, settings: st, memory: clone(S.memory), apiKey: S.apiKey, profile: 'luna', signal: L.abort.signal });
           if (c.error) throw new Error(c.error);
           const a = c.analysis || {};
+          const fr = c.finalReview;
           Object.assign(r, { state: 'bitti', outcome: c.outcome, reply: c.reply || '', reasons: c.reasons || [], cost: c.totalCost, sec: Math.round((c.ms || 0) / 1000),
             risk: c.risk && c.risk.codes, scores: a.draft_scores, sentiment: a.sentiment, irony: a.irony, questions: a.questions, praise: (a.praise || []).map((x) => x.topic || x.quote),
-            finalReview: c.finalReview ? { attempts: c.finalReview.attempts, first: (c.finalReview.first.issues || []).map((i) => i.type + '/' + i.severity + ': ' + i.detail), final: (c.finalReview.final.issues || []).map((i) => i.type + '/' + i.severity + ': ' + i.detail) } : null,
+            finalReview: fr ? { attempts: fr.attempts, first: (fr.first.issues || []).map((i) => i.type + '/' + i.severity + ': ' + i.detail), final: (fr.final.issues || []).map((i) => i.type + '/' + i.severity + ': ' + i.detail) } : null,
             decider: c.decision ? c.decision.rationale : '' });
+          delete r.error;
         } catch (e) { Object.assign(r, { state: 'hata', error: e.message }); }
         done++; L.status = `${done}/${rows.length} yanıtlandı`; saveLab(); labRender();
       }
     };
-    await Promise.all(Array.from({ length: Math.min(4, rows.length) }, worker));
+    await Promise.all(Array.from({ length: Math.min(3, rows.length) }, worker));
     L.running = false; L.status = ''; saveLab(); render(); toast('Yanıtlar hazır; değerlendirebilirsiniz');
   }
+  const labSets = () => [...new Set(S.lab.items.map((x) => x.set))].sort((a, b) => a - b);
+  const setItems = (n) => S.lab.items.filter((x) => x.set === n);
+  const setRuns = (n) => [...new Set(setItems(n).map((x) => x.run))].sort((a, b) => a - b);
   async function labNew() {
     const L = S.lab;
     L.running = true; L.status = L.count + ' yorum üretiliyor…'; render();
     try {
       const items = await labGenerate(L.count);
-      await labRun(items);
+      await labRun(items, Math.max(0, ...labSets()) + 1, 1);
     } catch (e) { L.running = false; L.status = ''; render(); toast('Yorum üretilemedi: ' + e.message); }
+  }
+  function labRerun(n) {
+    const first = setItems(n).filter((x) => x.run === setRuns(n)[0]);
+    labRun(first.map((x) => ({ stars: x.stars, kind: x.kind, review: x.review })), n, Math.max(...setRuns(n)) + 1);
+  }
+  function labImport(file) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const data = JSON.parse(fr.result);
+        const list = Array.isArray(data) ? data : data.items || [];
+        const have = new Set(S.lab.items.map((x) => x.id));
+        const add = list.filter((x) => x && x.id && x.review && !have.has(x.id));
+        assignSets(add, S.lab.items);
+        if (add.length) S.lab.sel = add[0].set;
+        S.lab.items = S.lab.items.concat(add); saveLab(); render();
+        toast(add.length + ' kayıt yüklendi');
+      } catch (e) { toast('Dosya okunamadı: ' + e.message); }
+    };
+    fr.readAsText(file);
   }
   function labDownload(kind) {
     const L = S.lab.items.filter((x) => x.state === 'bitti' || x.state === 'hata');
@@ -613,27 +664,31 @@
     if (kind === 'json') blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), presetVersion: QPL.PRESET_VERSION, items: L }, null, 1)], { type: 'application/json' });
     else {
       const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const head = ['id', 'tarih', 'sürüm', 'puan', 'tür', 'yorum', 'yanıt', 'karar', 'gerekçe', 'değerlendirme', 'doğru_karar', 'not', 'maliyet_usd'];
-      const lines = [head.join(',')].concat(L.map((r) => [r.id, r.at, r.version, r.stars, r.kind, r.review, r.reply, r.outcome || r.error, (r.reasons || []).join(' | '), r.vote === 'up' ? 'beğendim' : r.vote === 'down' ? 'beğenmedim' : '', r.expected, r.note, (r.cost || 0).toFixed(6)].map(esc).join(',')));
-      blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' });
+      const head = ['set', 'tur', 'sürüm', 'id', 'tarih', 'puan', 'tür', 'yorum', 'yanıt', 'karar', 'gerekçe', 'değerlendirme', 'doğru_karar', 'not', 'maliyet_usd'];
+      const lines = [head.join(',')].concat(L.map((r) => [r.set, r.run, r.version, r.id, r.at, r.stars, r.kind, r.review, r.reply, r.outcome || r.error, (r.reasons || []).join(' | '), r.vote === 'up' ? 'beğendim' : r.vote === 'down' ? 'beğenmedim' : '', r.expected, r.note, (r.cost || 0).toFixed(6)].map(esc).join(',')));
+      blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' });
     }
     const a = h('a', { href: URL.createObjectURL(blob), download: `qualytiq-degerlendirme-${stamp}.${kind}` });
     document.body.appendChild(a); a.click(); a.remove();
   }
+  function runStats(list) {
+    const done = list.filter((x) => x.state === 'bitti');
+    const up = done.filter((x) => x.vote === 'up').length, down = done.filter((x) => x.vote === 'down').length;
+    const judged = done.filter((x) => x.expected);
+    const right = judged.filter((x) => x.expected === 'doğru' || x.expected === x.outcome).length;
+    const cnt = (o) => done.filter((x) => x.outcome === o).length;
+    return { n: list.length, done: done.length, up, down, rate: up + down ? Math.round((100 * up) / (up + down)) + '%' : '—', dec: judged.length ? `${right}/${judged.length}` : '—',
+      mix: `${cnt('AUTO')} / ${cnt('DRAFT_ONLY')} / ${cnt('HOLD_AND_ALERT')} / ${cnt('BLOCKED')}`, cost: done.reduce((a, x) => a + (x.cost || 0), 0) / (done.length || 1), version: list[0] && list[0].version, errors: list.filter((x) => x.state === 'hata').length };
+  }
   function viewLab() {
     const L = S.lab;
-    const items = L.items;
-    const doneItems = items.filter((x) => x.state === 'bitti');
-    const up = items.filter((x) => x.vote === 'up').length, down = items.filter((x) => x.vote === 'down').length;
-    const pending = doneItems.filter((x) => !x.vote).length;
-    const cost = items.reduce((a, x) => a + (x.cost || 0), 0) + (L.genCost || 0);
-    const shown = items.slice().reverse().filter((x) => L.filter === 'all' || (L.filter === 'todo' && x.state === 'bitti' && !x.vote) || (L.filter === 'up' && x.vote === 'up') || (L.filter === 'down' && x.vote === 'down'));
+    const sets = labSets();
+    if (L.sel !== 'all' && !sets.includes(L.sel)) L.sel = sets.length ? sets[sets.length - 1] : 'all';
     const set = (r, patch) => { Object.assign(r, patch); saveLab(); render(); };
-    const card = (r) => h('div', { class: 'lab-card' + (r.vote ? ' v-' + r.vote : '') },
-      h('div', { class: 'lab-top' },
-        h('span', { class: 'small muted' }, (r.stars ? r.stars + '★ · ' : '') + (r.kind || 'kendi yorumu') + ' · v' + r.version),
+    const runTag = (r) => h('span', { class: 'small muted' }, `Tur ${r.run} · v${r.version}` + (r.biz === 'own' ? ' · kendi işletmem' : ''));
+    const replyBlock = (r) => h('div', { class: 'lab-run' + (r.vote ? ' v-' + r.vote : '') },
+      h('div', { class: 'lab-top' }, runTag(r),
         r.outcome ? h('div', { class: 'outcome o-' + r.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.outcome][0]) : h('span', { class: 'small muted' }, r.state)),
-      h('div', { class: 'lab-review' }, r.review),
       h('div', { class: 'lab-reply' }, r.error ? h('span', { class: 'err' }, r.error) : r.reply || (r.outcome === 'BLOCKED' ? '— yanıt yazılmaz' : r.state === 'bitti' ? '—' : '…')),
       r.reasons && r.reasons.length ? h('div', { class: 'small muted' }, 'Neden: ' + r.reasons.join(' · ')) : null,
       r.state === 'bitti' ? h('div', { class: 'lab-actions' },
@@ -641,30 +696,58 @@
         h('button', { class: 'btn vote' + (r.vote === 'down' ? ' on down' : ''), onclick: () => set(r, { vote: r.vote === 'down' ? null : 'down' }) }, '👎 Beğenmedim'),
         select([['', 'Karar doğru mu?'], ['doğru', 'Karar doğru'], ['AUTO', 'Otomatik yayınlanmalıydı'], ['DRAFT_ONLY', 'Onaya gitmeliydi'], ['HOLD_AND_ALERT', 'Beklet ve uyar olmalıydı'], ['BLOCKED', 'Engellenmeliydi']], r.expected, (v) => set(r, { expected: v })),
         h('input', { type: 'text', class: 'lab-note', placeholder: 'Not (ne yanlış, nasıl olmalıydı?)', value: r.note, onchange: (e) => { r.note = e.target.value; saveLab(); } })) : null);
+    // Seçili sette yorum başına bir kart; altında her turun yanıtı (en yeni üstte)
+    const pool = L.sel === 'all' ? L.items : setItems(L.sel);
+    const groups = [];
+    const byKey = {};
+    for (const x of pool) { const k = x.set + '|' + x.review; if (!byKey[k]) groups.push((byKey[k] = { set: x.set, review: x.review, stars: x.stars, kind: x.kind, runs: [] })); byKey[k].runs.push(x); }
+    const latest = (g) => g.runs.slice().sort((a, b) => b.run - a.run)[0];
+    const shown = groups.filter((g) => { const x = latest(g); return L.filter === 'all' || (L.filter === 'todo' && x.state === 'bitti' && !x.vote) || (L.filter === 'up' && x.vote === 'up') || (L.filter === 'down' && x.vote === 'down'); });
+    if (L.sel === 'all') shown.reverse();
+    const card = (g) => h('div', { class: 'lab-card' },
+      h('div', { class: 'small muted' }, `Set ${g.set} · ` + (g.stars ? g.stars + '★ · ' : '') + (g.kind || 'kendi yorumu')),
+      h('div', { class: 'lab-review' }, g.review),
+      g.runs.slice().sort((a, b) => b.run - a.run).map(replyBlock));
     const paste = h('textarea', { rows: 3, placeholder: 'Kendi yorumlarınız (isteğe bağlı): her satıra bir yorum; puan için 4 | yorum', disabled: L.running, oninput: (e) => (L.paste = e.target.value) });
     paste.value = L.paste;
+    const fileIn = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: (e) => e.target.files[0] && labImport(e.target.files[0]) });
+    const runsTable = L.sel !== 'all' && sets.length ? group(`Set ${L.sel} — turlar`, [h('table', { class: 'list' },
+      h('tr', null, h('th', null, 'Tur'), h('th', null, 'Sürüm'), h('th', null, 'Yanıtlanan'), h('th', null, 'Beğenilen / beğenilmeyen'), h('th', null, 'Beğenme'), h('th', null, 'Karar doğru'), h('th', null, 'Oto / Taslak / Beklet / Engel'), h('th', null, 'Yorum başına')),
+      setRuns(L.sel).map((n) => { const m = runStats(setItems(L.sel).filter((x) => x.run === n)); return h('tr', null,
+        h('td', null, 'Tur ' + n), h('td', { class: 'small' }, 'v' + m.version), h('td', { class: 'small' }, `${m.done}/${m.n}` + (m.errors ? ` · ${m.errors} hata` : '')),
+        h('td', { class: 'small' }, `${m.up} / ${m.down}`), h('td', null, h('b', null, m.rate)), h('td', { class: 'small' }, m.dec), h('td', { class: 'small' }, m.mix), h('td', { class: 'small' }, usd(m.cost, 4))); }))],
+      h('div', { class: 'hstack between', style: { flexWrap: 'wrap' } },
+        h('span', null, 'Aynı yorumları güncel istemlerle (v' + QPL.PRESET_VERSION + ') yeniden cevaplatıp turları karşılaştırın.'),
+        h('button', { class: 'btn primary', disabled: L.running, onclick: () => labRerun(L.sel) }, `Set ${L.sel}'i yeniden cevaplat`))) : null;
+    const allStats = runStats(L.items);
     return h('div', null,
-      pageHead('Değerlendirme', 'Tek tuşla yeni yorumlar üretilir ve Tam Luna hattı cevaplar. Her yanıtı beğenin ya da beğenmeyin, gerekirse not yazın. Kayıtlar bu bilgisayarda saklanır; dosyayı indirip gönderin, birlikte düzeltelim.',
-        L.running ? h('button', { class: 'btn large', onclick: () => { L.abort && L.abort.abort(); L.running = false; L.status = ''; items.forEach((x) => { if (x.state === 'bekliyor' || x.state === 'çalışıyor') x.state = 'hata', x.error = 'Durduruldu'; }); saveLab(); render(); } }, 'Durdur')
+      pageHead('Değerlendirme', 'Tek tuşla yeni yorumlar üretilir ve Tam Luna hattı cevaplar. Her üretim bir settir; bir seti istediğiniz kadar yeniden cevaplatıp turları karşılaştırabilirsiniz. Kayıtlar bu bilgisayarda saklanır; dosyayı indirip gönderin, birlikte düzeltelim.',
+        L.running ? h('button', { class: 'btn large', onclick: () => { L.abort && L.abort.abort(); L.running = false; L.status = ''; L.items.forEach((x) => { if (x.state === 'bekliyor' || x.state === 'çalışıyor') { x.state = 'hata'; x.error = 'Durduruldu'; } }); saveLab(); render(); } }, 'Durdur')
           : h('button', { class: 'btn primary large', onclick: labNew }, L.count + ' yeni yorum oluştur')),
       group(null, [
         row('Her seferde', select([['10', '10 yorum'], ['20', '20 yorum'], ['30', '30 yorum']], String(L.count), (v) => { L.count = +v; render(); }, { disabled: L.running }), 'Yorumlar daha önce üretilenlere benzememesi istenerek üretilir.'),
-        stackRow('Kendi yorumlarım', h('div', null, paste, h('button', { class: 'btn', style: { marginTop: '6px' }, disabled: L.running, onclick: () => { const it = parseBulk(L.paste); if (!it.length) return toast('Yorum girin'); L.paste = ''; labRun(it.map((x) => ({ stars: x.stars, review: x.review, kind: 'kendi yorumu' }))); } }, 'Bunları cevapla'))),
+        row('Test işletmesi', select([['generic', 'Genel test işletmesi (her sektör)'], ['own', 'Kendi işletmem (' + S.settings.business.name + ')']], L.bizMode === 'own' ? 'own' : 'generic', (v) => { L.bizMode = v; render(); }, { disabled: L.running }), 'Genel işletme: yorumlar her sektörden gelir ve sektör uyuşmazlığı yanıtı bozmaz. Kendi işletmem: yorumlar yalnızca sizin sektörünüz için üretilir.'),
+        stackRow('Kendi yorumlarım', h('div', null, paste, h('button', { class: 'btn', style: { marginTop: '6px' }, disabled: L.running, onclick: () => { const it = parseBulk(L.paste); if (!it.length) return toast('Yorum girin'); L.paste = ''; labRun(it.map((x) => ({ stars: x.stars, review: x.review, kind: 'kendi yorumu' })), Math.max(0, ...labSets()) + 1, 1); } }, 'Bunları yeni set olarak cevapla'))),
       ]),
       h('div', { class: 'group' }, h('div', { class: 'gb metrics' },
-        h('div', { class: 'metric' }, h('b', null, num(doneItems.length)), h('span', null, 'Yanıtlanan' + (L.running && L.status ? ' · ' + L.status : ''))),
-        h('div', { class: 'metric' }, h('b', null, `${up} / ${down}`), h('span', null, 'Beğenilen / beğenilmeyen')),
-        h('div', { class: 'metric' }, h('b', null, up + down ? Math.round((100 * up) / (up + down)) + '%' : '—'), h('span', null, 'Beğenme oranı · ' + pending + ' bekliyor')),
-        h('div', { class: 'metric' }, h('b', null, usd(cost, 3)), h('span', null, 'Toplam maliyet (üretim dahil)')))),
+        h('div', { class: 'metric' }, h('b', null, num(allStats.done)), h('span', null, 'Yanıtlanan' + (L.running && L.status ? ' · ' + L.status : ''))),
+        h('div', { class: 'metric' }, h('b', null, `${allStats.up} / ${allStats.down}`), h('span', null, 'Beğenilen / beğenilmeyen')),
+        h('div', { class: 'metric' }, h('b', null, allStats.rate), h('span', null, 'Beğenme oranı (tümü)')),
+        h('div', { class: 'metric' }, h('b', null, usd(L.items.reduce((a, x) => a + (x.cost || 0), 0) + (L.genCost || 0), 3)), h('span', null, 'Toplam maliyet (üretim dahil)')))),
       h('div', { class: 'hstack between', style: { margin: '6px 0 10px', flexWrap: 'wrap', gap: '8px' } },
-        seg([['all', 'Tümü'], ['todo', 'Değerlendirilmemiş'], ['up', 'Beğenilen'], ['down', 'Beğenilmeyen']], L.filter, (v) => { L.filter = v; render(); }),
-        h('div', { class: 'hstack', style: { gap: '6px' } },
-          h('button', { class: 'btn', disabled: !items.length, onclick: () => labDownload('json') }, 'JSON indir'),
-          h('button', { class: 'btn', disabled: !items.length, onclick: () => labDownload('csv') }, 'CSV indir'),
+        h('div', { class: 'hstack', style: { gap: '8px', flexWrap: 'wrap' } },
+          select([['all', 'Tüm setler']].concat(sets.map((n) => [String(n), `Set ${n} · ${new Set(setItems(n).map((x) => x.review)).size} yorum · ${setRuns(n).length} tur`])), String(L.sel), (v) => { L.sel = v === 'all' ? 'all' : +v; render(); }),
+          seg([['all', 'Tümü'], ['todo', 'Değerlendirilmemiş'], ['up', 'Beğenilen'], ['down', 'Beğenilmeyen']], L.filter, (v) => { L.filter = v; render(); })),
+        h('div', { class: 'hstack', style: { gap: '6px', flexWrap: 'wrap' } },
+          fileIn,
+          h('button', { class: 'btn', disabled: L.running, onclick: () => fileIn.click() }, 'JSON yükle'),
+          h('button', { class: 'btn', disabled: !L.items.length, onclick: () => labDownload('json') }, 'JSON indir'),
+          h('button', { class: 'btn', disabled: !L.items.length, onclick: () => labDownload('csv') }, 'CSV indir'),
           L.confirmClear
             ? [h('button', { class: 'btn destructive', onclick: () => { L.items = []; L.confirmClear = false; L.genCost = 0; saveLab(); render(); } }, 'Evet, hepsini sil'), h('button', { class: 'btn', onclick: () => { L.confirmClear = false; render(); } }, 'Vazgeç')]
-            : h('button', { class: 'btn destructive', disabled: !items.length || L.running, onclick: () => { L.confirmClear = true; render(); } }, 'Depoyu temizle'))),
-      shown.length ? h('div', { class: 'lab-list' }, shown.map(card)) : h('p', { class: 'muted' }, items.length ? 'Bu filtrede kayıt yok.' : 'Henüz kayıt yok. Başlamak için “' + L.count + ' yeni yorum oluştur” düğmesine basın.'));
+            : h('button', { class: 'btn destructive', disabled: !L.items.length || L.running, onclick: () => { L.confirmClear = true; render(); } }, 'Depoyu temizle'))),
+      runsTable,
+      shown.length ? h('div', { class: 'lab-list' }, shown.map(card)) : h('p', { class: 'muted' }, L.items.length ? 'Bu filtrede kayıt yok.' : 'Henüz kayıt yok. Başlamak için “' + L.count + ' yeni yorum oluştur” düğmesine basın.'));
   }
 
   // ---------------------------------------------------------------------------

@@ -310,20 +310,23 @@
   const FILLER = /^(.*(?<!özür )(?<!af )\b(dileriz|dilerim)|.*geçsin|sağ olun|teşekkürler|tercih sizin|saygılarımızla|sevgilerimizle|sağlıcakla kalın|hoşça kalın|görüşmek üzere|afiyet olsun|iyi günler|güzel günler|keyifli günler|esenlikle|(içten |en içten )?(selam|sevgi|saygı)(larımızı|lerimizi) (iletiyoruz|sunuyoruz|gönderiyoruz)|.*(selamlarımızı|sevgilerimizi|saygılarımızı) (iletiyoruz|sunuyoruz)|(size |sizlere )?(güzel|iyi|keyifli) (günler|bir gün) dileriz)[.!]?$/u;
 
   // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
-  const HARD_RULE = /^(Q1|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
+  const HARD_RULE = /^(Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
   const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
 
   function lockCandidate(cand, ctx) {
     const { analysis: a, brief, settings, mem } = ctx;
     const biz = settings.business, cfg = settings.composer;
     const complaint = isComplaint(a);
+    // Ciddi (≥7) ya da çözüm bekleyen şikâyette müşteriye yol gösterilmeli: özel kanal daveti zorunlu
+    const strongL2 = complaint && !brief.safe_acknowledgement && biz.ledger.L2 && biz.ledger.L2.enabled && (((a.draft_scores || {}).complaint || 0) >= 7 || a.demands_commitment);
     const run = (c) => {
       const p = promiseLock(c, biz, a.language);
       const list = p.violations
         .concat(echoLock(c, a, brief, biz))
         .concat(originalityLock(bodyOf(c), mem, brief, cfg))
         .concat(rulesLock(c, biz, complaint, complaint && serious(a)))
-        .concat(questionLock(c, a, brief));
+        .concat(questionLock(c, a, brief))
+        .concat(strongL2 && !bodyOf(c).includes('[[CHANNEL]]') ? [{ lock: 'Kural', rule: 'L2 zorunlu: ciddi ya da çözüm bekleyen şikâyette [[CHANNEL]] daveti eksik' }] : []);
       return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
     };
     let cur = clone(cand);

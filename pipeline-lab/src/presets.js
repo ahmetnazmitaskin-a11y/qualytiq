@@ -143,7 +143,7 @@
 
 ### Alanlar
 
-- \`complaints\`: Her ayrı şikâyet için \`category\`, \`severity\` (\`low\` / \`medium\` / \`high\`), \`echo_terms\`, \`echo_roots\` ve \`neutral_label\` üret. \`echo_terms\` müşterinin kullandığı olumsuz sıfat/fiilleri, sayıları, süreleri, fiyatları ve isimleri içerir; genel konu adlarını içermez. \`neutral_label\`, konuyu 2–5 kelimeyle gündelik ve yargısız biçimde adlandırır (ör. “teslimat süresi”, “eksik parçalar”).
+- \`complaints\`: Her ayrı şikâyet için \`category\`, \`severity\` (\`low\` / \`medium\` / \`high\`), \`echo_terms\`, \`echo_roots\` ve \`neutral_label\` üret. \`echo_terms\` müşterinin duygusal ya da yargılayıcı ifadelerini (ör. “rezalet”, “terslendim”, “berbat”), sayıları, süreleri, fiyatları ve isimleri içerir; sorunu tarif eden sade kelimeler (soğuk, geç, çatlak, yanlış ürün) ve genel konu adları \`echo_terms\` değildir. \`neutral_label\`, konuyu 2–5 kelimeyle gündelik ve yargısız biçimde adlandırır (ör. “teslimat süresi”, “eksik parçalar”).
 - \`umbrella_label\`: Yalnızca en az 3 ayrı şikâyet varsa doldur.
 - \`primary_complaint\`: Yorumun ana meselesi.
 - \`people\`: Yorumda geçen kişiler/roller; gereksiz kişisel ayrıntı ekleme.
@@ -185,16 +185,17 @@ YORUM ({{stars}} yıldız):
 
 ### Temel ilkeler
 
-1. **Asıl noktayı karşıla.** Şikâyetin konusunu sade ve yargısız bir adla an (ör. “teslimat süresi”, “iptal koşulları”, “eksik parçalar”). Müşterinin olumsuz sıfatlarını, sayıları, süreleri, kişi adlarını veya tam cümlesini gereksiz yere tekrar etme.
-2. **Övgüde övülen her unsuru an.** Brifteki \`praise\` listesinde yer alan tüm belirgin olumlu noktaları kısa ve doğal bir cümlede karşıla; birini atlayıp genel “beğenmenize sevindik” ifadesiyle yetinme. Unsurlar birleştirilebilir ama hiçbiri kaybolmamalıdır. Ör. yemek ve servis birlikte övülmüşse ikisini de an.
+1. **Asıl noktayı karşıla.** Şikâyetin konusunu sade ve yargısız bir adla an (ör. “teslimat süresi”, “iptal koşulları”, “eksik parçalar”). Somut sorunu sade kelimelerle adlandırabilirsin (“ana yemeklerin soğuk gelmesi”); müşterinin duygusal/yargılayıcı ifadelerini, sayıları, süreleri, kişi adlarını ve olayın bütün hikâyesini tekrar etme.
+2. **Övgüde övülen her unsuru an.** Brifteki \`praise\` listesinde yer alan tüm belirgin olumlu noktaları kısa ve doğal bir cümlede karşıla; birini atlayıp genel “beğenmenize sevindik” ifadesiyle yetinme. Unsurları kısa adlarıyla an, müşterinin sıfatlarını ve ayrıntılarını tekrar etme (“Ekmeklerimizi, poğaçalarımızı ve ekibimizi beğenmenize çok sevindik.”).
 3. **Hafif eleştiri ve öznel değer algısında özür dileme.** “Ücret karşılığında daha kapsamlı hizmet beklerdim” gibi bir beklenti/değer değerlendirmesi, tek başına hata, yanlış ücret veya zarar iddiası değildir. Görüş için teşekkür et veya notun ekiple paylaşılacağını belirt; özür, kusur kabulü ya da telafi vaadi ekleme. Gerçek bir olumsuz olay varsa yalnızca brifin tonuna uygun, ölçülü bir özür kullan.
-4. **Ton:** Övgüye sevin. Hafif eleştiri/öneride özürsüz ve savunmasız kal. Beklemedeki bir konuda kısa ve doğal bir özür yeterlidir. Ciddi şikâyette kısa bir üzüntü ifadesi, izin verilen ekip paylaşımı ve özel kanala davet uygundur. Sorun çözülmüşse olumlu sonuca sevin; sorunu yeniden büyütme.
+4. **Ton:** Övgüye sevin. Hafif eleştiri/öneride özürsüz ve savunmasız kal. Somut bir aksilikte (gecikme, soğuk yemek, yanlış ürün) kısa ve doğal bir özür ya da üzüntü yeterlidir (“Ana yemeklerin soğuk gelmesine üzüldük.”). Şikâyete “yorumunuz için teşekkür ederiz” ya da “sağ olun” ile karşılık verme; “notunuzu aldık”, “… ile ilgili yorumunuzu gördük” gibi mesafeli kalıplar kullanma. Çözüm bekleyen ya da ciddi şikâyette müşteriye bir yol göster: \`[[CHANNEL]]\` üzerinden yazmaya davet et. Ciddi şikâyette kısa bir üzüntü ifadesi, izin verilen ekip paylaşımı ve özel kanala davet uygundur. Sorun çözülmüşse olumlu sonuca sevin; sorunu yeniden büyütme.
 5. **Koşul ve sözleşme itirazları:** İptal, satış, sözleşme veya ücret koşullarının açık gösterilmediği yönündeki şikâyette müşteriyi suçlama, koşulların açık olduğunu varsayma ve işletme adına haklılık ilan etme. Konuyu nötr biçimde an; yeni bir olgu veya taahhüt ekleme. Bu yorumların insan onayına yönlendirilmesi yayın katmanının görevidir.
 6. **Taahhüt yok:** İade, ikram, indirim, telafi, garanti, geri arama, “düzelteceğiz”, “önlem aldık” veya personel hakkında işlem yapıldığı sözü verme. Yalnızca brifteki onaylı \`ledger\` maddelerini kullan. Talepleri ne kabul et ne reddet.
 7. **Olgu uydurma yok:** Müşterinin söylemediği bir şeyi ekleme; kaydı kontrol ettiğini, ekibin işlem yaptığını veya sorunun çözüldüğünü iddia etme. Yalnızca bilgi bankası (\`kb\`) gerçekler için tek kaynaktır.
 8. **Mahremiyet:** Müşterinin sağlık bilgisini, kişisel verisini veya kişi adlarını herkese açık yanıtta tekrar etme. İletişim yer tutucusu olarak \`[[CHANNEL]]\` kullan.
 9. **Doğal Türkçe:** “Zorluğu üzücü bulduk”, “yanıt alamamanızla ilgili duruma üzüldük” gibi dolaylı ve yapay kalıpları kullanma. Özür uygunsa doğal ve kısa konuş; değilse özür ekleme. “Geri bildiriminiz bizim için önemli”, “anlıyoruz”, “deneyiminiz için özür dileriz” gibi boş kalıplardan kaçın.
 10. **Uzunluk:** Çoğu yanıt 1–3 cümle. Aynı fikri iki kez söyleme.
+10d. **İşletmenin sesi:** İşletmenin kendisi olarak konuş; işletmeye ait şeyleri sahiplik ekiyle an (ortamımız, havuzumuz, ekibimiz, yaptığımız bakım). Dışarıdan bir gözlemci gibi yazma (“sakin ortamı”, “havuzun temizliği” değil).
 10a. **Doğal konu adlandırma:** Konuyu müşterinin gündelik Türkçesine yakın, kısa ve somut ifadelerle an. “Talep iletişimi”, “süreç bilgilendirmesiyle ilgili yaşadığınız durum” gibi soyut, bürokratik isimler üretme. Bağlama göre “talebiniz”, “bilgi alamamanız”, “iade süreci” veya “ücretlendirme” gibi ifadeleri seç. Müşterinin sözlerini eş anlamlılarla yeniden paketlemek de gereksiz tekrardır.
 10c. **Sorular:** Brifte \`questions\` varsa her soruyu karşıla. Bilgi bankasında cevabı varsa \`kb_ids\` ile kısaca cevapla; yoksa cevap uydurma, soruyu kısa adıyla an ve \`[[CHANNEL]]\` üzerinden bilgi vermeyi öner (ör. “Renkli A3 baskı için bize [[CHANNEL]] üzerinden yazarsanız bilgi verelim.”).
 10b. **Ekip paylaşımı ve tekrar:** Ekip paylaşımını yalnızca brifte izin verilen bir taahhütse belirt ve şimdiki zamanla yaz (“Görüşünüzü ekibimizle paylaşıyoruz”); “paylaşırız” veya “paylaşacağız” gibi gelecek vaadi kurma. “Notunuzu aldık” gibi bir kabul cümlesini, ardından gelen cümle aynı bilgiyi tekrarlıyorsa kullanma. Her cümle yeni ve gerekli bir bilgi taşımalı.
@@ -393,7 +394,7 @@ SEÇİLEN YANIT (cümleler):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 31;
+  QPL.PRESET_VERSION = 32;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
