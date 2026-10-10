@@ -101,6 +101,7 @@
     if (!biz.allowApology || legal >= 0.6) return g.apology_style === 'none';
     // Ciddi şikâyette yanıt yüzeysel kalmasın: kısa bir özür ve özel kanala davet
     if (g.apology_style === 'none') return false;
+    if (g.sentences < Math.min(3, biz.maxSentences)) return false;
     if (ledger.L2 && ledger.L2.enabled && g.closing !== 'invite') return false;
     if (legal >= 0.35) return g.apology_style === 'feeling' || g.apology_style === 'none';
     return true;
@@ -307,13 +308,26 @@
     return answered ? [] : [{ lock: 'Kural', rule: 'Q1 soru cevapsız: bilgi bankasından cevapla ya da [[CHANNEL]] üzerinden bilgi vermeyi öner', hits: a.questions }];
   }
 
+  // Övgü sıfatı kilidi: müşterinin değerlendirme sıfatlarını ("sıcacık", "lezzetli", "temiz") aynen geri söylemek tekrar sayılır
+  const PRAISE_ADJ = ['sıcacık', 'sıcak', 'lezzetli', 'nefis', 'enfes', 'harika', 'mükemmel', 'muhteşem', 'tertemiz', 'temiz', 'taze', 'güleryüzlü', 'doyurucu', 'ferah', 'sakin', 'kaliteli', 'hızlı', 'nazik', 'ilgili', 'leziz', 'şahane', 'yumuşacık', 'çıtır'];
+  function praiseEchoLock(cand, reviewText) {
+    const rv = new Set((lowerL(reviewText || '', 'tr').match(/[\p{L}]+/gu) || []));
+    const v = [];
+    for (const s of cand.sentences) {
+      const words = lowerL(s.text, 'tr').match(/[\p{L}]+/gu) || [];
+      const hits = [...new Set(words.filter((w) => PRAISE_ADJ.includes(w) && [...rv].some((x) => x.startsWith(w))))];
+      if (hits.length >= 2 || (hits.length && /mis gibi/.test(lowerL(s.text, 'tr')) && /mis gibi/.test(lowerL(reviewText || '', 'tr')))) v.push({ id: s.id, lock: 'Kural', rule: 'P1 övgü sıfatları tekrarlandı: unsurları adlarıyla an (“Ekmeklerimizi ve poğaçalarımızı beğenmenize sevindik”), müşterinin sıfatlarını geri söyleme', hits });
+    }
+    return v;
+  }
+
   const bodyOf = (cand) => cand.sentences.map((s) => s.text.trim()).join(' ');
 
   // Tüm kilitler + zorunlu olmayan ihlalli cümleleri silerek onarım
   const FILLER = /^(.*(?<!özür )(?<!af )\b(dileriz|dilerim)|.*geçsin|sağ olun|teşekkürler|tercih sizin|saygılarımızla|sevgilerimizle|sağlıcakla kalın|hoşça kalın|görüşmek üzere|afiyet olsun|iyi günler|güzel günler|keyifli günler|esenlikle|(içten |en içten )?(selam|sevgi|saygı)(larımızı|lerimizi) (iletiyoruz|sunuyoruz|gönderiyoruz)|.*(selamlarımızı|sevgilerimizi|saygılarımızı) (iletiyoruz|sunuyoruz)|(size |sizlere )?(güzel|iyi|keyifli) (günler|bir gün) dileriz)[.!]?$/u;
 
   // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
-  const HARD_RULE = /^(Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
+  const HARD_RULE = /^(P1|Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
   const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
 
   function lockCandidate(cand, ctx) {
@@ -329,6 +343,7 @@
         .concat(originalityLock(bodyOf(c), mem, brief, cfg))
         .concat(rulesLock(c, biz, complaint, complaint && serious(a)))
         .concat(questionLock(c, a, brief))
+        .concat(praiseEchoLock(c, ctx.review))
         .concat(strongL2 && !bodyOf(c).includes('[[CHANNEL]]') ? [{ lock: 'Kural', rule: 'L2 zorunlu: ciddi ya da çözüm bekleyen şikâyette [[CHANNEL]] daveti eksik' }] : []);
       return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
     };
@@ -712,7 +727,7 @@
       let candidates = (composed.candidates || []).map((c, ci) => ({ genome_id: c.genome_id || 'G' + (ci + 1), sentences: (c.sentences || []).map((s, si) => Object.assign({ acts: [], anchor_ids: [], kb_ids: [], ledger_id: null }, s, { id: (c.genome_id || 'G' + (ci + 1)) + 's' + (si + 1) })) }));
       set('writer', { status: 'done', output: candidates });
 
-      const lockAll = (list) => list.map((c) => Object.assign(lockCandidate(c, { analysis: a, brief, settings, mem }), { genome_id: c.genome_id }));
+      const lockAll = (list) => list.map((c) => Object.assign(lockCandidate(c, { analysis: a, brief, settings, mem, review: signals.normalized || review }), { genome_id: c.genome_id }));
 
       let chosen = null, decision = null, verdicts = [], reports = [], round = 0, repaired = false, weakPrev = null;
       while (true) {
@@ -818,7 +833,7 @@
           const fc = (fixed.candidates || [])[0];
           if (!fc || !(fc.sentences || []).length) { log.push(`${attempts}. düzeltme boş döndü`); continue; }
           const cand = { genome_id: gid, sentences: fc.sentences.map((x, si) => Object.assign({ acts: [], anchor_ids: [], kb_ids: [], ledger_id: null }, x, { id: gid + 's' + (si + 1) })) };
-          const lr = Object.assign(lockCandidate(cand, { analysis: a, brief, settings, mem }), { genome_id: gid });
+          const lr = Object.assign(lockCandidate(cand, { analysis: a, brief, settings, mem, review: signals.normalized || review }), { genome_id: gid });
           if (!lr.pass) { log.push(`${attempts}. düzeltme kilitten geçemedi; önceki yanıt korundu`); continue; }
           const sv = lr.candidate.sentences.map((x) => ({ id: x.id, text: x.text }));
           const aud = await call('review', 'auditor', 'audit', { ledger: ledgerJSON, sentences: JSON.stringify(sv, null, 2) }, () => mockAudit(sv, biz), `Kör Denetçi · son kontrol ${attempts}`);
