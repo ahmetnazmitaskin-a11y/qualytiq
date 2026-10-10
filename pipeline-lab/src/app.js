@@ -78,11 +78,12 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
-    for (const k of ['analyst', 'writer', 'auditor', 'decider']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system, user: D.roles[k].user });
+    for (const k of ['analyst', 'writer', 'auditor', 'decider', 'reviewer']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system, user: D.roles[k].user, model: (cur.roles[k] || D.roles[k]).model || D.roles[k].model, effort: (cur.roles[k] || D.roles[k]).effort || D.roles[k].effort, label: D.roles[k].label });
+    cur.composer = Object.assign({ finalReview: true, reviewRewrites: 2 }, cur.composer || {});
     if (cur.business && cur.business.ledger) for (const [id, e] of Object.entries(D.business.ledger)) if (cur.business.ledger[id]) cur.business.ledger[id].meaning = e.meaning;
     if (cur.business && cur.business.maxSentences === 4) cur.business.maxSentences = 3;
     cur.cliches = [...new Set((cur.cliches || D.cliches).concat(D.cliches))];
@@ -221,17 +222,18 @@
     { id: 'draft', x: 232, y: 624, w: 192, h: 56, tone: 'warn', name: 'Taslak (DRAFT_ONLY)', body: ['işletme onaylar'] },
     { id: 'blocked', x: 520, y: 80, w: 192, h: 72, tone: 'bad', name: 'Engellenir (BLOCKED)', body: ['yazar çağrılmaz;', 'işletmeye uyarı gider'] },
     { id: 'repair', x: 520, y: 344, w: 192, h: 72, tone: 'ai', name: 'Onarım (Luna 6)', body: ['yalnızca ihlalli cümleler', 'yeniden yazılır, bir kez'], role: 'writer' },
+    { id: 'review', x: 520, y: 440, w: 192, h: 80, tone: 'ai', name: '7 · Son Kontrol', body: ['kaçırılan hataları arar,', 'en fazla 2 kez yeniden yazdırır'], role: 'reviewer' },
     { id: 'memory', x: 520, y: 624, w: 192, h: 72, tone: 'code', name: 'Bellek (kod)', body: ['yanıtlar, genomlar,', 'işletme düzeltmeleri'] },
   ];
   const EDGES = [
     ['M224 136V168', 'analyst', 'brief'], ['M224 224V256', 'brief', 'writer'], ['M224 312V344', 'writer', 'locks'],
     ['M120 400V432', 'locks', 'auditor'], ['M328 400V432', 'locks', 'decider'], ['M120 504V536', 'auditor', 'select'], ['M328 504V536', 'decider', 'select'],
     ['M120 592V624', 'select', 'auto'], ['M328 592V624', 'select', 'draft'], ['M424 108H520', 'analyst', 'blocked'],
-    ['M424 564H616V416', 'select', 'repair'], ['M520 372H424', 'repair', 'locks'], ['M424 652H520', 'draft', 'memory'],
+    ['M424 556H496V372H520', 'select', 'repair'], ['M520 396H424', 'repair', 'locks'], ['M424 580H616V520', 'select', 'review'], ['M424 652H520', 'draft', 'memory'],
     ['M120 680V708H616V696', 'auto', 'memory'], ['M712 660H736V196H424', 'memory', 'brief'],
   ];
   const EDGE_LABELS = [
-    [472, 100, 'middle', 'kesin risk'], [472, 364, 'middle', 'yeniden'], [624, 494, 'start', 'hiçbiri geçmezse'], [472, 644, 'middle', 'kayıt'], [440, 188, 'start', 'geçmiş genomlar, yıpranmış ifadeler'],
+    [472, 100, 'middle', 'kesin risk'], [472, 364, 'middle', 'yeniden'], [440, 548, 'start', 'hiçbiri geçmezse'], [624, 572, 'start', 'son okuma'], [472, 644, 'middle', 'kayıt'], [440, 188, 'start', 'geçmiş genomlar, yıpranmış ifadeler'],
   ];
   const NODE_DESC = {
     analyst: 'Yorumu yapılandırılmış olgulara çevirir: şikâyetler, müşterinin kendi kelimeleri ve kökleri, nötr adlar, çapalar, talepler ve dokuz risk. Yanıt yazmaz.',
@@ -242,6 +244,7 @@
     decider: 'Tam bağlamla adayları beş ölçütte puanlar, en iyisini seçer ve AUTO / DRAFT_ONLY / BLOCKED kararını verir. Metni değiştirmez.',
     select: 'Kilitlerden ve Kör Denetçi\'den temiz geçen adaylar arasından Karar Verici\'nin en üste koyduğunu seçer; karar, kesin kurallarla birleştirilir.',
     repair: 'Hiçbir aday geçemezse Yazar onarım modunda bir kez çağrılır; yalnızca ihlalli cümleler yeniden yazılır.',
+    review: 'Seçilen yanıtı yayından önce okur: ana nokta, eksik övgü, yapay Türkçe, tekrar, gereksiz özür, vaat. Sorun bulursa Yazar en fazla iki kez yeniden yazar; her yazım yine kilitlerden ve Kör Denetçi\'den geçer. Ciddi sorun kalırsa yanıt taslağa gider.',
     auto: 'Yanıt insan onayı olmadan yayınlanır.',
     draft: 'Yanıt taslak olarak işletmeye gider; onaydan sonra yayınlanır.',
     blocked: 'Kesin riskte yazar hiç çağrılmaz; işletmeye yalnızca uyarı gider.',
@@ -632,7 +635,7 @@
     const modelOpts = S.settings.models.map((m) => [m.id, m.label]);
     if (!modelOpts.find((m) => m[0] === r.model)) modelOpts.push([r.model, r.model]);
     return h('div', null,
-      pageHead('Modeller ve istemler', 'Dört rolün modeli, düşünme seviyesi ve istemleri. Onarım, Yazar\'ın onarım modudur. Haiku + Luna profili yalnızca aşağıdaki Profiller bölümündeki rolleri değiştirir.', seg(Object.entries(roles).map(([k, v]) => [k, v.label]), S.roleTab, (v) => { S.roleTab = v; render(); })),
+      pageHead('Modeller ve istemler', 'Beş rolün modeli, düşünme seviyesi ve istemleri. Onarım, Yazar\'ın onarım modudur. Haiku + Luna profili yalnızca aşağıdaki Profiller bölümündeki rolleri değiştirir.', seg(Object.entries(roles).map(([k, v]) => [k, v.label]), S.roleTab, (v) => { S.roleTab = v; render(); })),
       group(null, [
         row('Model', select(modelOpts, r.model, (v) => { r.model = v; saveSettings(); render(); })),
         row('Düşünme seviyesi', select(QPL.EFFORTS, r.effort, (v) => { r.effort = v; saveSettings(); render(); }), 'xhigh desteklenmezse otomatik olarak high ile yeniden denenir.'),

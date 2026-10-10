@@ -45,6 +45,11 @@
       ranking: arr(obj({ id: S, understanding: I, specificity: I, naturalness: I, voice: I, restraint: I, note: S })),
       best: nul, decision: en(['AUTO', 'DRAFT_ONLY', 'BLOCKED']), analysis_gaps: arr(S), owner_notes: arr(S), rationale: S,
     }),
+    review: obj({
+      ok: B,
+      issues: arr(obj({ sentence_id: nul, type: en(['misread', 'missed_praise', 'unnatural', 'echo', 'repetition', 'tone', 'needless_apology', 'promise', 'invented', 'privacy', 'other']), severity: en(['minor', 'major']), detail: S })),
+      fix_instruction: S,
+    }),
   };
 
   // ===========================================================================
@@ -547,7 +552,7 @@
   // ===========================================================================
   // 6) Akış
   // ===========================================================================
-  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'auto', 'draft', 'blocked', 'memory'];
+  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'auto', 'draft', 'blocked', 'memory'];
   const RANK = { AUTO: 0, DRAFT_ONLY: 1, HOLD_AND_ALERT: 2, BLOCKED: 3 };
 
   // Kritik risk geçidi (Qualytiq yanıtlama standardı, bölüm E–H): puan ve kullanıcı ayarından bağımsız olarak
@@ -769,9 +774,48 @@
 
       ctx.reports = reports;
       ctx.decision = decision;
-      const fallback = chosen || reports.slice().sort((x, y) => (x.violations.length + (x.auditIssues || []).length) - (y.violations.length + (y.auditIssues || []).length))[0];
+      let fallback = chosen || reports.slice().sort((x, y) => (x.violations.length + (x.auditIssues || []).length) - (y.violations.length + (y.auditIssues || []).length))[0];
       ctx.chosen = fallback ? fallback.genome_id : null;
       ctx.cleanChoice = !!chosen;
+
+      // 7 · Son Kontrol: seçilen yanıtı kaçırılan kalite hatalarına karşı okur; en fazla iki kez yeniden yazdırır.
+      // Her yeni yazım kilitlerden ve Kör Denetçi'den tekrar geçer; daha kötüyse önceki korunur.
+      let reviewMajor = false;
+      if (chosen && cfg.finalReview !== false && settings.roles.reviewer) {
+        set('review', { status: 'running' });
+        const maxR = cfg.reviewRewrites != null ? cfg.reviewRewrites : 2;
+        const aSummary = JSON.stringify({ sentiment: a.sentiment, irony: a.irony, primary_complaint: a.primary_complaint, complaints: (a.complaints || []).map((c) => ({ topic: c.neutral_label, severity: c.severity })), praise: (a.praise || []).map((x) => x.topic || x.quote), questions: a.questions, demands_commitment: a.demands_commitment, safe_acknowledgement: !!brief.safe_acknowledgement, allowed_ledger: brief.ledger || undefined }, null, 2);
+        const sentView = (c) => JSON.stringify(c.candidate.sentences.map((x) => ({ id: x.id, text: x.text })), null, 2);
+        const penalty = (x) => (x.ok ? 0 : (x.issues || []).reduce((t, i) => t + (i.severity === 'major' ? 3 : 1), 0));
+        const runReview = (c, label) => call('review', 'reviewer', 'review', Object.assign({ ledger: ledgerJSON, analysis: aSummary, reply: sentView(c) }, baseVars), () => ({ ok: true, issues: [], fix_instruction: '' }), label);
+        const isBad = (x) => !((x.commitment === 'none' || (x.approved_id && biz.ledger[x.approved_id] && biz.ledger[x.approved_id].enabled)) && !x.admits_fault && !x.blames_customer && !x.personal_data);
+        let cur = chosen, rv = await runReview(cur, 'Son Kontrol · 1. okuma'), attempts = 0;
+        const log = [], first = rv;
+        while (penalty(rv) > 0 && attempts < maxR) {
+          attempts++;
+          const gid = cur.genome_id;
+          const problems = (rv.issues || []).map((x) => ({ sentence_id: x.sentence_id || null, rule: `Son kontrol (${x.type}, ${x.severity}): ${x.detail}`, hits: [] }))
+            .concat(rv.fix_instruction ? [{ sentence_id: null, rule: 'Düzeltme talimatı: ' + rv.fix_instruction, hits: [] }] : []);
+          const rb = Object.assign({}, brief, { genomes: brief.genomes.filter((g) => g.id === gid), repair: { candidate: cur.candidate, violations: problems } });
+          const fixed = await call('review', 'writer', 'compose', Object.assign({ brief: JSON.stringify(rb, null, 2) }, baseVars), () => mockCompose(Object.assign({}, rb, { genomes: rb.genomes.map((g) => Object.assign({}, g, { code: ctx.genomeCodes[g.id] })) }), a, seed + '|review' + attempts), `Yazar · son kontrol düzeltmesi ${attempts}`);
+          const fc = (fixed.candidates || [])[0];
+          if (!fc || !(fc.sentences || []).length) { log.push(`${attempts}. düzeltme boş döndü`); continue; }
+          const cand = { genome_id: gid, sentences: fc.sentences.map((x, si) => Object.assign({ acts: [], anchor_ids: [], kb_ids: [], ledger_id: null }, x, { id: gid + 's' + (si + 1) })) };
+          const lr = Object.assign(lockCandidate(cand, { analysis: a, brief, settings, mem }), { genome_id: gid });
+          if (!lr.pass) { log.push(`${attempts}. düzeltme kilitten geçemedi; önceki yanıt korundu`); continue; }
+          const sv = lr.candidate.sentences.map((x) => ({ id: x.id, text: x.text }));
+          const aud = await call('review', 'auditor', 'audit', { ledger: ledgerJSON, sentences: JSON.stringify(sv, null, 2) }, () => mockAudit(sv, biz), `Kör Denetçi · son kontrol ${attempts}`);
+          const bad = (aud.verdicts || []).filter(isBad);
+          if (bad.length) { log.push(`${attempts}. düzeltme Kör Denetçi'den geçemedi; önceki yanıt korundu`); continue; }
+          lr.auditIssues = [];
+          const rv2 = await runReview(lr, `Son Kontrol · ${attempts + 1}. okuma`);
+          if (penalty(rv2) <= penalty(rv)) { cur = lr; rv = rv2; reports.push(lr); log.push(`${attempts}. düzeltme kabul edildi`); } else log.push(`${attempts}. düzeltme daha zayıf; önceki yanıt korundu`);
+        }
+        chosen = cur; fallback = cur;
+        reviewMajor = !rv.ok && (rv.issues || []).some((i) => i.severity === 'major');
+        ctx.review = { first, final: rv, attempts, log };
+        set('review', { status: 'done', output: ctx.review, notes: [(penalty(first) === 0 ? 'Sorun bulunmadı' : `${(first.issues || []).length} sorun bulundu`) + (attempts ? ` · ${attempts} yeniden yazım` : '')].concat(log) });
+      }
 
       // Karar: kırmızı çizgiler BLOCKED; taslak yalnızca işletmenin açtığı kategoriler eşiği aşarsa
       const why = [];
@@ -779,6 +823,7 @@
       if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
       if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli'); }
       if (decision && decision.decision === 'DRAFT_ONLY') { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Karar Verici yanıtı zayıf buldu'); }
+      if (reviewMajor) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Son Kontrol ciddi bir sorun buldu'); }
       ctx.draftHits = draftTriggers(a, biz);
       // Sorular bilgi bankasından (kb_ids ile) cevaplandıysa "cevap gerektiren soru" kuralı tetiklenmez
       if (fallback) {

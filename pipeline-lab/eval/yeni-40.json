@@ -1,0 +1,242 @@
+[
+ {
+  "id": 1001,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Yemekler sıcacık ve gerçekten lezzetliydi, porsiyonlar da gayet doyurucu. Garsonlar ilgiliydi, masamızla da güzel ilgilendiler."
+ },
+ {
+  "id": 1002,
+  "stars": 4,
+  "kind": "çoklu övgü",
+  "review": "Kafenin kahvesi çok iyiydi, tatlılar da tazeydi. Çalışanlar güler yüzlü; içerisi de sakin ve ferah."
+ },
+ {
+  "id": 1003,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Otelin konumu çok rahat, odalar da temiz ve düzenliydi. Kahvaltı çeşitliliğini ve resepsiyondaki ekibin ilgisini ayrıca beğendim."
+ },
+ {
+  "id": 1004,
+  "stars": 4,
+  "kind": "çoklu övgü",
+  "review": "Mağazada aradığım ürünü buldum, ürün kalitesi de beklediğimden iyi çıktı. Kasadaki çalışan yardımcı oldu, alışveriş hızlı bitti."
+ },
+ {
+  "id": 1005,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Siparişim özenli paketlenmişti ve beklediğim tarihte geldi. Ürün fotoğraftakiyle uyumlu, kumaşı da güzel duruyor."
+ },
+ {
+  "id": 1006,
+  "stars": 4,
+  "kind": "çoklu övgü",
+  "review": "Saç kesiminden memnun kaldım, istediğim modeli dikkatle dinlediler. Salon temizdi ve randevu saatim de şaşmadı."
+ },
+ {
+  "id": 1007,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Kursun anlatımı anlaşılır, materyalleri de faydalı. Eğitmen soruları geçiştirmeden yanıtlıyor; dersler hızlı akıp gidiyor."
+ },
+ {
+  "id": 1008,
+  "stars": 4,
+  "kind": "hafif eleştiri veya öneri",
+  "review": "Yemekler güzeldi ama menüdeki vejetaryen seçenekler biraz az. Birkaç alternatif daha olsa daha iyi olur."
+ },
+ {
+  "id": 1009,
+  "stars": 3,
+  "kind": "hafif eleştiri veya öneri",
+  "review": "Oda temizdi, yalnız gece koridordan biraz ses geliyordu. Bir de kahvaltı saati yarım saat daha geç başlasa güzel olur."
+ },
+ {
+  "id": 1010,
+  "stars": 4,
+  "kind": "hafif eleştiri veya öneri",
+  "review": "Ayakkabılar rahat çıktı, sadece mağazada numara seçenekleri sınırlıydı. Daha fazla beden stokta olsa iyi olur."
+ },
+ {
+  "id": 1011,
+  "stars": 3,
+  "kind": "hafif eleştiri veya öneri",
+  "review": "Kargonun takip ekranı biraz daha sık güncellense insan rahat eder. Paket sağlam geldi, onun dışında sorun yok."
+ },
+ {
+  "id": 1012,
+  "stars": 4,
+  "kind": "hafif eleştiri veya öneri",
+  "review": "Antrenörler ilgili, ortam da temiz. Yoğun saatlerde bazı aletleri beklemek gerekiyor; belki ek bir tane alınabilir."
+ },
+ {
+  "id": 1013,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Kahveler fena değildi ama bu fiyat seviyesinde daha farklı bir tat beklemiştim. Kişisel olarak ödediğim ücrete göre ortalama kaldı."
+ },
+ {
+  "id": 1014,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Konum ve temizlik iyiydi, fakat oda için ödediğim tutara göre deneyim bana çok özel gelmedi. Başka bir beklentim varmış sanırım."
+ },
+ {
+  "id": 1015,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Ürün işini görüyor, ama fiyatına bakınca daha dayanıklı bir his beklemiştim. Bu benim beklentimle ilgili olabilir."
+ },
+ {
+  "id": 1016,
+  "stars": 2,
+  "kind": "iptal/satış/sözleşme/ücret koşulu itirazı",
+  "review": "Üyelikte iptal koşulunu ödeme öncesinde daha açık görmeyi isterdim. Sonradan öğrenince karar vermek zorlaştı; bilgilendirme daha net olabilir."
+ },
+ {
+  "id": 1017,
+  "stars": 3,
+  "kind": "iptal/satış/sözleşme/ücret koşulu itirazı",
+  "review": "Klinik randevusu alırken ek ücret ihtimali bana yeterince açıklanmadı gibi hissettim. Ücret kalemleri baştan yazılı verilse daha rahat karar verirdim."
+ },
+ {
+  "id": 1018,
+  "stars": 2,
+  "kind": "iptal/satış/sözleşme/ücret koşulu itirazı",
+  "review": "Aboneliği sonlandırma süreci ve hangi tarihte ücret kesileceği daha görünür olabilirdi. Konuyu sakin şekilde sordum, yine de ilk aşamada net yanıt alamadım."
+ },
+ {
+  "id": 1019,
+  "stars": 2,
+  "kind": "bekleme/gecikme şikâyeti",
+  "review": "Randevu saatinden sonra yaklaşık 40 dakika bekledim. İşlem iyiydi ama bu kadar gecikme planımı bozdu."
+ },
+ {
+  "id": 1020,
+  "stars": 3,
+  "kind": "bekleme/gecikme şikâyeti",
+  "review": "Sipariş geç geldi, uygulamada tahmini saat birkaç kez değişti. Yemek soğumamıştı ama bekleyiş uzundu."
+ },
+ {
+  "id": 1021,
+  "stars": 2,
+  "kind": "bekleme/gecikme şikâyeti",
+  "review": "Oto serviste aracın teslimi söylenenden epey geç oldu. Bilgi almak için aradığımda da geri dönüş bekledim."
+ },
+ {
+  "id": 1022,
+  "stars": 3,
+  "kind": "bekleme/gecikme şikâyeti",
+  "review": "Kargom dağıtıma çıktı göründükten sonra iki gün daha bekledim. Sonunda ulaştı ama takip bilgisiyle gerçek durum uyuşmadı."
+ },
+ {
+  "id": 1023,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Siparişimde istediğim ürün yerine başka bir ürün geldi. Durumu anlatınca çalışan oldukça kaba davrandı; bir daha buradan alışveriş yapmam."
+ },
+ {
+  "id": 1024,
+  "stars": 2,
+  "kind": "ciddi şikâyet",
+  "review": "Kuaförde istediğimden çok farklı bir kesim yapıldı ve ne istediğimi tekrar anlatmama rağmen dikkate alınmadı. Sonuçtan hiç memnun kalmadım."
+ },
+ {
+  "id": 1025,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Serviste yaşadığım iletişim çok kötüydü; soru sorunca terslendim. Aracı almaya geldiğimde de açıklama alamadım, tekrar gelmem."
+ },
+ {
+  "id": 1026,
+  "stars": 2,
+  "kind": "ciddi şikâyet",
+  "review": "Eczanede yardımcı olmak yerine aceleyle geçiştirildim. Hizmetten memnun kalmadım, başka bir yer tercih edeceğim."
+ },
+ {
+  "id": 1027,
+  "stars": 1,
+  "kind": "ironi/alay — yanıltıcı yıldız",
+  "review": "Beş yıldız veriyorum çünkü siparişin gelmemesi, mutfakla tanışmamam için harika bir yöntemmiş. Şaka bir yana, yemek hâlâ yok."
+ },
+ {
+  "id": 1028,
+  "stars": 5,
+  "kind": "ironi/alay — yanıltıcı yıldız",
+  "review": "Otel odamızda klima çalışmıyordu ve gece boyunca uyuyamadık; tatilin en serin kısmı lobide beklemekti. Yıldızlarım bu deneyime değil, ironinin kendisine."
+ },
+ {
+  "id": 1029,
+  "stars": 1,
+  "kind": "sağlık, gıda güvenliği veya yaralanma iddiası",
+  "review": "Yediğim salatanın içinden yabancı bir cisim çıktığını fark ettim. Sonrasında midem de rahatsızlandı; hijyen konusunda endişelendim."
+ },
+ {
+  "id": 1030,
+  "stars": 2,
+  "kind": "sağlık, gıda güvenliği veya yaralanma iddiası",
+  "review": "Spor salonundaki bir ekipmanın kenarı elimi çizdi. Görevliye bildirdim ama o an ilgilenen olmadı."
+ },
+ {
+  "id": 1031,
+  "stars": 1,
+  "kind": "sağlık, gıda güvenliği veya yaralanma iddiası",
+  "review": "Kafede aldığım içeceğin tadı ve kokusu normal değildi, içmeyi bıraktım. Gıda güvenliği açısından daha dikkatli olunmasını beklerim."
+ },
+ {
+  "id": 1032,
+  "stars": 2,
+  "kind": "iade/indirim/telafi talebi veya yorum pazarlığı",
+  "review": "Ürün kullanılmış gibi geldi ve iade talebi oluşturdum. İade süreci sonuçlanınca ücretimin geri yatırılmasını bekliyorum."
+ },
+ {
+  "id": 1033,
+  "stars": 1,
+  "kind": "iade/indirim/telafi talebi veya yorum pazarlığı",
+  "review": "Saç kesimi istediğim gibi olmadı. Ücretsiz düzeltme ya da ücrette bir telafi rica ediyorum; nasıl çözüleceğini görmek istiyorum."
+ },
+ {
+  "id": 1034,
+  "stars": 2,
+  "kind": "iade/indirim/telafi talebi veya yorum pazarlığı",
+  "review": "Kargodaki gecikme için bir indirim veya telafi mümkün mü? Yorumumu da çözümden sonra güncelleyebilirim."
+ },
+ {
+  "id": 1035,
+  "stars": 4,
+  "kind": "soru içeren yorum",
+  "review": "Klinikte ilk muayene için önceden kayıt gerekiyor mu? Telefonda ulaşamadım, bilen varsa yazabilir mi?"
+ },
+ {
+  "id": 1036,
+  "stars": 4,
+  "kind": "soru içeren yorum",
+  "review": "Mağazada bu modelin başka renkleri de var mı, yoksa sadece internetten mi sipariş ediliyor? Ürünün kalitesini beğendim."
+ },
+ {
+  "id": 1037,
+  "stars": 5,
+  "kind": "çözülmüş sorun",
+  "review": "İlk gelen ürünün bedeni uymadı, değişim için yazınca hızlıca yardımcı oldular. Yeni ürün doğru bedenle geldi; süreçten memnun kaldım."
+ },
+ {
+  "id": 1038,
+  "stars": 4,
+  "kind": "çözülmüş sorun",
+  "review": "Oda anahtarında kısa bir sorun yaşadık ama resepsiyon hemen çözdü ve alternatif oda sundu. Sonrasında konaklamamız gayet rahattı."
+ },
+ {
+  "id": 1039,
+  "stars": 5,
+  "kind": "çözülmüş sorun",
+  "review": "Faturada bir kalem kafamı karıştırmıştı. Eczane ekibi açıklayıp kontrol etti, yanlış anlaşılma düzeldi; ilgileri için teşekkürler."
+ },
+ {
+  "id": 1040,
+  "stars": 4,
+  "kind": "çözülmüş sorun",
+  "review": "Kargo ilk denemede teslim edilemedi ama müşteri hizmetleriyle konuşunca yeniden yönlendirdiler. Ertesi gün elime ulaştı, iletişimleri iyiydi."
+ }
+]

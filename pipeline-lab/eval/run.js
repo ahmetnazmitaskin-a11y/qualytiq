@@ -1,0 +1,26 @@
+// node run.js <reviews.json> <out.json> [ids]  — yorumları (id, stars, review) aynı anda, genel hizmet işletmesi profiliyle cevaplatır
+global.window = global;
+const fs = require('fs');
+const d = __dirname + '/../src/'; require(d + 'presets.js'); require(d + 'engine.js'); require(d + 'composer.js');
+const Q = global.QPL;
+const all = JSON.parse(fs.readFileSync(process.argv[2]));
+const ids = process.argv[4] ? process.argv[4].split(',').map(Number) : all.map((x) => x.id);
+const s = JSON.parse(JSON.stringify(Q.DEFAULTS));
+Object.assign(s.business, { name: 'Qualytiq Demo', sector: 'genel hizmet işletmesi (restoran, kafe, otel, mağaza, e-ticaret, klinik, kuaför, servis, spor salonu)', city: 'İstanbul', channel: 'destek@qualytiqdemo.com', signature: 'Qualytiq Demo Ekibi', kb: [] });
+s.api.maxRetries = 15;
+const out = [];
+(async () => {
+  await Promise.all(ids.map(async (id) => {
+    const r = all.find((x) => x.id === id);
+    const t0 = Date.now();
+    try {
+      const c = await Q.runComposer({ review: r.review, stars: r.stars, settings: s, memory: Q.emptyMemory(), apiKey: process.env.OPENROUTER_API_KEY, profile: 'luna' });
+      if (c.error) throw new Error(c.error);
+      out.push({ id, stars: r.stars, review: r.review, outcome: c.outcome, reply: c.reply || '', reasons: c.reasons, scores: c.analysis && c.analysis.draft_scores, sec: Math.round((Date.now() - t0) / 1000), cost: c.totalCost, calls: c.calls,
+        finalReview: c.review ? { attempts: c.review.attempts, first: c.review.first, final: c.review.final, log: c.review.log } : null,
+        audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale });
+    } catch (e) { out.push({ id, stars: r.stars, review: r.review, error: e.message }); }
+  }));
+  fs.writeFileSync(process.argv[3], JSON.stringify(out.sort((a, b) => a.id - b.id), null, 1));
+  console.log('DONE', out.length, out.filter((x) => x.error).length, 'hata');
+})();

@@ -20,7 +20,7 @@ for (const [n, s] of Object.entries(QPL.SCHEMAS)) checkStrict(s, n);
 
 // Sahte sunucu: demo üreticilerini kullanır; "promiseMode" açıkken Yazar vaat içeren aday döndürür
 const requests = [];
-let promiseMode = false, xhighUnsupported = false;
+let promiseMode = false, xhighUnsupported = false, reviewBad = false, reviewCalls = 0;
 const batches = {};
 let batchSeq = 0;
 global.fetch = async (url, opts) => {
@@ -58,6 +58,7 @@ global.fetch = async (url, opts) => {
   }
   if (name === 'audit') parsed = QPL._mock.mockAudit(JSON.parse(user.split('CÜMLELER:\n')[1]), settings.business);
   if (name === 'decide') parsed = { ranking: JSON.parse(user.split('ADAYLAR (her biri genomu ve kilit raporuyla):\n')[1]).map((c, i) => ({ id: c.id, understanding: 5, specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: '' })), best: null, decision: 'AUTO', analysis_gaps: [], owner_notes: [], rationale: 'test' };
+  if (name === 'review') parsed = reviewBad && !/Son kontrol/.test(user) && reviewCalls++ < 1 ? { ok: false, issues: [{ sentence_id: null, type: 'unnatural', severity: 'major', detail: 'yapay ifade' }], fix_instruction: 'Daha doğal yaz.' } : { ok: true, issues: [], fix_instruction: '' };
   return { ok: true, status: 200, json: async () => ({ model: body.model, choices: [{ message: { content: JSON.stringify(parsed) } }], usage: { prompt_tokens: 3000, completion_tokens: 2000, prompt_tokens_details: { cached_tokens: 2000 }, completion_tokens_details: { reasoning_tokens: 1500 } } }) };
 };
 
@@ -68,7 +69,7 @@ global.fetch = async (url, opts) => {
   // 1) Kötü yorum: Analist → Yazar → (Kör Denetçi ∥ Karar Verici) = 4 Luna çağrısı, xhigh, strict şema
   let ctx = await QPL.runComposer({ review, stars: 2, settings, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   assert.deepStrictEqual(requests.map((r) => r.body.response_format.json_schema.name).slice(0, 2), ['understanding', 'compose']);
-  assert.deepStrictEqual(requests.slice(2).map((r) => r.body.response_format.json_schema.name).sort(), ['audit', 'decide']);
+  assert.deepStrictEqual(requests.slice(2).map((r) => r.body.response_format.json_schema.name).sort(), ['audit', 'decide', 'review']);
   assert.ok(requests.every((r) => r.body.model === 'openai/gpt-6-luna' && r.body.response_format.json_schema.strict));
   assert.ok(requests.every((r) => r.body.reasoning && r.body.reasoning.effort === 'high'), 'OpenRouter düşünme seviyesi');
   assert.strictEqual(requests[0].headers.Authorization, 'Bearer sk-test');
@@ -77,7 +78,7 @@ global.fetch = async (url, opts) => {
   assert.ok(ctx.reply.includes('iletisim@lezzetduragi.com') && ctx.reply.endsWith('— Lezzet Durağı Ekibi'), 'kanal ve imza kodla eklenmeli');
   assert.ok(!/1 saat|soğuk|Mehmet|kaba/i.test(ctx.reply), 'yankı yok');
   const luna = (1000 * 0.1 + 2000 * 0.01 + 2000 * 0.5) / 1e6;
-  assert.ok(Math.abs(ctx.totalCost - 4 * luna) < 1e-9, 'maliyet ' + ctx.totalCost);
+  assert.ok(Math.abs(ctx.totalCost - 5 * luna) < 1e-9, 'maliyet ' + ctx.totalCost);
   // auditor'a yorum gitmemeli (kör)
   const auditReq = requests.find((r) => r.body.response_format.json_schema.name === 'audit');
   assert.ok(!auditReq.body.messages[1].content.includes('Mehmet') && !auditReq.body.messages[1].content.includes('rezervasyon'), 'Kör Denetçi yorumu görmemeli');
@@ -180,4 +181,17 @@ global.fetch = async (url, opts) => {
   c = await QPL.runComposer({ review: 'Garson Ahmet cüzdanımdan para çaldı, hırsız çalıştırıyorlar.', stars: 1, settings: st, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   assert.strictEqual(c.outcome, 'HOLD_AND_ALERT', 'suç isnadı beklet ve uyar olmalı: ' + c.outcome); assert.ok(c.risk.codes.includes('CRIME_ALLEGATION') && c.risk.reviewers.includes('LEGAL'));
   console.log('Taslak kuralı testi geçti.');
+})().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });
+// Son Kontrol: ciddi sorun bulursa Yazar yeniden yazar; düzeltme kilit + Kör Denetçi'den geçer ve yeniden okunur
+(async () => {
+  await new Promise((r) => setTimeout(r, 5000));
+  const st = JSON.parse(JSON.stringify(QPL.DEFAULTS));
+  reviewBad = true; reviewCalls = 0;
+  const c = await QPL.runComposer({ review: QPL.SAMPLE_REVIEWS[2].text, stars: 4, settings: st, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
+  reviewBad = false;
+  const labels = c.nodes.review.calls.map((k) => k.label);
+  assert.deepStrictEqual(labels, ['Son Kontrol · 1. okuma', 'Yazar · son kontrol düzeltmesi 1', 'Kör Denetçi · son kontrol 1', 'Son Kontrol · 2. okuma'], labels.join(' | '));
+  assert.strictEqual(c.review.attempts, 1); assert.ok(c.review.final.ok);
+  assert.ok(!c.reasons.includes('Son Kontrol ciddi bir sorun buldu'));
+  console.log('Son Kontrol testi geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });
