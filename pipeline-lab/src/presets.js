@@ -286,10 +286,14 @@ Kurallar:
 - Olumsuz ya da karışık yorumda ünlem yok. Talimat kelimelerini yanıta kopyalama ("brif", "nötr", "kısaca").
 - Sorunu bir yan cümleyle yeniden anlatma ("otopark bulmak kolay olmamış", "teslimat aralığının sonunda ulaşmış", "hizmetin bir kısmının sunulmaması ve ücretin değişmemesi"); konuyu kısa bir isimle an ve fiili ona bağla: "Otoparkla ilgili görüşünüzü ekibimizle paylaşıyoruz.", "Teslimat saatiyle ilgili görüşünüzü ekibimize iletiyoruz.", "İade sürecinin uzamasına üzüldük." "… sunuluş biçimi", "… ele alınış biçimi", "… ile ilgili deneyiminiz" gibi dolambaçlı kalıplar kullanma.
 - Hafif eleştiride (3–4 yıldız, sakin dil) olumsuz yüklemi asla geri söyleme ("az olduğunu", "açık olmaması", "uyuşmaması", "istediğiniz gibi olmamış", "hoş olmadı"); varsayılan kalıp: "<konu> ile ilgili görüşünüzü ekibimizle paylaşıyoruz." Örnek: "Vejetaryen seçeneklerle ilgili görüşünüzü mutfak ekibimize iletiyoruz.", "Kurulum talimatlarıyla ilgili görüşünüzü ekibimizle paylaşıyoruz."
+- Konu adı müşterinin söylediği şeyin kendisi olsun, süreç değil: "bazı sıcak ürünler soğuk geldi" -> "Sıcak ürünlerin sıcaklığıyla ilgili görüşünüzü…" ("ürünlerin masaya ulaşması" olmaz).
+- Övgü + hafif eleştiri içeren yorumda önce övgüye sevin, sonra konuyu varsayılan kalıpla an; "istediğiniz gibi geçmemesine üzüldük" gibi pişmanlık cümlesi yazma.
+- Ciddi para şikâyetinde (iade yapılmadı, yanlış tutar) yorumdaki olguyu yeniden söyleme; "İade sürecinizle ilgili yaşadığınız soruna üzüldük." gibi kısa bir tamlama kullan.
+- Aynı ifadeyi iki cümlede tekrarlama ("işlemin gerçekleşip gerçekleşmediği" iki kez geçmez).
 - "… söylemişsiniz", "… gündeme getirmişsiniz", "… belirtmişsiniz" ile yorumu özetleme.
 - Ciddi şikâyette konuyu çıplak isimle bırakma ("Hesap tutarı için özür dileriz", "masa düzenlemesi için"); sorunu sade bir isim tamlamasıyla an: "Ücretlendirmeyle ilgili yaşadığınız soruna üzüldük.", "Rezervasyonunuzla ilgili yaşadığınız soruna ve beklemenize üzüldük."
 - Övgüde müşterinin övdüğü her şeyi (örneğin hem yemek hem servis ekibi) tek cümlede an; yalnızca birini seçme.
-- Dileği işin türüne uydur: yalnızca mekâna gelinen işlerde "sizi yeniden ağırlamayı umarız"; online sipariş, kargo, servis, ürün ve randevuda "yeniden hizmet vermeyi umarız" ya da "bir sonraki siparişinizde de memnun kalmanızı dileriz".
+- Dileği işin türüne uydur: yalnızca mekâna gelinen işlerde "sizi yeniden ağırlamayı umarız"; online sipariş, kargo, servis ve randevuda "yeniden hizmet vermeyi umarız" ya da "bir sonraki siparişinizde de memnun kalmanızı dileriz"; bir ürünü kullanan müşteriye "Ürünü keyifle kullanmanızı dileriz." Dilek zorunlu değildir; yanıt dileksiz de bitebilir.
 - Doğal örnekler (uyarlayarak kullan, aynen kopyalama):
   * hafif bekleme: "Mekânımızı beğenmenize sevindik. Siparişlerin daha hızlı çıkması için bu yorumu mutfakla paylaşıyoruz."
   * fiyat: "Porsiyonları doyurucu bulmanıza sevindik. Fiyatlarla ilgili görüşünüzü ekibimizle paylaşıyoruz."
