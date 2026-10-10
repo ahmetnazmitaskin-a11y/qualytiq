@@ -10,7 +10,10 @@ Object.assign(s.business, { name: 'Qualytiq Demo', sector: 'genel hizmet işletm
 s.api.maxRetries = 15;
 const out = [];
 (async () => {
-  await Promise.all(ids.map(async (id) => {
+  // OpenRouter yeni hesap sınırı 20 istek/dk: aynı anda en fazla CONC yorum
+  const CONC = +(process.env.CONC || 6);
+  const queue = ids.slice();
+  const one = async (id) => {
     const r = all.find((x) => x.id === id);
     const t0 = Date.now();
     try {
@@ -20,7 +23,8 @@ const out = [];
         finalReview: c.review ? { attempts: c.review.attempts, first: c.review.first, final: c.review.final, log: c.review.log } : null,
         audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale });
     } catch (e) { out.push({ id, stars: r.stars, review: r.review, error: e.message }); }
-  }));
+  };
+  await Promise.all(Array.from({ length: CONC }, async () => { while (queue.length) await one(queue.shift()); }));
   fs.writeFileSync(process.argv[3], JSON.stringify(out.sort((a, b) => a.id - b.id), null, 1));
   console.log('DONE', out.length, out.filter((x) => x.error).length, 'hata');
 })();

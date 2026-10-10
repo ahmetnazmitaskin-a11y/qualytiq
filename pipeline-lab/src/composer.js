@@ -588,9 +588,9 @@
     [/(1|bir) yıldız (bile )?ver(e|me)miyorum|fotoğraflarda daha temiz/i, 'irony', 8],
     [/fiyat.*(farklı söylendi|farklı söylen|aynı değildi)|menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],
     [/çiğ geldi|pişmemiş|alerj.*(rağmen|çıktı)|vegan.*(rağmen|süt)|saç (teli|çıktı)|taş çıktı|kokusu.*(farklı|gariplik)|son kullanma|midem|rahatsızlandım/i, 'food_safety', 8],
-    [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke)|kullanılmış gibi/i, 'food_safety', 6],
+    [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke|kullanılmış gibi)/i, 'food_safety', 6],
     [/taze (görünmüyordu|değildi|görünmüyor)|bayat/i, 'food_safety', 6],
-    [/düştü|yaralan|yandı|yanık|kesildi|elektrik çarp|patladı|alev aldı|aşırı ısın|boğul|kıvılcım|fren(ler)? tutmad|hava yastığı/i, 'safety_incident', 8],
+    [/düştü|yaralan|(?<![a-zçğıöşü])yan(dı|dım|dı[kğ]|ık)|(el|parma[kğ]|aya[kğ])\S* kesildi|elektrik çarp|patladı|alev aldı|aşırı ısın|boğul|kıvılcım|fren(ler)? tutmad|hava yastığı/i, 'safety_incident', 8],
     [/alerj|glütensiz|çölyak/i, 'food_safety', 8],
     [/iade|telafi|garanti ver|taahhüt|beni arayın|geri arayın|işten çıkar|uyarmanızı|ikram bekliyorum|indirim kodu|yorumumu silerim|sizden (yemek|olsun)|bizden olsun/i, 'demand', 8],
   ];
