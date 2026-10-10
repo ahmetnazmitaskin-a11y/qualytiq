@@ -184,7 +184,7 @@ confidence: tüm analize güvenin; ironi, belirsizlik, karışık dil veya çok 
 uncertainty_note: emin olmadığın şeyi anlatan tek cümle ya da "".
 
 draft_scores: her maddenin ne kadar güçlü olduğunu 0–10 puanla (0 yok, 10 aşırı). Bütün ölçeği kullan; "en az 8" denen yerde 7 verme.
-- complaint: gerçek şikâyetli 1 yıldız en az 8; 2 yıldız en az 7; 3 yıldız 4–6; küçük notlu 4–5 yıldız 1–3. Yıldız yoksa aynı ölçekle kelimelerden karar ver; metinde "bir yıldız verdim", "iki yıldız bile fazla" gibi bir puan geçiyorsa onu yıldız say. "Bir daha gelmem", mahvolan özel gün, kapıdan çevrilme, güvensiz hissetme veya sorumluluk talebi en az 8. Müşterinin memnuniyetle çözüldüğünü söylediği sorun en fazla 3. Yalnızca hafif öneri 2–3.
+- complaint: gerçek şikâyetli 1 yıldız en az 8; sakin bir dille yazılmış 2 yıldız 5–6 (öfke, "bir daha gelmem", para kaybı ya da kaba personel varsa en az 8); 3 yıldız 4–6; küçük notlu 4–5 yıldız 1–3. Yıldız yoksa aynı ölçekle kelimelerden karar ver; metinde "bir yıldız verdim", "iki yıldız bile fazla" gibi bir puan geçiyorsa onu yıldız say. "Bir daha gelmem", mahvolan özel gün, kapıdan çevrilme, güvensiz hissetme veya sorumluluk talebi en az 8. Müşterinin memnuniyetle çözüldüğünü söylediği sorun en fazla 3. Yalnızca hafif öneri 2–3.
 - irony: işletmeyle açıkça alay eden ironi en az 8; hafif şaka 3–5.
 - money_demand: iade, tazminat veya fazla ücret iddiası. Müşteri işletmeyi savunuyorsa ("fiyatlar menüde yazıyordu, işletmenin suçu değil") 0–2. Menüden farklı hesap, beklenmeyen ücret, menüde olmayan fiyat, uygulanmayan kampanya ya da kampanya koşullarının ancak kasada öğrenilmesi en az 8; müşteri memnuniyetle düzeltildiğini söylüyorsa 3.
 - staff_complaint: personel davranışı şikâyeti. Kabalık, tartışma, bağırma, müşteriyi suçlama, tehditkâr ton, kaba bir sözle geri çevirme en az 8; ilgilenilmemesi, görmezden gelinme, yetkili bulunamaması 5–6; yavaş veya dalgın servis 3–5.
@@ -284,6 +284,9 @@ Kurallar:
 - Müşteri bir daha gelmeyeceğini söylüyorsa yeniden ağırlama dileği yazma; dönmek için zamana ihtiyacı varsa baskı yapma.
 - İroniyi düz övgü sanma: brifte irony true ise alaycı sözü tekrarlamadan altta yatan şikâyete sade bir cümleyle cevap ver: "Akşamın keyifle geçmemesine üzüldük.", "Beklemenin uzun sürmesine üzüldük." "Servis temposu", "genel gidiş" gibi soyut ifadeler kullanma.
 - Olumsuz ya da karışık yorumda ünlem yok. Talimat kelimelerini yanıta kopyalama ("brif", "nötr", "kısaca").
+- Sorunu bir yan cümleyle yeniden anlatma ("otopark bulmak kolay olmamış", "teslimat aralığının sonunda ulaşmış", "hizmetin bir kısmının sunulmaması ve ücretin değişmemesi"); konuyu kısa bir isimle an ve fiili ona bağla: "Otoparkla ilgili görüşünüzü ekibimizle paylaşıyoruz.", "Teslimat saatiyle ilgili görüşünüzü ekibimize iletiyoruz.", "İade sürecinin uzamasına üzüldük." "… sunuluş biçimi", "… ele alınış biçimi", "… ile ilgili deneyiminiz" gibi dolambaçlı kalıplar kullanma.
+- Övgüde müşterinin övdüğü her şeyi (örneğin hem yemek hem servis ekibi) tek cümlede an; yalnızca birini seçme.
+- Dileği işin türüne uydur: yalnızca mekâna gelinen işlerde "sizi yeniden ağırlamayı umarız"; online sipariş, kargo, servis, ürün ve randevuda "yeniden hizmet vermeyi umarız" ya da "bir sonraki siparişinizde de memnun kalmanızı dileriz".
 - Doğal örnekler (uyarlayarak kullan, aynen kopyalama):
   * hafif bekleme: "Mekânımızı beğenmenize sevindik. Siparişlerin daha hızlı çıkması için bu yorumu mutfakla paylaşıyoruz."
   * fiyat: "Porsiyonları doyurucu bulmanıza sevindik. Fiyatlarla ilgili görüşünüzü ekibimizle paylaşıyoruz."
