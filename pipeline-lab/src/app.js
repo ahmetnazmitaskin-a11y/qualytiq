@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -87,6 +87,7 @@
     if (cur.business && cur.business.maxSentences === 4) cur.business.maxSentences = 3;
     cur.cliches = [...new Set((cur.cliches || D.cliches).concat(D.cliches))];
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.food_safety) cur.business.draftRules.food_safety = clone(D.business.draftRules.food_safety);
+    if (cur.business && cur.business.draftRules && !cur.business.draftRules.demand) cur.business.draftRules.demand = clone(D.business.draftRules.demand);
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }

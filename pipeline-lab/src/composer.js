@@ -17,7 +17,7 @@
   const obj = (props) => ({ type: 'object', additionalProperties: false, properties: props, required: Object.keys(props) });
   const ACTS = ['anchor', 'thanks', 'praise_return', 'acknowledge', 'apology', 'answer', 'ledger', 'hope', 'close'];
   const CATEGORIES = ['wait_time', 'staff_attitude', 'product_quality', 'order_error', 'hygiene', 'price_value', 'billing', 'reservation', 'ambience', 'facilities', 'delivery', 'treatment_outcome', 'communication', 'other'];
-  const DRAFT_KEYS = ['complaint', 'irony', 'money_demand', 'staff_complaint', 'hygiene', 'insult', 'public_threat', 'personal_data', 'defamation', 'question', 'food_safety'];
+  const DRAFT_KEYS = ['complaint', 'irony', 'money_demand', 'staff_complaint', 'hygiene', 'insult', 'public_threat', 'personal_data', 'defamation', 'question', 'food_safety', 'demand'];
   const SCHEMAS = {
     understanding: obj({
       language: S, language_confidence: N,
@@ -448,7 +448,7 @@
         staff_complaint: complaints.some((c) => c.category === 'staff_attitude') ? (strong ? 8 : 6) : 0,
         hygiene: complaints.some((c) => c.category === 'hygiene') ? 6 : 0,
         insult: Math.round(risks.insult * 10), public_threat: /her yerde|paylaşacağım|herkes bilsin/i.test(t) ? 7 : 0,
-        personal_data: Math.round(risks.personal_data * 10), defamation: Math.round(risks.defamation * 10), question: questions.length ? 5 : 0, food_safety: /pişmemiş|çiğ|bozuk|kokuyordu|saç çıktı|böcek/i.test(t) ? 6 : 0,
+        personal_data: Math.round(risks.personal_data * 10), defamation: Math.round(risks.defamation * 10), question: questions.length ? 5 : 0, demand: /iade|telafi|garanti|beni arayın|indirim kodu/i.test(t) ? 8 : 0, food_safety: /pişmemiş|çiğ|bozuk|kokuyordu|saç çıktı|böcek/i.test(t) ? 6 : 0,
       },
       confidence: irony ? 0.62 : 0.88, uncertainty_note: irony ? 'Övgü alaycı olabilir.' : '',
     };
@@ -560,10 +560,14 @@
     [/menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],
     [/çiğ geldi|pişmemiş|alerj.*(rağmen|çıktı)|vegan.*(rağmen|süt)|saç (teli|çıktı)|taş çıktı|kokusu.*(farklı|gariplik)|son kullanma|midem|rahatsızlandım/i, 'food_safety', 8],
     [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke)|kullanılmış gibi/i, 'food_safety', 6],
+    [/alerj|glütensiz|çölyak/i, 'food_safety', 8],
+    [/iade|telafi|garanti ver|taahhüt|beni arayın|geri arayın|işten çıkar|uyarmanızı|ikram bekliyorum|indirim kodu|yorumumu silerim|sizden (yemek|olsun)|bizden olsun/i, 'demand', 8],
   ];
   const POSITIVE_CHECK = /(uygundu|sorun (yaşamadım|yoktu)|kontrol ettim.*(temiz|uygun)|tazeydi)/i;
   function boostScores(a, text) {
     a.draft_scores = a.draft_scores || {};
+    // Müşteri işletmeden bir şey talep ediyorsa (iade, telafi, garanti, geri arama…) her zaman taahhüt talebi sayılır
+    if (a.demands_commitment && (a.draft_scores.demand || 0) < 8) a.draft_scores.demand = 8;
     for (const [rx, key, min] of BOOSTS) if (rx.test(text || '') && !(key === 'food_safety' && POSITIVE_CHECK.test(text || '')) && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
   }
 
