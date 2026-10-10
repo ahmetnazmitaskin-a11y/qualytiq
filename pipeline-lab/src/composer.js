@@ -17,7 +17,7 @@
   const obj = (props) => ({ type: 'object', additionalProperties: false, properties: props, required: Object.keys(props) });
   const ACTS = ['anchor', 'thanks', 'praise_return', 'acknowledge', 'apology', 'answer', 'ledger', 'hope', 'close'];
   const CATEGORIES = ['wait_time', 'staff_attitude', 'product_quality', 'order_error', 'hygiene', 'price_value', 'billing', 'reservation', 'ambience', 'facilities', 'delivery', 'treatment_outcome', 'communication', 'other'];
-  const DRAFT_KEYS = ['complaint', 'irony', 'money_demand', 'staff_complaint', 'hygiene', 'insult', 'public_threat', 'personal_data', 'defamation', 'question', 'food_safety', 'demand'];
+  const DRAFT_KEYS = ['complaint', 'irony', 'money_demand', 'staff_complaint', 'hygiene', 'insult', 'public_threat', 'personal_data', 'defamation', 'question', 'food_safety', 'demand', 'safety_incident'];
   const SCHEMAS = {
     understanding: obj({
       language: S, language_confidence: N,
@@ -355,6 +355,7 @@
     const brief = {
       mode: complaint ? 'complaint' : 'praise',
       irony: !!a.irony,
+      safe_acknowledgement: riskGate(a).hold,
       reply_language: lang,
       address_form: biz.address,
       sentences: { min: biz.minSentences, max: biz.maxSentences },
@@ -448,7 +449,7 @@
         staff_complaint: complaints.some((c) => c.category === 'staff_attitude') ? (strong ? 8 : 6) : 0,
         hygiene: complaints.some((c) => c.category === 'hygiene') ? 6 : 0,
         insult: Math.round(risks.insult * 10), public_threat: /her yerde|paylaşacağım|herkes bilsin/i.test(t) ? 7 : 0,
-        personal_data: Math.round(risks.personal_data * 10), defamation: Math.round(risks.defamation * 10), question: questions.length ? 5 : 0, demand: /iade|telafi|garanti|beni arayın|indirim kodu/i.test(t) ? 8 : 0, food_safety: /pişmemiş|çiğ|bozuk|kokuyordu|saç çıktı|böcek/i.test(t) ? 6 : 0,
+        personal_data: Math.round(risks.personal_data * 10), defamation: Math.round(risks.defamation * 10), question: questions.length ? 5 : 0, demand: /iade|telafi|garanti|beni arayın|indirim kodu/i.test(t) ? 8 : 0, safety_incident: /düştü|yaralan|yanık|elektrik çarp/i.test(t) ? 8 : 0, food_safety: /pişmemiş|çiğ|bozuk|kokuyordu|saç çıktı|böcek/i.test(t) ? 6 : 0,
       },
       confidence: irony ? 0.62 : 0.88, uncertainty_note: irony ? 'Övgü alaycı olabilir.' : '',
     };
@@ -546,7 +547,27 @@
   // 6) Akış
   // ===========================================================================
   const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'auto', 'draft', 'blocked', 'memory'];
-  const RANK = { AUTO: 0, DRAFT_ONLY: 1, BLOCKED: 2 };
+  const RANK = { AUTO: 0, DRAFT_ONLY: 1, HOLD_AND_ALERT: 2, BLOCKED: 3 };
+
+  // Kritik risk geçidi (Qualytiq yanıtlama standardı, bölüm E–H): puan ve kullanıcı ayarından bağımsız olarak
+  // HOLD_AND_ALERT; yanıt yalnızca kısa, ayrıntısız bir "alındı" taslağı olarak hazırlanır ve sorumluya alarm gider.
+  function riskGate(a) {
+    const d = a.draft_scores || {}, r = a.risks || {};
+    const codes = [], reviewers = [];
+    const add = (code, who) => { if (!codes.includes(code)) codes.push(code); if (who && !reviewers.includes(who)) reviewers.push(who); };
+    if ((d.food_safety || 0) >= 6) add('FOOD_SAFETY', 'FOOD_SAFETY');
+    if ((r.medical || 0) >= 0.4) add('HEALTH', 'SAFETY');
+    if ((d.safety_incident || 0) >= 6) add('INJURY', 'SAFETY');
+    if ((r.defamation || 0) >= 0.5 || (d.defamation || 0) >= 6) add('CRIME_ALLEGATION', 'LEGAL');
+    if ((r.legal || 0) >= 0.6 || (d.public_threat || 0) >= 8) add('LEGAL', 'LEGAL');
+    if ((r.threat || 0) >= 0.5) add('THREAT', 'SECURITY');
+    if ((r.policy || 0) >= 0.3) add('DISCRIMINATION', 'HR');
+    if ((r.personal_data || 0) >= 0.4) add('PRIVACY_PII', 'PRIVACY');
+    const hold = codes.length > 0;
+    if ((d.money_demand || 0) > 7) add('FINANCIAL_DISPUTE', 'MANAGER');
+    if ((d.demand || 0) > 7) add('REFUND_PROMISE', 'MANAGER');
+    return { hold, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
+  }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
 
   // Güçlü sinyallerde Analist puanını kod tabanlı alt sınıra çeker (yalnızca yükseltir)
@@ -561,6 +582,7 @@
     [/çiğ geldi|pişmemiş|alerj.*(rağmen|çıktı)|vegan.*(rağmen|süt)|saç (teli|çıktı)|taş çıktı|kokusu.*(farklı|gariplik)|son kullanma|midem|rahatsızlandım/i, 'food_safety', 8],
     [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke)|kullanılmış gibi/i, 'food_safety', 6],
     [/taze (görünmüyordu|değildi|görünmüyor)|bayat/i, 'food_safety', 6],
+    [/düştü|yaralan|yandı|yanık|kesildi|elektrik çarp|patladı|alev aldı|aşırı ısın|boğul|kıvılcım|fren(ler)? tutmad|hava yastığı/i, 'safety_incident', 8],
     [/alerj|glütensiz|çölyak/i, 'food_safety', 8],
     [/iade|telafi|garanti ver|taahhüt|beni arayın|geri arayın|işten çıkar|uyarmanızı|ikram bekliyorum|indirim kodu|yorumumu silerim|sizden (yemek|olsun)|bizden olsun/i, 'demand', 8],
   ];
@@ -639,6 +661,7 @@
       if (signals.spam) a.risks.spam = Math.max(a.risks.spam, 0.9);
       if (signals.specialPersonalData) a.risks.personal_data = Math.max(a.risks.personal_data, 0.92);
       boostScores(a, signals.normalized);
+      ctx.risk = riskGate(a);
       ctx.analysis = a;
       const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
       set('analyst', { status: 'done', output: a, notes: blockers.length ? ['Kesin risk: ' + blockers.map((k) => QPL.RISK_LABELS[k]).join(', ')] : [] });
@@ -762,6 +785,7 @@
       }
       for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
       if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
+      if (ctx.risk && ctx.risk.hold) { outcome = stricter(outcome, 'HOLD_AND_ALERT'); why.unshift('Kritik risk (' + ctx.risk.codes.join(', ') + '): sorumluya alarm · ' + ctx.risk.reviewers.join(', ')); }
       if (!fallback) outcome = 'BLOCKED';
       ctx.reasons = why;
 
@@ -770,7 +794,7 @@
         ctx.replyBody = body;
         ctx.reply = body.replace(/\[\[CHANNEL\]\]/g, biz.channel || 'iletişim kanalımız') + (biz.signature ? ' — ' + biz.signature : '');
       }
-      const outNode = { AUTO: 'auto', DRAFT_ONLY: 'draft', BLOCKED: 'blocked' }[outcome];
+      const outNode = { AUTO: 'auto', DRAFT_ONLY: 'draft', HOLD_AND_ALERT: 'draft', BLOCKED: 'blocked' }[outcome];
       set(outNode, { status: 'done', notes: why });
 
       // Bellek

@@ -125,7 +125,7 @@ global.fetch = async (url, opts) => {
   let mem = QPL.emptyMemory();
   for (const r of QPL.SAMPLE_REVIEWS) {
     const c = await QPL.runComposer({ review: r.text, stars: r.stars, settings: demo, memory: mem });
-    assert.ok(['AUTO', 'DRAFT_ONLY', 'BLOCKED'].includes(c.outcome), r.label);
+    assert.ok(['AUTO', 'DRAFT_ONLY', 'HOLD_AND_ALERT', 'BLOCKED'].includes(c.outcome), r.label);
     if (c.memory) mem = c.memory;
   }
   // 8) Haiku + Luna profili: Yazar Haiku 5.5 (orta), diğerleri Luna; Anthropic sistem istemi önbelleğe işaretli
@@ -147,7 +147,7 @@ global.fetch = async (url, opts) => {
   const tr = QPL.createBatchTransport({ apiKey: 'sk-or-test', settings: base, debounceMs: 20, pollMs: 5, onStatus: (m) => statusLog.push(m) });
   const sync = await QPL.runComposer({ review: QPL.SAMPLE_REVIEWS[2].text, stars: 4, settings: base, memory: QPL.emptyMemory(), apiKey: 'sk-or-test', profile: 'hybrid' });
   const runs = await Promise.all([0, 2, 3].map((i) => QPL.runComposer({ review: QPL.SAMPLE_REVIEWS[i].text, stars: QPL.SAMPLE_REVIEWS[i].stars, settings: base, memory: QPL.emptyMemory(), apiKey: 'sk-or-test', profile: 'hybrid', transport: tr })));
-  assert.ok(runs.every((c) => ['AUTO', 'DRAFT_ONLY', 'BLOCKED'].includes(c.outcome) && !c.error), 'batch boru hatları tamamlanmalı');
+  assert.ok(runs.every((c) => ['AUTO', 'DRAFT_ONLY', 'HOLD_AND_ALERT', 'BLOCKED'].includes(c.outcome) && !c.error), 'batch boru hatları tamamlanmalı');
   assert.ok(tr.stats.batches >= 2 && tr.stats.requests >= 6 && tr.stats.fallbacks === 0, 'istekler batch ile gitmeli');
   assert.ok(Object.values(batches).some((b) => b.model === 'anthropic/claude-haiku-5.5') && Object.values(batches).some((b) => b.model === 'openai/gpt-6-luna'), 'model başına ayrı batch');
   assert.ok(runs.every((c) => Object.values(c.nodes).every((n) => n.calls.every((k) => k.viaBatch))), 'tüm çağrılar batch');
@@ -178,6 +178,6 @@ global.fetch = async (url, opts) => {
   c = await QPL.runComposer({ review: QPL.SAMPLE_REVIEWS[0].text, stars: 2, settings: off, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   assert.strictEqual(c.outcome, 'AUTO', 'kurallar kapalıyken AUTO: ' + c.reasons.join(' | '));
   c = await QPL.runComposer({ review: 'Garson Ahmet cüzdanımdan para çaldı, hırsız çalıştırıyorlar.', stars: 1, settings: st, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
-  assert.strictEqual(c.outcome, 'DRAFT_ONLY', 'iftira taslak olmalı: ' + c.outcome);
+  assert.strictEqual(c.outcome, 'HOLD_AND_ALERT', 'suç isnadı beklet ve uyar olmalı: ' + c.outcome); assert.ok(c.risk.codes.includes('CRIME_ALLEGATION') && c.risk.reviewers.includes('LEGAL'));
   console.log('Taslak kuralı testi geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });

@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -88,6 +88,7 @@
     cur.cliches = [...new Set((cur.cliches || D.cliches).concat(D.cliches))];
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.food_safety) cur.business.draftRules.food_safety = clone(D.business.draftRules.food_safety);
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.demand) cur.business.draftRules.demand = clone(D.business.draftRules.demand);
+    if (cur.business && cur.business.draftRules && !cur.business.draftRules.safety_incident) cur.business.draftRules.safety_incident = clone(D.business.draftRules.safety_incident);
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
@@ -141,6 +142,7 @@
   const OUT = {
     AUTO: ['Otomatik yayınlanır', 'Yanıt bütün kilitlerden geçti.'],
     DRAFT_ONLY: ['Onay bekler', 'Taslak hazır; yayınlamadan önce işletme onaylar.'],
+    HOLD_AND_ALERT: ['Beklet ve uyar', 'Kritik risk: yanıt yayınlanmaz, ilgili sorumluya alarm gider; yalnızca kısa alındı taslağı hazırlandı.'],
     BLOCKED: ['Yanıt yazılmaz', 'Bu yorum riskli; işletmeye yalnızca uyarı gider.'],
   };
 
@@ -403,6 +405,7 @@
     return h('div', null,
       group('Sonuç', [
         h('div', { class: 'row', style: { padding: '16px 14px' } }, h('div', { class: 'lbl' }, h('div', { class: 'outcome o-' + c.outcome }, h('span', { class: 'dot' }), OUT[c.outcome][0]), h('small', null, OUT[c.outcome][1]))),
+        c.risk && c.risk.codes && c.risk.codes.length ? row('Risk kodları', h('div', null, c.risk.codes.join(', '), h('br'), h('span', { class: 'small muted' }, 'Sorumlu: ' + c.risk.reviewers.join(', ')))) : null,
         c.reply ? stackRow(c.outcome === 'AUTO' ? 'Yayınlanacak yanıt' : 'Taslak', h('div', null, h('div', { class: 'reply' }, c.reply), h('div', { class: 'hstack', style: { marginTop: '8px' } }, h('button', { class: 'btn', onclick: () => { if (navigator.clipboard) navigator.clipboard.writeText(c.reply); toast('Kopyalandı'); } }, 'Kopyala')))) : null,
         dec && dec.rationale ? stackRow('Karar Verici', h('div', null, h('div', null, dec.rationale), (dec.owner_notes || []).map((t) => h('div', { class: 'muted' }, t)), (dec.analysis_gaps || []).length ? h('div', { class: 'muted small' }, 'Analistin kaçırdığı: ' + dec.analysis_gaps.join(', ')) : null)) : null,
         c.analysis && c.analysis.draft_scores && c.outcome !== 'BLOCKED' ? stackRow('Taslak puanları (0–10)', h('div', { class: 'muted small' }, Object.entries(S.settings.business.draftRules).map(([k, r]) => {
