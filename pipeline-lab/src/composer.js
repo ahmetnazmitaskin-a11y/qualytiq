@@ -841,6 +841,8 @@
         const ans = fallback.candidate.sentences.filter((x) => x.acts.includes('answer') && (x.kb_ids || []).length);
         const answered = Math.max(ans.length, new Set(ans.flatMap((x) => x.kb_ids)).size);
         if (answered && answered >= (a.questions || []).length) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
+        // Bilgi bankasında cevabı olmayan soru özel kanala yönlendirildiyse yanıt güvenlidir; soru kuralı taslağa düşürmez
+        else if ((a.questions || []).length && fallback.candidate.sentences.some((x) => x.text.includes('[[CHANNEL]]'))) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
       }
       for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
       if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
