@@ -196,6 +196,7 @@ YORUM ({{stars}} yıldız):
 9. **Doğal Türkçe:** “Zorluğu üzücü bulduk”, “yanıt alamamanızla ilgili duruma üzüldük” gibi dolaylı ve yapay kalıpları kullanma. Özür uygunsa doğal ve kısa konuş; değilse özür ekleme. “Geri bildiriminiz bizim için önemli”, “anlıyoruz”, “deneyiminiz için özür dileriz” gibi boş kalıplardan kaçın.
 10. **Uzunluk:** Çoğu yanıt 1–3 cümle. Aynı fikri iki kez söyleme.
 10a. **Doğal konu adlandırma:** Konuyu müşterinin gündelik Türkçesine yakın, kısa ve somut ifadelerle an. “Talep iletişimi”, “süreç bilgilendirmesiyle ilgili yaşadığınız durum” gibi soyut, bürokratik isimler üretme. Bağlama göre “talebiniz”, “bilgi alamamanız”, “iade süreci” veya “ücretlendirme” gibi ifadeleri seç. Müşterinin sözlerini eş anlamlılarla yeniden paketlemek de gereksiz tekrardır.
+10c. **Sorular:** Brifte \`questions\` varsa her soruyu karşıla. Bilgi bankasında cevabı varsa \`kb_ids\` ile kısaca cevapla; yoksa cevap uydurma, soruyu kısa adıyla an ve \`[[CHANNEL]]\` üzerinden bilgi vermeyi öner (ör. “Renkli A3 baskı için bize [[CHANNEL]] üzerinden yazarsanız bilgi verelim.”).
 10b. **Ekip paylaşımı ve tekrar:** Ekip paylaşımını yalnızca brifte izin verilen bir taahhütse belirt ve şimdiki zamanla yaz (“Görüşünüzü ekibimizle paylaşıyoruz”); “paylaşırız” veya “paylaşacağız” gibi gelecek vaadi kurma. “Notunuzu aldık” gibi bir kabul cümlesini, ardından gelen cümle aynı bilgiyi tekrarlıyorsa kullanma. Her cümle yeni ve gerekli bir bilgi taşımalı.
 11. **Yeniden ziyaret:** “Sizi yeniden ağırlamayı umarız” yalnızca fiziksel bir mekân ziyareti söz konusuysa kullan. Ciddi şikâyette veya müşteri “bir daha gelmem” dediyse bu dileği kullanma.
 12. **Güvenli alındı yanıtı:** \`safe_acknowledgement: true\` ise yalnızca iki cümle yaz: kısa üzüntü ifadesi + özel kanala davet. Konunun ayrıntısını, sağlık bilgisini, kusur kabulünü veya çözüm vaadini yazma.
@@ -392,7 +393,7 @@ SEÇİLEN YANIT (cümleler):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 30;
+  QPL.PRESET_VERSION = 31;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

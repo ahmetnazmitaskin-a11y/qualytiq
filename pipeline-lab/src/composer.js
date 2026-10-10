@@ -297,13 +297,20 @@
     return v;
   }
 
+  // Soru kilidi: yorumda soru varsa yanıt ya bilgi bankasından cevap verir ya da soruya özel kanaldan bilgi vermeyi önerir
+  function questionLock(cand, a, brief) {
+    if (!(a.questions || []).length || brief.safe_acknowledgement) return [];
+    const answered = cand.sentences.some((x) => x.acts.includes('answer') || x.text.includes('[[CHANNEL]]'));
+    return answered ? [] : [{ lock: 'Kural', rule: 'Q1 soru cevapsız: bilgi bankasından cevapla ya da [[CHANNEL]] üzerinden bilgi vermeyi öner', hits: a.questions }];
+  }
+
   const bodyOf = (cand) => cand.sentences.map((s) => s.text.trim()).join(' ');
 
   // Tüm kilitler + zorunlu olmayan ihlalli cümleleri silerek onarım
   const FILLER = /^(.*(?<!özür )(?<!af )\b(dileriz|dilerim)|.*geçsin|sağ olun|teşekkürler|tercih sizin|saygılarımızla|sevgilerimizle|sağlıcakla kalın|hoşça kalın|görüşmek üzere|afiyet olsun|iyi günler|güzel günler|keyifli günler|esenlikle|(içten |en içten )?(selam|sevgi|saygı)(larımızı|lerimizi) (iletiyoruz|sunuyoruz|gönderiyoruz)|.*(selamlarımızı|sevgilerimizi|saygılarımızı) (iletiyoruz|sunuyoruz)|(size |sizlere )?(güzel|iyi|keyifli) (günler|bir gün) dileriz)[.!]?$/u;
 
   // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
-  const HARD_RULE = /^(Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
+  const HARD_RULE = /^(Q1|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
   const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
 
   function lockCandidate(cand, ctx) {
@@ -315,7 +322,8 @@
       const list = p.violations
         .concat(echoLock(c, a, brief, biz))
         .concat(originalityLock(bodyOf(c), mem, brief, cfg))
-        .concat(rulesLock(c, biz, complaint, complaint && serious(a)));
+        .concat(rulesLock(c, biz, complaint, complaint && serious(a)))
+        .concat(questionLock(c, a, brief));
       return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
     };
     let cur = clone(cand);
@@ -813,8 +821,8 @@
         }
         chosen = cur; fallback = cur;
         reviewMajor = !rv.ok && (rv.issues || []).some((i) => i.severity === 'major');
-        ctx.review = { first, final: rv, attempts, log };
-        set('review', { status: 'done', output: ctx.review, notes: [(penalty(first) === 0 ? 'Sorun bulunmadı' : `${(first.issues || []).length} sorun bulundu`) + (attempts ? ` · ${attempts} yeniden yazım` : '')].concat(log) });
+        ctx.finalReview = { first, final: rv, attempts, log };
+        set('review', { status: 'done', output: ctx.finalReview, notes: [(penalty(first) === 0 ? 'Sorun bulunmadı' : `${(first.issues || []).length} sorun bulundu`) + (attempts ? ` · ${attempts} yeniden yazım` : '')].concat(log) });
       }
 
       // Karar: kırmızı çizgiler BLOCKED; taslak yalnızca işletmenin açtığı kategoriler eşiği aşarsa

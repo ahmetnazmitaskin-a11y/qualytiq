@@ -191,7 +191,7 @@ global.fetch = async (url, opts) => {
   reviewBad = false;
   const labels = c.nodes.review.calls.map((k) => k.label);
   assert.deepStrictEqual(labels, ['Son Kontrol · 1. okuma', 'Yazar · son kontrol düzeltmesi 1', 'Kör Denetçi · son kontrol 1', 'Son Kontrol · 2. okuma'], labels.join(' | '));
-  assert.strictEqual(c.review.attempts, 1); assert.ok(c.review.final.ok);
+  assert.strictEqual(c.finalReview.attempts, 1); assert.ok(c.finalReview.final.ok);
   assert.ok(!c.reasons.includes('Son Kontrol ciddi bir sorun buldu'));
   console.log('Son Kontrol testi geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });

@@ -20,7 +20,7 @@ const out = [];
       const c = await Q.runComposer({ review: r.review, stars: r.stars, settings: s, memory: Q.emptyMemory(), apiKey: process.env.OPENROUTER_API_KEY, profile: 'luna' });
       if (c.error) throw new Error(c.error);
       out.push({ id, stars: r.stars, review: r.review, outcome: c.outcome, reply: c.reply || '', reasons: c.reasons, scores: c.analysis && c.analysis.draft_scores, sec: Math.round((Date.now() - t0) / 1000), cost: c.totalCost, calls: c.calls,
-        finalReview: c.review ? { attempts: c.review.attempts, first: c.review.first, final: c.review.final, log: c.review.log } : null,
+        finalReview: c.finalReview ? { attempts: c.finalReview.attempts, first: c.finalReview.first, final: c.finalReview.final, log: c.finalReview.log } : null,
         audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale });
     } catch (e) { out.push({ id, stars: r.stars, review: r.review, error: e.message }); }
   };
