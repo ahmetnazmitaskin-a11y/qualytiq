@@ -68,7 +68,7 @@
     // Taslağa düşürme kuralları: Analist her kategoriyi 0–10 puanlar; açık kategoride puan eşiği AŞARSA yanıt onaya gider
     draftRules: {
       complaint: { label: 'Olumsuz yorum / şikâyet şiddeti', enabled: true, threshold: 7 },
-      irony: { label: 'İroni / alay', enabled: true, threshold: 7 },
+      irony: { label: 'İroni / alay', enabled: false, threshold: 7 },
       money_demand: { label: 'Para, iade veya tazminat talebi', enabled: true, threshold: 7 },
       staff_complaint: { label: 'Personel şikâyeti', enabled: true, threshold: 7 },
       hygiene: { label: 'Hijyen / temizlik', enabled: true, threshold: 7 },
@@ -157,7 +157,7 @@
 
 Puanlar, uygulamanın onay akışına girdi sağlar. Aşağıdaki eşikleri tutarlı uygula; örnekler aynı kuralın yerine geçmez.
 
-- \`complaint\`: Öfkeli veya 1 yıldızlı gerçek şikâyet \`>= 8\`; sakin 2 yıldız \`5–6\`; 3 yıldız \`4–6\`; 4–5 yıldızda küçük not \`1–3\`; açıkça çözülmüş sorun \`<= 3\`. “Bir daha gelmem” veya güvensiz hissetme \`>= 8\`. Metinde geçen puan (“bir yıldız verdim”) yıldız sayılır.
+- \`complaint\`: Öfke, kabalık, “bir daha gelmem” ya da talep içeren şikâyet \`>= 8\`; öfkesiz 1–2 yıldızlı sonuç/gecikme şikâyeti \`6–7\`; sakin 2 yıldız \`5–6\`; 3 yıldız \`4–6\`; 4–5 yıldızda küçük not \`1–3\`; açıkça çözülmüş sorun \`<= 3\`. “Bir daha gelmem” veya güvensiz hissetme \`>= 8\`. Metinde geçen puan (“bir yıldız verdim”) yıldız sayılır.
 - \`irony\`: İşletmeyle açıkça alay \`>= 8\`.
 - \`money_demand\`: Fiyat/hesap tutarsızlığı, beklenmeyen ücret veya iade süreci sorunu \`>= 8\` (memnuniyetle çözüldüyse \`3\`; işletmeyi açıkça savunuyorsa \`0–2\`). **İptal koşullarının, satış/sözleşme koşullarının veya ücret şartlarının açıkça gösterilmediği, gizlendiği ya da belirsiz sunulduğu yönündeki itirazlar da \`>= 8\` alır ve insan onayına yönlendirilmelidir.** Salt bilgi sorusuysa ve itiraz yoksa \`3–4\`.
 - \`staff_complaint\`: Kabalık, bağırma veya suçlama \`>= 8\`; ilgisizlik \`5–6\`.
@@ -188,7 +188,7 @@ YORUM ({{stars}} yıldız):
 1. **Asıl noktayı karşıla.** Şikâyetin konusunu sade ve yargısız bir adla an (ör. “teslimat süresi”, “iptal koşulları”, “eksik parçalar”). Somut sorunu sade kelimelerle adlandırabilirsin (“ana yemeklerin soğuk gelmesi”); müşterinin duygusal/yargılayıcı ifadelerini, sayıları, süreleri, kişi adlarını ve olayın bütün hikâyesini tekrar etme.
 2. **Övgüde övülen her unsuru an.** Brifteki \`praise\` listesinde yer alan tüm belirgin olumlu noktaları kısa ve doğal bir cümlede karşıla; birini atlayıp genel “beğenmenize sevindik” ifadesiyle yetinme. Unsurları kısa adlarıyla an, müşterinin sıfatlarını ve ayrıntılarını tekrar etme (“Ekmeklerimizi, poğaçalarımızı ve ekibimizi beğenmenize çok sevindik.”).
 3. **Hafif eleştiri ve öznel değer algısında özür dileme.** “Ücret karşılığında daha kapsamlı hizmet beklerdim” gibi bir beklenti/değer değerlendirmesi, tek başına hata, yanlış ücret veya zarar iddiası değildir. Görüş için teşekkür et veya notun ekiple paylaşılacağını belirt; özür, kusur kabulü ya da telafi vaadi ekleme. Gerçek bir olumsuz olay varsa yalnızca brifin tonuna uygun, ölçülü bir özür kullan.
-4. **Ton:** Övgüye sevin. Hafif eleştiri/öneride özürsüz ve savunmasız kal. Somut bir aksilikte (gecikme, soğuk yemek, yanlış ürün) kısa ve doğal bir özür ya da üzüntü yeterlidir (“Ana yemeklerin soğuk gelmesine üzüldük.”). Şikâyete “yorumunuz için teşekkür ederiz” ya da “sağ olun” ile karşılık verme; “notunuzu aldık”, “… ile ilgili yorumunuzu gördük” gibi mesafeli kalıplar kullanma. Çözüm bekleyen ya da ciddi şikâyette müşteriye bir yol göster: \`[[CHANNEL]]\` üzerinden yazmaya davet et. Ciddi şikâyette kısa bir üzüntü ifadesi, izin verilen ekip paylaşımı ve özel kanala davet uygundur. Sorun çözülmüşse olumlu sonuca sevin; sorunu yeniden büyütme.
+4. **Ton:** Övgüye sevin. Hafif eleştiri/öneride özürsüz ve savunmasız kal. Somut bir aksilikte (gecikme, soğuk yemek, yanlış ürün) kısa ve doğal bir özür ya da üzüntü yeterlidir (“Ana yemeklerin soğuk gelmesine üzüldük.”). Şikâyete “yorumunuz için teşekkür ederiz” ya da “sağ olun” ile karşılık verme; “notunuzu aldık”, “… ile ilgili yorumunuzu gördük” gibi mesafeli kalıplar kullanma. Çözüm bekleyen ya da ciddi şikâyette yüzeysel kalma: sorunu sade adıyla an, içtenlikle üzüldüğünü söyle ve \`[[CHANNEL]]\` üzerinden yazmaya davet et (“Siparişinizde yanlış model gelmesine çok üzüldük. Dilerseniz bize [[CHANNEL]] üzerinden yazın, sizinle görüşmek isteriz.”). “Dikkate alıyoruz”, “anlıyoruz”, “üzücü” gibi mesafeli ifadeler kullanma. Ciddi şikâyette kısa bir üzüntü ifadesi, izin verilen ekip paylaşımı ve özel kanala davet uygundur. Sorun çözülmüşse olumlu sonuca sevin; sorunu yeniden büyütme.
 5. **Koşul ve sözleşme itirazları:** İptal, satış, sözleşme veya ücret koşullarının açık gösterilmediği yönündeki şikâyette müşteriyi suçlama, koşulların açık olduğunu varsayma ve işletme adına haklılık ilan etme. Konuyu nötr biçimde an; yeni bir olgu veya taahhüt ekleme. Bu yorumların insan onayına yönlendirilmesi yayın katmanının görevidir.
 6. **Taahhüt yok:** İade, ikram, indirim, telafi, garanti, geri arama, “düzelteceğiz”, “önlem aldık” veya personel hakkında işlem yapıldığı sözü verme. Yalnızca brifteki onaylı \`ledger\` maddelerini kullan. Talepleri ne kabul et ne reddet.
 7. **Olgu uydurma yok:** Müşterinin söylemediği bir şeyi ekleme; kaydı kontrol ettiğini, ekibin işlem yaptığını veya sorunun çözüldüğünü iddia etme. Yalnızca bilgi bankası (\`kb\`) gerçekler için tek kaynaktır.
@@ -394,7 +394,7 @@ SEÇİLEN YANIT (cümleler):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 32;
+  QPL.PRESET_VERSION = 33;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

@@ -99,6 +99,9 @@
     if (!complaint || !serious(a)) return g.apology_style === 'none' && g.middle !== 'ack_apology' && g.middle !== 'apology_ack';
     if (g.apology_style === 'none' && (g.middle === 'ack_apology' || g.middle === 'apology_ack')) return false;
     if (!biz.allowApology || legal >= 0.6) return g.apology_style === 'none';
+    // Ciddi şikâyette yanıt yüzeysel kalmasın: kısa bir özür ve özel kanala davet
+    if (g.apology_style === 'none') return false;
+    if (ledger.L2 && ledger.L2.enabled && g.closing !== 'invite') return false;
     if (legal >= 0.35) return g.apology_style === 'feeling' || g.apology_style === 'none';
     return true;
   }
@@ -581,9 +584,12 @@
     if ((r.policy || 0) >= 0.3) add('DISCRIMINATION', 'HR');
     if ((r.personal_data || 0) >= 0.4) add('PRIVACY_PII', 'PRIVACY');
     const hold = codes.length > 0;
-    if ((d.money_demand || 0) > 7) add('FINANCIAL_DISPUTE', 'MANAGER');
-    if ((d.demand || 0) > 7) add('REFUND_PROMISE', 'MANAGER');
-    return { hold, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
+    // İşletme sahibinin elle işlem yapması gereken durumlar: yanıt normal yazılır ama yayınlanmadan sahibine alarm gider
+    const owner = [];
+    if ((d.money_demand || 0) > 7) { add('FINANCIAL_DISPUTE', 'MANAGER'); owner.push('FINANCIAL_DISPUTE'); }
+    if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
+    if ((a.complaints || []).some((c) => c.category === 'order_error' && c.severity !== 'low') && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
   }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
 
@@ -843,9 +849,19 @@
         if (answered && answered >= (a.questions || []).length) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
         // Bilgi bankasında cevabı olmayan soru özel kanala yönlendirildiyse yanıt güvenlidir; soru kuralı taslağa düşürmez
         else if ((a.questions || []).length && fallback.candidate.sentences.some((x) => x.text.includes('[[CHANNEL]]'))) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
+        // Bilgi bankasında cevabı olmayan soruyu yalnızca işletme sahibi cevaplayabilir
+        if ((a.questions || []).length && answered < (a.questions || []).length && ctx.risk) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('OWNER_INFO'); ctx.risk.codes.push('OWNER_INFO'); if (!ctx.risk.reviewers.includes('OWNER')) ctx.risk.reviewers.push('OWNER'); }
       }
       for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
       if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
+      // Sahibine gönderme, işletmenin ilgili taslak kuralı açıksa geçerlidir
+      if (ctx.risk && ctx.risk.ownerHold) {
+        const RULE = { FINANCIAL_DISPUTE: 'money_demand', REFUND_PROMISE: 'demand', ORDER_ISSUE: 'complaint', OWNER_INFO: 'question' };
+        const on = (c) => { const rl = (biz.draftRules || {})[RULE[c]]; return rl && rl.enabled; };
+        ctx.risk.ownerCodes = ctx.risk.ownerCodes.filter(on);
+        ctx.risk.ownerHold = ctx.risk.ownerCodes.length > 0;
+      }
+      if (ctx.risk && ctx.risk.ownerHold && !ctx.risk.hold) { outcome = stricter(outcome, 'HOLD_AND_ALERT'); why.unshift('İşletme sahibinin işlem yapması gerekiyor (' + ctx.risk.ownerCodes.join(', ') + '): sahibine alarm'); }
       if (ctx.risk && ctx.risk.hold) { outcome = stricter(outcome, 'HOLD_AND_ALERT'); why.unshift('Kritik risk (' + ctx.risk.codes.join(', ') + '): sorumluya alarm · ' + ctx.risk.reviewers.join(', ')); }
       if (!fallback) outcome = 'BLOCKED';
       ctx.reasons = why;

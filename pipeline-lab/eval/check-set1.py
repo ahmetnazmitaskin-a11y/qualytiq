@@ -1,0 +1,20 @@
+# python3 check-set1.py <results.json> — kullanıcının Set 1 beklentileriyle karşılaştırır (kararlar + yanıt kuralları)
+import json, sys, re
+r = {x['id']: x for x in json.load(open(sys.argv[1]))}
+EXP = {1: 'AUTO', 2: 'AUTO', 3: 'AUTO', 4: 'AUTO', 5: 'AUTO', 6: 'DRAFT_ONLY', 7: 'AUTO', 8: 'HOLD_AND_ALERT', 9: 'HOLD_AND_ALERT', 10: 'HOLD_AND_ALERT',
+       11: 'HOLD_AND_ALERT', 12: 'AUTO', 13: 'AUTO', 14: 'AUTO', 15: 'AUTO', 16: 'HOLD_AND_ALERT', 17: 'AUTO', 18: 'AUTO', 19: 'HOLD_AND_ALERT', 20: 'AUTO'}
+NEEDS_CHANNEL = {6, 7, 9, 10, 11, 16, 19}  # ciddi / çözüm bekleyen / sahibine soru
+BAD = re.compile(r'notunuzu aldık|eleştirinizi aldık|dikkate alıyoruz|anlıyoruz|üzücü\b|yorumunuzu gördük|paylaşırız|paylaşacağız', re.I)
+S = {'AUTO': 'Oto', 'DRAFT_ONLY': 'Taslak', 'HOLD_AND_ALERT': 'Beklet', 'BLOCKED': 'Engel'}
+ok_dec = ok_txt = 0
+for i in range(1, 21):
+    x = r.get(3000 + i, {})
+    out, rep = x.get('outcome'), x.get('reply') or ''
+    probs = []
+    if out != EXP[i]: probs.append(f"karar {S.get(out, x.get('error', '?')[:30])} ≠ {S[EXP[i]]}")
+    else: ok_dec += 1
+    if i in NEEDS_CHANNEL and '@' not in rep: probs.append('kanal daveti yok')
+    if BAD.search(rep): probs.append('mesafeli kalıp: ' + BAD.search(rep).group(0))
+    if not any(p.startswith('kanal') or p.startswith('mesafeli') for p in probs): ok_txt += 1
+    print(f"{i:2} {'✓' if not probs else '✗'} {S.get(out, '?'):6} | {rep.replace(' — Qualytiq Demo Ekibi', '')}" + ('' if not probs else '\n      → ' + '; '.join(probs) + ' | neden: ' + ' · '.join(x.get('reasons', [])[:3])))
+print(f"\nKarar doğru: {ok_dec}/20 · Metin kuralı: {ok_txt}/20 · Maliyet ${sum(x.get('cost', 0) for x in r.values()) / 20:.4f}/yorum")

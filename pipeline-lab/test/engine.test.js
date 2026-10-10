@@ -73,7 +73,7 @@ global.fetch = async (url, opts) => {
   assert.ok(requests.every((r) => r.body.model === 'openai/gpt-6-luna' && r.body.response_format.json_schema.strict));
   assert.ok(requests.every((r) => r.body.reasoning && r.body.reasoning.effort === 'high'), 'OpenRouter düşünme seviyesi');
   assert.strictEqual(requests[0].headers.Authorization, 'Bearer sk-test');
-  assert.strictEqual(ctx.outcome, 'DRAFT_ONLY', 'kötü yorum taslak olmalı');
+  assert.strictEqual(ctx.outcome, 'HOLD_AND_ALERT', 'iade talebi işletme sahibine gitmeli'); assert.ok(ctx.risk.ownerCodes.includes('REFUND_PROMISE'));
   assert.ok(ctx.cleanChoice, 'temiz aday seçilmeli: ' + JSON.stringify(ctx.reports.map((r) => r.violations)));
   assert.ok(ctx.reply.includes('iletisim@lezzetduragi.com') && ctx.reply.endsWith('— Lezzet Durağı Ekibi'), 'kanal ve imza kodla eklenmeli');
   assert.ok(!/1 saat|soğuk|Mehmet|kaba/i.test(ctx.reply), 'yankı yok');

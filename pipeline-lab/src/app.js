@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -89,6 +89,7 @@
     cur.cliches = [...new Set((cur.cliches || D.cliches).concat(D.cliches))];
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.food_safety) cur.business.draftRules.food_safety = clone(D.business.draftRules.food_safety);
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.demand) cur.business.draftRules.demand = clone(D.business.draftRules.demand);
+    if (cur.business && cur.business.draftRules && cur.business.draftRules.irony && LS.get('qpl.presetVersion', 0) < 33) cur.business.draftRules.irony.enabled = false;
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.safety_incident) cur.business.draftRules.safety_incident = clone(D.business.draftRules.safety_incident);
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
@@ -707,7 +708,7 @@
     const card = (g) => h('div', { class: 'lab-card' },
       h('div', { class: 'small muted' }, `Set ${g.set} · ` + (g.stars ? g.stars + '★ · ' : '') + (g.kind || 'kendi yorumu')),
       h('div', { class: 'lab-review' }, g.review),
-      g.runs.slice().sort((a, b) => b.run - a.run).map(replyBlock));
+      (L.showOld ? g.runs.slice().sort((a, b) => b.run - a.run) : [latest(g)]).map(replyBlock));
     const paste = h('textarea', { rows: 3, placeholder: 'Kendi yorumlarınız (isteğe bağlı): her satıra bir yorum; puan için 4 | yorum', disabled: L.running, oninput: (e) => (L.paste = e.target.value) });
     paste.value = L.paste;
     const fileIn = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: (e) => e.target.files[0] && labImport(e.target.files[0]) });
@@ -737,6 +738,7 @@
       h('div', { class: 'hstack between', style: { margin: '6px 0 10px', flexWrap: 'wrap', gap: '8px' } },
         h('div', { class: 'hstack', style: { gap: '8px', flexWrap: 'wrap' } },
           select([['all', 'Tüm setler']].concat(sets.map((n) => [String(n), `Set ${n} · ${new Set(setItems(n).map((x) => x.review)).size} yorum · ${setRuns(n).length} tur`])), String(L.sel), (v) => { L.sel = v === 'all' ? 'all' : +v; render(); }),
+          h('label', { class: 'small hstack', style: { gap: '6px' } }, toggle(!!L.showOld, (v) => { L.showOld = v; render(); }), 'Önceki turları göster'),
           seg([['all', 'Tümü'], ['todo', 'Değerlendirilmemiş'], ['up', 'Beğenilen'], ['down', 'Beğenilmeyen']], L.filter, (v) => { L.filter = v; render(); })),
         h('div', { class: 'hstack', style: { gap: '6px', flexWrap: 'wrap' } },
           fileIn,
