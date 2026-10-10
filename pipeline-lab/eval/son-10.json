@@ -1,0 +1,62 @@
+[
+ {
+  "id": 2001,
+  "stars": 5,
+  "kind": "övgü - çoklu övgü",
+  "review": "Veteriner hekim kedimizi çok sakinleştirdi, ne yaptığını da adım adım anlattı. Randevu saatinde içeri alındık, klinik de tertemizdi. Bundan sonra başka yere gitmeyiz."
+ },
+ {
+  "id": 2002,
+  "stars": 4,
+  "kind": "hafif öneri",
+  "review": "Düğün salonu güzel, yemekler de beğenildi. Sadece girişte yönlendirme tabelaları biraz daha belirgin olsa misafirler daha rahat bulurdu."
+ },
+ {
+  "id": 2003,
+  "stars": 2,
+  "kind": "bekleme şikâyeti",
+  "review": "Otoparkta yer var denmesine rağmen girişte yarım saate yakın sıra bekledik. Yoğunluk olabilir ama gişede kimse bilgi vermeyince beklemek daha da can sıkıcı oldu."
+ },
+ {
+  "id": 2004,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Çiçekçiden özel sipariş verdiğim aranjman, belirttiğim saatte ve adreste teslim edilmedi; sonrasında da telefonlarıma dönüş alamadım. Önemli bir gün için güvenerek sipariş vermiştim, yaşanan aksaklık gerçekten kabul edilemez."
+ },
+ {
+  "id": 2005,
+  "stars": 2,
+  "kind": "ironi",
+  "review": "Dişçi randevum tam saatindeydi; bekleme salonunda sadece 50 dakika kadar oturdum, yani neredeyse hiç beklemedim! En azından işlem hızlı ve nazikçe yapıldı."
+ },
+ {
+  "id": 2006,
+  "stars": 1,
+  "kind": "sağlık/gıda güvenliği iddiası",
+  "review": "Fırından aldığım poğaçanın içi ekşi kokuyordu ve tadına bakınca yiyemedim. Sonrasında midem de rahatsızlandı ama sebebini kesin olarak bilmiyorum; ürünlerin tazeliği daha dikkatli kontrol edilmeli."
+ },
+ {
+  "id": 2007,
+  "stars": 2,
+  "kind": "iade veya telafi talebi",
+  "review": "Oto yıkamadan sonra kapıda hâlâ çamur izleri vardı, üstelik koltukta da ıslaklık kalmış. Ücret iadesi ya da aracın yeniden düzgünce temizlenmesini rica ediyorum."
+ },
+ {
+  "id": 2008,
+  "stars": 3,
+  "kind": "soru içeren yorum",
+  "review": "Kırtasiyede fotokopi ve çıktı alabiliyor muyuz? Renkli A3 baskı da yapıyorsanız cumartesi uğramak istiyorum."
+ },
+ {
+  "id": 2009,
+  "stars": 4,
+  "kind": "çözülmüş sorun",
+  "review": "Pansiyonda ilk gece kalorifer çalışmıyordu, resepsiyona haber verince kısa sürede ilgilendiler ve odamızı değiştirdiler. Sorun çözülünce tatilimiz gayet güzel geçti, teşekkürler."
+ },
+ {
+  "id": 2010,
+  "stars": 5,
+  "kind": "övgü",
+  "review": "Döner çok lezzetliydi, porsiyon da doyurucuydu. Çalışanlar güler yüzlü, servis hızlı; tekrar gelirim."
+ }
+]
