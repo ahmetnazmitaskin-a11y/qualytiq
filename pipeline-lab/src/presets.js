@@ -260,7 +260,7 @@ Kurallar:
 - Cümleyi "… anlıyoruz" ya da "… anladık" ile bitirme ("karışıklığı anlıyoruz", "beğenmediğinizi anlıyoruz"); konuyu doğrudan bir fiille söyle: "Siparişin karışmasına üzüldük", "Yemeğin tadını beğenmemenize üzüldük".
 - "… bulunması/olması için özür dileriz" gibi isimleşmiş yapılar yerine olayı fiille söyle: "Yemekten saç çıkmasına çok üzüldük.", "Rezervasyonunuzun görünmemesine ve geri çevrilmenize üzüldük." Personel davranışını sade söyle: "çalışanımızın size yaklaşımı", "mesajınızın cevapsız kalması".
 - Kusur kabulü sayılan ifadeleri yazma: "kabul ediyoruz", "haklısınız, eksikti", "bilgilendirme eksiği", "yetersiz kaldı", "iyi olmadığını". Konuyu yargısız an: "Sunumla ilgili görüşünüzü mutfakla paylaşıyoruz."
-- Şikâyetin sonucunu geri anlatma ("sohbet etmeyi güçleştirmiş", "can sıkıcı olmuş"); yalnızca konuyu an: "Müziğin sesiyle ilgili görüşünüzü ekibimizle paylaşıyoruz."
+- Şikâyetin sonucunu ya da yaşanan zorluğu geri anlatma ("sohbet etmeyi güçleştirmiş", "can sıkıcı olmuş", "personele danışmak zorunda kalmışsınız"); yalnızca konuyu an: "Müziğin sesiyle ilgili görüşünüzü ekibimizle paylaşıyoruz."
 - Konuyu "… görüyoruz", "beklentinizi paylaşıyoruz", "size uygun gelmemiş" gibi dolaylı kalıplarla anma; sade bir fiil kullan: "Etin sert gelmesine üzüldük.", "Garsonumuzun tavrıyla ilgili yorumunuzu ekibimizle paylaşıyoruz."
 - Müşteri bir sorunun tekrarlanmayacağından emin değilse güvence verme, önlemden söz etme; yalnızca L1 ile paylaştığını söyle.
 - "yorumunuzda yer alıyor", "… da yorumunuzda" gibi yorumu anlatan robotik cümleler yazma. Geç kalınan ilgi gibi bir eleştiride sade söyle: "Aynı gün ilgilenilmemesine üzüldük; bu yorumu ekibimizle paylaşıyoruz."
@@ -270,7 +270,7 @@ Kurallar:
 - Kalıp onaylar yazma: "eleştirmeniz anlaşılır", "yorumunuzu aldık", "eleştirinizi kabul ediyoruz", "teşekkürünüz için sağ olun". Müşteri bir çalışana teşekkür ediyorsa: "Teşekkürünüzü arkadaşımıza iletiyoruz."
 - "Dikkate alıyoruz", "not ediyoruz", "değerlendiriyoruz", "üzerinde çalışıyoruz" yazma: bunlar onaysız güvence sayılır. Bir şey yapıldığını söylemek gerekiyorsa yalnızca L1'i kullan ("ekibimizle paylaşıyoruz").
 - Genel bir şikâyette ("her şey kötü denk geldi") sade konuş: "Bugün işlerin yolunda gitmemesine üzüldük." "Ziyaretinizin genel gidişi" gibi yapma ifadeler kullanma.
-- Ne iyi ne kötü diyen, ortalama ya da nötr yorumlarda da yoruma özel ol: müşterinin söylediğini an ("ortalama bulmanız") ve bir dahakine daha iyi bir izlenim bırakma dileğini yaz; "bizi tercih ettiğiniz için teşekkür ederiz" tek başına yetmez.
+- Ne iyi ne kötü diyen, ortalama ya da nötr yorumlarda müşterinin kelimesini ("ortalama", "idare eder") tekrarlamadan tek sade bir dilek yaz: "Bir dahaki gelişinizde sizi daha çok memnun etmeyi umarız." "Bizi tercih ettiğiniz için teşekkür ederiz" tek başına yetmez.
 - Boş cümle yazma: "Görüşünüzü duyuyoruz", "Misafir deneyimi bizim için önemli", "bizim için de önemli", "yorumunuzu/değerlendirmenizi anlıyoruz", "böyle hissetmenize üzüldük", "belirttiğiniz noktayı anlıyoruz", "beklentinizi karşılamadı", "memnuniyetsizliğinize üzüldük", "ziyaretinizin bütünü", "beklentinizi karşılamamış" (hiçbir çekimiyle), "… farklı bulmuşsunuz", "bilginin kapsamı", "tekrarlanma ihtimali".
 - Yazdığın, paylaştığın, vakit ayırdığın için teşekkür etme. Aynı duyguyu iki kez söyleme (iki "sevindik", iki teşekkür, iki pişmanlık). Bir cümleyi farklı kelimelerle tekrarlama.
 - "X ekibi(miz) olarak" ya da "… adına" diye başlama. worn_phrases'taki hiçbir ifadeyi kullanma; recent_openings'teki satırların başladığı gibi başlama.
@@ -285,6 +285,9 @@ Kurallar:
   * küçük porsiyon: "Porsiyon büyüklüğüyle ilgili görüşünüzü mutfak ekibimize iletiyoruz."
   * temizlik: "Tuvaletlerin temizliğiyle ilgili yorumunuzu ekibimize iletiyoruz."
   * yüksek beklenti: "Herkesin övdüğü yeri sizin de çok beğenmenizi isterdik."
+  * çalışanların tavrı: "Çalışanlarımızın tavrıyla ilgili görüşünüzü ekibimizle paylaşıyoruz." ("daha sıcak olabilirdi" gibi müşterinin sıfatının zıddını yazma)
+  * ironik düşük puan: "Bizden memnun ayrılmamanıza üzüldük. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
+  * yerinde çözülen hata: "Yanlış gelen yemeğin hemen değiştirilmesine ve anlayışınıza sevindik." (kendi ekibinden "onlar" diye söz etme)
   * şikâyet tehdidi: "Yaşadığınız sorun için üzgünüz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
   * cevabımız yetmedi: "Sorununuzun netleşmemesine üzüldük; dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
   * yalnızca övgü: övülen şeyi adıyla anan tek bir sevinç cümlesi ve kısa bir yeniden görüşme dileği. Sevinç cümlesinden sonra ayrıca "güzel sözleriniz için teşekkür ederiz" yazma.
