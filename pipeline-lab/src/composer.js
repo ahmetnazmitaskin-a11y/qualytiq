@@ -322,7 +322,7 @@
       const filler = FILLER.test(t) && t.split(' ').length <= 8 && !sn.acts.includes('ledger');
       const dup = keep.some((k) => jaccard(charGrams(k.text, 3), charGrams(sn.text, 3)) >= 0.6);
       // Aynı övgüye ikinci teşekkür ("... sevindirdi." + "Güzel sözleriniz için teşekkür ederiz.")
-      const thanksAgain = !complaint && keep.some((k) => /sevin|mutlu et/.test(lowerL(k.text, 'tr'))) && /(söz|yorum|değerlendirme|takdir|ilgi|paylaş|tercih|ziyaret)\p{L}*\s.*(teşekkür|sağ ol)/u.test(t);
+      const thanksAgain = !complaint && keep.some((k) => /sevin|mutlu et/.test(lowerL(k.text, 'tr'))) && /(söz|yorum|değerlendirme|takdir|ilgi|paylaş|tercih|ziyaret|tavsiye)\p{L}*\s.*(teşekkür|sağ ol)/u.test(t);
       const floor = thanksAgain ? 1 : Math.min(2, biz.minSentences);
       if ((filler || dup || thanksAgain) && cur.sentences.length - deleted.length > floor) deleted.push(sn.text);
       else keep.push(sn);
@@ -579,7 +579,7 @@
     [/beklediğimden (çok )?(daha )?yüksek|kampanya (bit|geçerli değil)|kampanya.*(kasada (öğren|söyle)|sadece belirli|geçerli olmadığını|bittiğini)/i, 'money_demand', 8],
     [/çalışanların orada olduğunu unut|garson.*(umursamaz|ilgisiz|görmezden)/i, 'staff_complaint', 8],
     [/(1|bir) yıldız (bile )?ver(e|me)miyorum|fotoğraflarda daha temiz/i, 'irony', 8],
-    [/menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],
+    [/fiyat.*(farklı söylendi|farklı söylen|aynı değildi)|menüde (yazandan|gördüğümüz|fiyat)|hesap(ta|la)? .*(farklı|fark)|ayrıca ücret|beklemediğimiz.*ücret/i, 'money_demand', 8],
     [/çiğ geldi|pişmemiş|alerj.*(rağmen|çıktı)|vegan.*(rağmen|süt)|saç (teli|çıktı)|taş çıktı|kokusu.*(farklı|gariplik)|son kullanma|midem|rahatsızlandım/i, 'food_safety', 8],
     [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke)|kullanılmış gibi/i, 'food_safety', 6],
     [/taze (görünmüyordu|değildi|görünmüyor)|bayat/i, 'food_safety', 6],
