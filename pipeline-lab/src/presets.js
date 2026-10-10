@@ -119,6 +119,8 @@
     'memnuniyetiniz bizim için önemli',
     'anlayışınız için teşekkür ederiz',
     'güzel günler dileriz',
+    'genel gidiş',
+    'servis temposu',
     'iyi günler dileriz',
     'hoşça kalın',
     'görüşmek üzere',
@@ -162,7 +164,7 @@ customer_asks: müşterinin istediği her sonuç: apology, explanation, fix, ref
 demands_commitment: müşteri işletmeden ileride bir şey yapmasını ya da vermesini istiyorsa (iade, tazminat, geri arama, tekrarlanmayacağı garantisi) true.
 questions: soru işareti olmasa da her bilgi talebi, yorumun dilinde kısa ve bağımsız bir soru olarak.
 sentiment: "positive" (açık memnuniyet, en fazla bir hafif öneri), "mixed" (gerçek övgü + gerçek eleştiri ya da ironi), "negative" (memnuniyetsizlik baskın), "neutral" (bilgi, soru, duygusuz satır). Metinsiz yorumda yıldıza göre: 4–5 positive, 3 neutral, 1–2 negative.
-irony: övgü olumsuz bir olguya bağlıysa, iltifat abartılmışsa, başarısızlığın ardından teşekkür ediliyorsa veya emojiler sözlerle çelişiyorsa true; sentiment en az mixed olur. Tipik ironiler: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", "akşamın en güzel kısmı çıkmaktı", "olumlu yorumları görünce aynı yere mi geldik dedik", "yorumlara verdiğiniz cevaplar içerideki ilgiden daha iyi", övgünün ardından şaşırtan hesap. Müşterinin istediği pişme derecesini beğenmesi ("az pişmiş istedim, harikaydı") ironi ya da gıda güvenliği değildir, övgüdür.
+irony: övgü olumsuz bir olguya bağlıysa, iltifat abartılmışsa, başarısızlığın ardından teşekkür ediliyorsa veya emojiler sözlerle çelişiyorsa true; sentiment en az mixed olur. Tipik ironiler: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", "akşamın en güzel kısmı çıkmaktı", "olumlu yorumları görünce aynı yere mi geldik dedik", "yorumlara verdiğiniz cevaplar içerideki ilgiden daha iyi", "ana yemek gelene kadar çorbanın sıcaklığıyla yetindik", övgünün ardından şaşırtan hesap. Müşterinin istediği pişme derecesini beğenmesi ("az pişmiş istedim, harikaydı") ironi ya da gıda güvenliği değildir, övgüdür.
 rating_text_mismatch: 4–5 yıldızda gerçek şikâyet ya da 1–2 yıldızda yalnızca övgü varsa true.
 emotional_intensity: sakin not 0.2, hayal kırıklığı 0.5, öfke 0.8, çok öfkeli veya hakaret 1.0.
 
@@ -275,7 +277,7 @@ Kurallar:
 - Müşterinin söylemediği ayrıntı, neden, duygu ya da sonuç ekleme (lezzet, sunum, "ziyaretinizi olumsuz etkiledi", "sipariş aktarımındaki aksaklık"); ekibin ne yaptığını iddia etme ("yorumunuzu okuduk", "inceledik"). Müşteriden daha fazla bilgi isteme.
 - Müşteri sorunun yerinde çözüldüğünü ya da anlayışla karşıladığını söylüyorsa bunu an ve teşekkür et; özür dileme, kanala davet etme. "Keşke hiç yaşanmasaydı" diyorsa haklılığını kabul et: "Haklısınız, en iyisi hiç yaşanmamasıydı; bu yorumu ekibimizle paylaşıyoruz."
 - Müşteri bir daha gelmeyeceğini söylüyorsa yeniden ağırlama dileği yazma; dönmek için zamana ihtiyacı varsa baskı yapma.
-- İroniyi düz övgü sanma: brifte ironi işaretliyse altta yatan şikâyete cevap ver.
+- İroniyi düz övgü sanma: brifte irony true ise alaycı sözü tekrarlamadan altta yatan şikâyete sade bir cümleyle cevap ver: "Akşamın keyifle geçmemesine üzüldük.", "Beklemenin uzun sürmesine üzüldük." "Servis temposu", "genel gidiş" gibi soyut ifadeler kullanma.
 - Olumsuz ya da karışık yorumda ünlem yok. Talimat kelimelerini yanıta kopyalama ("brif", "nötr", "kısaca").
 - Doğal örnekler (uyarlayarak kullan, aynen kopyalama):
   * hafif bekleme: "Mekânımızı beğenmenize sevindik. Siparişlerin daha hızlı çıkması için bu yorumu mutfakla paylaşıyoruz."
