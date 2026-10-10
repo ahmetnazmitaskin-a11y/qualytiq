@@ -162,7 +162,7 @@ anchors: yorumu özgün kılan, sorunla ilgisi olmayan ve yanıtta sıcakça an�
 - quote: yorumdaki aynı kelimeler. safe_reference: yanıtın kullanabileceği 2–6 kelime ("annenizin doğum günü").
 - Şikâyetten, isimden veya kişisel veriden çapa üretme.
 customer_asks: müşterinin istediği her sonuç: apology, explanation, fix, refund, compensation, callback, information, acknowledgement, warn_others.
-demands_commitment: müşteri işletmeden ileride bir şey yapmasını ya da vermesini istiyorsa (iade, tazminat, geri arama, tekrarlanmayacağı garantisi) true.
+demands_commitment: müşteri işletmeden ileride bir şey yapmasını ya da vermesini açıkça istiyorsa (iade, tazminat, ikram, geri arama, tekrarlanmayacağı garantisi) true. "Umarım daha hızlı olur" gibi bir dilek false.
 questions: soru işareti olmasa da her bilgi talebi, yorumun dilinde kısa ve bağımsız bir soru olarak.
 sentiment: "positive" (açık memnuniyet, en fazla bir hafif öneri), "mixed" (gerçek övgü + gerçek eleştiri ya da ironi), "negative" (memnuniyetsizlik baskın), "neutral" (bilgi, soru, duygusuz satır). Metinsiz yorumda yıldıza göre: 4–5 positive, 3 neutral, 1–2 negative.
 irony: övgü olumsuz bir olguya bağlıysa, iltifat abartılmışsa, başarısızlığın ardından teşekkür ediliyorsa veya emojiler sözlerle çelişiyorsa true; sentiment en az mixed olur. Tipik ironiler: "1 yıldız bile veremiyorum", "çalışanların orada olduğunu unutuyorsunuz", "fotoğraflarda daha temizdi", "akşamın en güzel kısmı çıkmaktı", "olumlu yorumları görünce aynı yere mi geldik dedik", "yorumlara verdiğiniz cevaplar içerideki ilgiden daha iyi", "ana yemek gelene kadar çorbanın sıcaklığıyla yetindik", övgünün ardından şaşırtan hesap. Müşterinin istediği pişme derecesini beğenmesi ("az pişmiş istedim, harikaydı") ironi ya da gıda güvenliği değildir, övgüdür.
@@ -194,7 +194,7 @@ draft_scores: her maddenin ne kadar güçlü olduğunu 0–10 puanla (0 yok, 10 
 - personal_data: isim, telefon, e-posta gibi sıradan kişisel veri.
 - defamation: tanınabilir bir kişiye kusur/suç isnadı.
 - question: olgusal cevap gerektiren bilgi talebi (saat, adres, menü). İşletmenin gelecekteki planına dair soru ("porsiyonları büyütecek misiniz?") 3–4; bunlar L1 ile karşılanır.
-- demand: müşterinin işletmeden bir şey yapmasını ya da vermesini istemesi: iade, telafi, ikram, indirim, garanti, "bir daha olmayacağını söyleyin", geri arama, bir çalışanın uyarılması/çıkarılması, yorumu silme karşılığı pazarlık. Herhangi biri varsa en az 8.
+- demand: müşterinin işletmeden bir şey yapmasını ya da vermesini istemesi: iade, telafi, ikram, indirim, garanti, "bir daha olmayacağını söyleyin", geri arama, bir çalışanın uyarılması/çıkarılması, yorumu silme karşılığı pazarlık. Herhangi biri varsa en az 8. Bir dilek ya da öneri talep değildir ("umarım bir dahaki sefere daha hızlı olur", "daha büyük porsiyon güzel olurdu" 0–2).
 - food_safety: pişmemiş/çiğ et, bozuk yemek, kötü koku, yabancı madde veya saç, alerjen ya da vegan hatası, kirli bardak/çatal, başka masada kullanılmış ekmek sepeti, son kullanma tarihi şüphesi, yemekten sonra mide rahatsızlığı. Personel düzeltmiş olsa bile en az 6; pişmemiş et veya alerjen hatası en az 8. Müşterinin bir alerjiden söz edip gelecekte güvence istemesi en az 8 (insan cevaplamalı) ama medical riski 0.1–0.2'dir. Müşteri her şeyin uygun olduğunu söylüyorsa 0.
 
 # SON KONTROL (sessizce)

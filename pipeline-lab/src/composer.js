@@ -753,6 +753,11 @@
       if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli'); }
       if (decision && decision.decision === 'DRAFT_ONLY') { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Karar Verici yanıtı zayıf buldu'); }
       ctx.draftHits = draftTriggers(a, biz);
+      // Sorular bilgi bankasından (kb_ids ile) cevaplandıysa "cevap gerektiren soru" kuralı tetiklenmez
+      if (fallback) {
+        const answered = fallback.candidate.sentences.filter((x) => x.acts.includes('answer') && (x.kb_ids || []).length).length;
+        if (answered && answered >= (a.questions || []).length) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
+      }
       for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
       if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
       if (!fallback) outcome = 'BLOCKED';
