@@ -51,7 +51,7 @@
   // 1) Yanıt Genomu
   // ===========================================================================
   const DIMS = {
-    opening: ['anchor_first', 'direct_topic', 'praise_bridge', 'feeling_first'],
+    opening: ['anchor_first', 'direct_topic', 'praise_bridge'],
     middle: ['ack_apology', 'apology_ack', 'ack_teamnote', 'ack_only'],
     closing: ['invite', 'hope', 'last_content'],
     sentences: [2, 3, 4, 5],
@@ -84,6 +84,7 @@
     const high = (a.complaints || []).some((c) => c.severity === 'high');
     const legal = (a.risks || {}).legal || 0;
     if (g.opening === 'anchor_first' && !(a.anchors || []).length) return false;
+    if (g.opening === 'anchor_first' && complaint) return false;
     if (g.opening === 'praise_bridge' && !(a.praise || []).length) return false;
     if (g.middle === 'ack_teamnote' && (!(ledger.L1 && ledger.L1.enabled) || !complaint || !serious(a))) return false;
     if (g.closing === 'hope' && (high || !(ledger.L5 && ledger.L5.enabled))) return false;

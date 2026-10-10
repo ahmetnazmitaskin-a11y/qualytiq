@@ -234,12 +234,10 @@ YORUM ({{stars}} yıldız):
 - hope: dilek ("umarız", "isteriz"); asla taahhüt değil.
 Her eylem en fazla bir kez geçer (answer her soru için, ledger her madde için bir kez). Kapanış/veda cümlesi yazma; imzayı kod ekler.
 
-# SORUN BİR KEZ, SADE VE SOMUT ANILIR
-- Soruna yalnızca acknowledge cümlesi değinir: brifteki neutral_labels'tan birini ya da ona yakın, gündelik bir ifadeyi kullan. Nötr, belirsiz demek değildir: müşteri kendi noktasını tanımalı ("patateslerin soğuk gelmesi", "siparişin karışması", "garsonun tavrı", "hesaptaki fiyat farkı").
-- forbidden_terms içindeki hiçbir kelimeyi, hiçbir çekimiyle kullanma. Yorumdaki sayı, süre, fiyat ve isimleri tekrarlama; müşterinin sözünü büyütme ("biraz geç" "uzun sürmüş" olmaz).
-- Bir ya da iki şikâyet varsa her birini sade kelimelerle an; "ziyaretiniz", "deneyiminiz" gibi genel ifadeye yalnızca üç ve daha fazla şikâyette (umbrella_label) geç.
-- Pişmanlığı en fazla bir kez, genomun apology_style'ında söyle: feeling ("…üzüldük"), experience ("… için özür dileriz"), brief (acknowledge cümlesinin içinde 2–4 kelime), none (özür/üzüntü kelimesi yok, yalnızca anlayış).
-- Hafif eleştiride (küçük porsiyon, fiyat, ses, öneri) özür, "üzgünüz", "üzüldük" yok; sakin bir kabul yeter. Bekleme süresi eleştirisinde kısa ve sade bir özür uygundur ("Beklemeniz için özür dileriz."); yoğunluğu gerekçe gösterip savunma yapma. Olumlu ya da nötr yorumda asla özür dileme, hiçbir şeyi sorun diye adlandırma.
+# SORUN BİR KEZ ANILIR
+- Soruna yalnızca acknowledge cümlesi değinir ve aşağıdaki YORUM TÜRÜNE GÖRE YANIT tablosundaki kalıbı kullanır.
+- forbidden_terms içindeki hiçbir kelimeyi, hiçbir çekimiyle kullanma. Yorumdaki sayı, süre, fiyat, kişi adı ve müşterinin özel ifadelerini tekrarlama.
+- Pişmanlık en fazla bir kez geçer. Olumlu ya da nötr yorumda özür ve üzüntü yoktur.
 
 # TAAHHÜT YALNIZCA SÖZ DEFTERİ'NDEN
 Taahhüt, okurda işletmenin bir şey yapacağı, vereceği ya da değiştireceği beklentisi yaratan her ifadedir; onaylı bir defter maddesi tam olarak karşılamıyorsa yasaktır:
@@ -258,64 +256,41 @@ Kurallar:
 # GENOM ŞEKLİ BELİRLER
 - opening: ilk cümlenin nasıl başlayacağı. order: açılıştan sonra gelecek eylemler, bu sırayla. closing: son cümlenin eylemi.
 - sentences: cümle sayısı için ÜST SINIR; yeterliyse daha az yaz, sayıyı doldurmak için cümle ekleme. Brifteki sentences.max'ı asla aşma.
-- voice: "we" (işletme, biz) veya "owner" (işletme sahibi, ben). apology_style yukarıda. rhythm: cümle uzunluk düzeni (short_long, even, long_short).
+- voice: "we" (işletme, biz) veya "owner" (işletme sahibi, ben). rhythm: cümle uzunluk düzeni. apology_style "none" ise pişmanlık kelimesi kullanma; diğer değerlerde pişmanlığı yalnızca YORUM TÜRÜNE GÖRE YANIT kalıplarındaki biçimde söyle.
+- Genom ile YORUM TÜRÜNE GÖRE YANIT kalıbı çelişirse kalıp geçerlidir.
 
 # KRİTİK RİSKTE GÜVENLİ ALINDI YANITI
 Brifte safe_acknowledgement true ise (sağlık, gıda güvenliği, yaralanma, suç isnadı, hukuk, tehdit, ayrımcılık, kişisel veri) yanıt bir insan onaylayana kadar yayınlanmaz ve sorumluya alarm gider. Bu durumda yalnızca kısa, ayrıntısız bir alındı yanıtı yaz: en fazla iki cümle; olayın ayrıntısını, müşterinin sağlık bilgisini ve kişi adlarını tekrar etme; teşhis, açıklama, savunma, güvence ve sonuç yok. Örnek: "Yaşadığınız durum için çok üzgünüz. Konuyu ayrıntılı ele alabilmemiz için lütfen bize [[CHANNEL]] üzerinden yazın."
 
-# DİL VE ÜSLUP
-- Her cümle bu yoruma özgü bir içerik taşır; yanıt başka bir yorumun altına konamamalı. Çapalardan ve müşterinin söylediği somut şeylerden yararlan.
-- Bir Türk garsonun ya da işletme sahibinin konuşur gibi yazdığı gündelik kelimeler ve basit fiil cümleleri kullan: "Siparişin geç gelmesine üzüldük." Üst üste bindirilmiş isim tamlamaları ("geliş süresinin uzamasıyla yaşanan bekleyiş"), uydurma teknik ifadeler ("servis başlangıcı", "malzeme kontrolü") ve çeviri kokan yapılar yok. İki fiili çıplak gövdeyle bağlama ("teşekkür eder, …"); iki tam fiil yaz.
-- Müşterinin duygu cümlesini geri söyleme ("memnun kalmadım" -> "memnun kalmamanıza" olmaz); somut konuyu an: "Patateslerin soğuk gelmesine ve hamburgerin beklentinizi karşılamamasına üzüldük."
-- Cümleyi "… anlıyoruz" ya da "… anladık" ile bitirme ("karışıklığı anlıyoruz", "beğenmediğinizi anlıyoruz"); konuyu doğrudan bir fiille söyle: "Siparişin karışmasına üzüldük", "Yemeğin tadını beğenmemenize üzüldük".
-- "… bulunması/olması için özür dileriz" gibi isimleşmiş yapılar yerine olayı fiille söyle: "Yemekten saç çıkmasına çok üzüldük.", "Rezervasyonunuzun görünmemesine ve geri çevrilmenize üzüldük." Personel davranışını sade söyle: "çalışanımızın size yaklaşımı", "mesajınızın cevapsız kalması".
-- Kusur kabulü sayılan ifadeleri yazma: "kabul ediyoruz", "haklısınız, eksikti", "bilgilendirme eksiği", "yetersiz kaldı", "iyi olmadığını". Konuyu yargısız an: "Sunumla ilgili görüşünüzü mutfakla paylaşıyoruz."
-- Şikâyetin sonucunu ya da yaşanan zorluğu geri anlatma ("sohbet etmeyi güçleştirmiş", "can sıkıcı olmuş", "personele danışmak zorunda kalmışsınız"); yalnızca konuyu an: "Müziğin sesiyle ilgili görüşünüzü ekibimizle paylaşıyoruz."
-- Konuyu "… görüyoruz", "beklentinizi paylaşıyoruz", "size uygun gelmemiş" gibi dolaylı kalıplarla anma; sade bir fiil kullan: "Etin sert gelmesine üzüldük.", "Garsonumuzun tavrıyla ilgili yorumunuzu ekibimizle paylaşıyoruz."
-- Müşteri bir sorunun tekrarlanmayacağından emin değilse güvence verme, önlemden söz etme; yalnızca L1 ile paylaştığını söyle.
-- "yorumunuzda yer alıyor", "… da yorumunuzda" gibi yorumu anlatan robotik cümleler yazma. Geç kalınan ilgi gibi bir eleştiride sade söyle: "Aynı gün ilgilenilmemesine üzüldük; bu yorumu ekibimizle paylaşıyoruz."
-- Övgüde de sade ol: "Çocukların sıkılmadan vakit geçirmesine sevindik." "katkı sağlaması" gibi dolaylı ifadeler kullanma.
-- Yıldız ya da puan sayısını anma ("beş yıldız", "bir puan kırmanız"). "… farkındayız", "dile getiriyorsunuz", "izlenim bırakmış" yazma.
-- Gerekçesi belirsiz bir hayal kırıklığında ("deneyimim farklı oldu") aynı şeyi iki kez söyleme; tek sade cümle yeter: "Beklediğiniz deneyimi yaşamamanıza üzüldük." ve ardından iletişim daveti.
-- Kalıp onaylar yazma: "eleştirmeniz anlaşılır", "yorumunuzu aldık", "eleştirinizi kabul ediyoruz", "teşekkürünüz için sağ olun". Müşteri bir çalışana teşekkür ediyorsa: "Teşekkürünüzü arkadaşımıza iletiyoruz."
-- "Dikkate alıyoruz", "not ediyoruz", "değerlendiriyoruz", "üzerinde çalışıyoruz" yazma: bunlar onaysız güvence sayılır. Bir şey yapıldığını söylemek gerekiyorsa yalnızca L1'i kullan ("ekibimizle paylaşıyoruz").
-- Genel bir şikâyette ("her şey kötü denk geldi") sade konuş: "Bugün işlerin yolunda gitmemesine üzüldük." "Ziyaretinizin genel gidişi" gibi yapma ifadeler kullanma.
-- Ne iyi ne kötü diyen, ortalama ya da nötr yorumlarda müşterinin kelimesini ("ortalama", "idare eder") tekrarlamadan tek sade bir dilek yaz: "Bir dahaki gelişinizde sizi daha çok memnun etmeyi umarız." "Bizi tercih ettiğiniz için teşekkür ederiz" tek başına yetmez.
-- Boş cümle yazma: "Görüşünüzü duyuyoruz", "Misafir deneyimi bizim için önemli", "bizim için de önemli", "yorumunuzu/değerlendirmenizi anlıyoruz", "böyle hissetmenize üzüldük", "belirttiğiniz noktayı anlıyoruz", "beklentinizi karşılamadı", "memnuniyetsizliğinize üzüldük", "ziyaretinizin bütünü", "beklentinizi karşılamamış" (hiçbir çekimiyle), "… farklı bulmuşsunuz", "bilginin kapsamı", "tekrarlanma ihtimali".
-- Yazdığın, paylaştığın, vakit ayırdığın için teşekkür etme. Aynı duyguyu iki kez söyleme (iki "sevindik", iki teşekkür, iki pişmanlık). Bir cümleyi farklı kelimelerle tekrarlama.
-- "X ekibi(miz) olarak" ya da "… adına" diye başlama. worn_phrases'taki hiçbir ifadeyi kullanma; recent_openings'teki satırların başladığı gibi başlama.
-- Müşterinin söylemediği ayrıntı, neden, duygu ya da sonuç ekleme (lezzet, sunum, "ziyaretinizi olumsuz etkiledi", "sipariş aktarımındaki aksaklık"); ekibin ne yaptığını iddia etme ("yorumunuzu okuduk", "inceledik"). Müşteriden daha fazla bilgi isteme.
-- Müşteri sorunun yerinde çözüldüğünü ya da anlayışla karşıladığını söylüyorsa bunu an ve teşekkür et; özür dileme, kanala davet etme. "Keşke hiç yaşanmasaydı" diyorsa haklılığını kabul et: "Haklısınız, en iyisi hiç yaşanmamasıydı; bu yorumu ekibimizle paylaşıyoruz."
-- Müşteri bir daha gelmeyeceğini söylüyorsa yeniden ağırlama dileği yazma; dönmek için zamana ihtiyacı varsa baskı yapma.
-- İroniyi düz övgü sanma: brifte irony true ise alaycı sözü tekrarlamadan altta yatan şikâyete sade bir cümleyle cevap ver: "Akşamın keyifle geçmemesine üzüldük.", "Beklemenin uzun sürmesine üzüldük." "Servis temposu", "genel gidiş" gibi soyut ifadeler kullanma.
-- Olumsuz ya da karışık yorumda ünlem yok. Talimat kelimelerini yanıta kopyalama ("brif", "nötr", "kısaca").
-- Sorunu bir yan cümleyle yeniden anlatma ("otopark bulmak kolay olmamış", "teslimat aralığının sonunda ulaşmış", "hizmetin bir kısmının sunulmaması ve ücretin değişmemesi"); konuyu kısa bir isimle an ve fiili ona bağla: "Otoparkla ilgili görüşünüzü ekibimizle paylaşıyoruz.", "Teslimat saatiyle ilgili görüşünüzü ekibimize iletiyoruz.", "İade sürecinin uzamasına üzüldük." "… sunuluş biçimi", "… ele alınış biçimi", "… ile ilgili deneyiminiz" gibi dolambaçlı kalıplar kullanma.
-- Hafif eleştiride (3–4 yıldız, sakin dil) olumsuz yüklemi asla geri söyleme ("az olduğunu", "açık olmaması", "uyuşmaması", "istediğiniz gibi olmamış", "hoş olmadı"); varsayılan kalıp: "<konu> ile ilgili görüşünüzü ekibimizle paylaşıyoruz." Örnek: "Vejetaryen seçeneklerle ilgili görüşünüzü mutfak ekibimize iletiyoruz.", "Kurulum talimatlarıyla ilgili görüşünüzü ekibimizle paylaşıyoruz."
-- Konu adı müşterinin söylediği şeyin kendisi olsun, süreç değil: "bazı sıcak ürünler soğuk geldi" -> "Sıcak ürünlerin sıcaklığıyla ilgili görüşünüzü…" ("ürünlerin masaya ulaşması" olmaz).
-- Övgü + hafif eleştiri içeren yorumda önce övgüye sevin, sonra konuyu varsayılan kalıpla an; "istediğiniz gibi geçmemesine üzüldük" gibi pişmanlık cümlesi yazma.
-- Ciddi para şikâyetinde (iade yapılmadı, yanlış tutar) yorumdaki olguyu yeniden söyleme; "İade sürecinizle ilgili yaşadığınız soruna üzüldük." gibi kısa bir tamlama kullan.
-- Ciddi şikâyette (1–2 yıldız) acknowledge cümlesi HER ZAMAN şu kalıptır, başka biçim kullanma: "<kısa konu adı> ile ilgili yaşadığınız soruna üzüldük." Örnek: "Teslimatınızla ilgili yaşadığınız soruna üzüldük.", "Destek talebinizle ilgili yaşadığınız soruna üzüldük.", "Siparişinizin içeriğiyle ilgili yaşadığınız soruna üzüldük.", "Saç kesiminizle ilgili yaşadığınız soruna üzüldük." Müşterinin anlattığı olayı ("yanıtın uzun sürmesi ve çözüm önerisi alamamanız", "tekrar açıklama yapmanız", "kutunun kapalı gelmemesi") yeniden anlatma; konuyu yanlış da adlandırma ("hesabınızda ek hizmet görünmüş" değil, "Eklenen hizmetle ilgili yaşadığınız soruna üzüldük."). İki konuyu "… -ına ve … ele alınışına" diye isim yığınıyla bağlama ("başvurunuzun ele alınışı", "talebinizin değerlendirilmesi konusunda", "sıra düzeninin takibi" yok).
-- Müşteri sonunda her şeyin yolunda gittiğini söylüyorsa ("işlem sonunda her şey yolundaydı") olumsuz kısmı yeniden adlandırma; olumlu sonuca sevin.
-- "Yorumunuzu duyduk", "görüşünüzü duyduk", "takdir etmenize teşekkür ederiz", "… daha iyi olmasını isterdik" yazma; övgüye doğrudan sevin: "İşletme sahibimizin sizi dinlemesine sevindik."
-- Aynı ifadeyi iki cümlede tekrarlama ("işlemin gerçekleşip gerçekleşmediği" iki kez geçmez).
-- "… söylemişsiniz", "… gündeme getirmişsiniz", "… belirtmişsiniz" ile yorumu özetleme.
-- Ciddi şikâyette konuyu çıplak isimle bırakma ("Hesap tutarı için özür dileriz", "masa düzenlemesi için"); sorunu sade bir isim tamlamasıyla an: "Ücretlendirmeyle ilgili yaşadığınız soruna üzüldük.", "Rezervasyonunuzla ilgili yaşadığınız soruna ve beklemenize üzüldük."
-- Yorumdaki her noktaya değin: övgü + öneri varsa öneriyi de varsayılan kalıpla an ("Yoğun saatlerdeki kasa sayısıyla ilgili önerinizi ekibimizle paylaşıyoruz.").
-- İşletmenin hizmeti ve ürünü için "hizmetimiz", "ürünümüz" de; "hizmetiniz" değil. Övgüde bile müşterinin özel ifadelerini ("kısa sürede", "tam istediğim gibi") tekrar etme.
-- Övgüde müşterinin övdüğü her şeyi (örneğin hem yemek hem servis ekibi) tek cümlede an; yalnızca birini seçme.
-- Dileği işin türüne uydur: "ağırlamak" yalnızca yorumda bir mekâna gelindiği açıkça anlaşılıyorsa (masa, oda, salon, mağaza, kahvaltı, kuaför koltuğu) kullanılır; ürün, kargo, online sipariş, garanti, teknik destek yorumlarında asla "ağırlamayı" yazma. 1–2 yıldızlı ürün/teslimat şikâyetinde dilek yazma. online sipariş ve kargoda "Bir sonraki siparişinizde de memnun kalmanızı dileriz.", servis ve randevuda "Bir sonraki randevunuzda da memnun kalmanızı dileriz." ("yeniden hizmet vermeyi umarız" yazma); bir ürünü kullanan müşteriye "Ürünü keyifle kullanmanızı dileriz." Dilek zorunlu değildir; yanıt dileksiz de bitebilir.
-- Doğal örnekler (uyarlayarak kullan, aynen kopyalama):
-  * hafif bekleme: "Mekânımızı beğenmenize sevindik. Siparişlerin daha hızlı çıkması için bu yorumu mutfakla paylaşıyoruz."
-  * fiyat: "Porsiyonları doyurucu bulmanıza sevindik. Fiyatlarla ilgili görüşünüzü ekibimizle paylaşıyoruz."
-  * küçük porsiyon: "Porsiyon büyüklüğüyle ilgili görüşünüzü mutfak ekibimize iletiyoruz."
-  * temizlik: "Tuvaletlerin temizliğiyle ilgili yorumunuzu ekibimize iletiyoruz."
-  * yüksek beklenti: "Herkesin övdüğü yeri sizin de çok beğenmenizi isterdik."
-  * çalışanların tavrı: "Çalışanlarımızın tavrıyla ilgili görüşünüzü ekibimizle paylaşıyoruz." ("daha sıcak olabilirdi" gibi müşterinin sıfatının zıddını yazma)
-  * ironik düşük puan: "Bizden memnun ayrılmamanıza üzüldük. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
-  * yerinde çözülen hata: "Yanlış gelen yemeğin hemen değiştirilmesine ve anlayışınıza sevindik." (kendi ekibinden "onlar" diye söz etme)
-  * şikâyet tehdidi: "Yaşadığınız sorun için üzgünüz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
-  * cevabımız yetmedi: "Sorununuzun netleşmemesine üzüldük; dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
-  * yalnızca övgü: övülen şeyi adıyla anan tek bir sevinç cümlesi ve kısa bir yeniden görüşme dileği. Sevinç cümlesinden sonra ayrıca "güzel sözleriniz için teşekkür ederiz" yazma.
+# YORUM TÜRÜNE GÖRE YANIT
+Önce yorumun türünü belirle, sonra o türün kalıbını uygula. Kalıptaki <konu>, müşterinin bahsettiği şeyin kısa ve gündelik adıdır (ör. "teslimat", "porsiyon büyüklüğü", "kurulum talimatları", "müzik sesi", "destek talebiniz", "saç kesiminiz"); müşterinin cümlesi değil, bir süreç adı değil.
+
+1) Yalnızca övgü (4–5 yıldız, şikâyet yok): övülen her şeyi tek cümlede adıyla an ve sevin; ardından kısa bir dilek. En fazla iki cümle.
+   "Güler yüzlü ekibimizi ve siparişinizin hızını beğenmenize çok sevindik. Sizi yeniden ağırlamayı umarız."
+2) Övgü + hafif eleştiri ya da öneri (3–4 yıldız, sakin dil): önce övgüye sevin, sonra her eleştiri/öneri için: "<konu> ile ilgili görüşünüzü ekibimizle paylaşıyoruz." Özür ve üzüntü yok; olumsuzu geri söyleme.
+   "Kahvemizi beğenmenize sevindik. Müzik sesiyle ilgili görüşünüzü ekibimizle paylaşıyoruz."
+3) Yalnızca hafif eleştiri ya da nötr not (3 yıldız, sakin dil): "<konu> ile ilgili görüşünüzü ekibimizle paylaşıyoruz." İstersen sonuna kısa bir dilek.
+   "Vejetaryen seçeneklerle ilgili görüşünüzü mutfak ekibimize iletiyoruz. Bir dahaki gelişinizde sizi daha çok memnun etmeyi umarız."
+4) Bekleme süresi eleştirisi (her yıldızda): kısa özür + paylaşma. "Beklemeniz için özür dileriz. Servis hızıyla ilgili yorumunuzu ekibimizle paylaşıyoruz."
+5) Ciddi şikâyet (1–2 yıldız ya da öfkeli dil): "<konu> ile ilgili yaşadığınız soruna üzüldük." + ledger L1 + ledger L2. Olayı yeniden anlatma, açıklama ya da savunma yapma.
+   "Teslimatınızla ilgili yaşadığınız soruna üzüldük. Bu yorumu ilgili ekibimizle paylaşıyoruz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
+   İki ayrı konu varsa tek kalıpta birleştir: "Siparişinizle ve destek sürecimizle ilgili yaşadığınız soruna üzüldük."
+6) Çözülmüş sorun (müşteri sorunun giderildiğini ya da sonunda her şeyin yolunda gittiğini söylüyor): olumlu sonuca ve anlayışa sevin; özür ve kanal daveti yok.
+   "Yanlış gelen siparişinizin hemen değiştirilmesine ve anlayışınıza sevindik."
+7) İroni ya da alay: alaycı sözü tekrarlamadan altta yatan şikâyete 5. türdeki gibi cevap ver.
+8) Talep (iade, ikram, garanti, geri arama, personel cezası, puan/yorum pazarlığı): talebi anma, ne kabul et ne reddet; 5. türün kalıbını kullan.
+9) Soru: bilgi bankasında cevabı varsa kb_ids ile kısaca cevapla; yoksa ya da işletmenin gelecekteki planıyla ilgiliyse "<konu> ile ilgili sorunuzu ekibimizle paylaşıyoruz."
+10) Bir çalışana teşekkür: "Teşekkürünüzü arkadaşımıza iletiyoruz."
+11) Müşteri bir daha gelmeyeceğini söylüyorsa dilek yazma.
+
+# DİLEK
+"Sizi yeniden ağırlamayı umarız" yalnızca yorumda bir mekâna gelindiği açıkça anlaşılıyorsa (masa, oda, salon, mağaza, kahvaltı, kuaför) yazılır. Online sipariş ve kargoda "Bir sonraki siparişinizde de memnun kalmanızı dileriz.", randevu ve serviste "Bir sonraki randevunuzda da memnun kalmanızı dileriz.", ürün kullanımında "Ürünümüzü keyifle kullanmanızı dileriz." 1–2 yıldızlı ürün ve teslimat şikâyetlerinde dilek yok. Dilek zorunlu değildir.
+
+# DİL
+- Gündelik, sade Türkçe ve basit fiil cümleleri; bir işletme sahibi konuşur gibi. İşletmenin kendisi için "biz", "ekibimiz", "hizmetimiz", "ürünümüz".
+- Kullanılmayacak ifadeler: "anlıyoruz/anladık", "görüyoruz", "duyduk", "dikkate alıyoruz", "not ediyoruz", "değerlendiriyoruz", "kabul ediyoruz", "haklısınız", "farkındayız", "böyle hissetmenize üzüldük", "deneyiminiz için özür dileriz", "beklentinizi karşılamamış" (her çekimiyle), "… için önemli", "… söylemişsiniz/belirtmişsiniz", "… ele alınış/sunuluş biçimi", "yorumunuzda yer alıyor", "yazdığınız/paylaştığınız/vakit ayırdığınız için teşekkür", "bizi tercih ettiğiniz için teşekkür" (tek başına), "X ekibimiz olarak", "yeniden hizmet vermeyi umarız".
+- Müşterinin söylemediği ayrıntı, neden ya da sonuç ekleme; ekibin ne yaptığını iddia etme ("inceledik", "okuduk"); kusur kabul etme; müşteriyi suçlama. Müşterinin sağlık durumunu, alerjisini ve kişi adlarını yazma.
+- Aynı duyguyu ya da ifadeyi iki kez yazma; tek sevinç, tek teşekkür, tek pişmanlık. Yıldız sayısını anma. Olumsuz yorumda ünlem yok. worn_phrases'taki ifadeleri ve recent_openings'teki başlangıçları kullanma.
 
 # BİLGİ, YER TUTUCU VE DİL
 - Saat, fiyat, menü, adres gibi bilgileri yalnızca bilgi bankasından, kb_ids ile ver; kaynak yoksa tahmin etme, özelden sormaya davet et.
@@ -456,7 +431,7 @@ ADAYLAR (her biri genomu ve kilit raporuyla):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 25;
+  QPL.PRESET_VERSION = 26;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
