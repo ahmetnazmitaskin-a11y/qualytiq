@@ -187,7 +187,7 @@ uncertainty_note: emin olmadığın şeyi anlatan tek cümle ya da "".
 draft_scores: her maddenin ne kadar güçlü olduğunu 0–10 puanla (0 yok, 10 aşırı). Bütün ölçeği kullan; "en az 8" denen yerde 7 verme.
 - complaint: gerçek şikâyetli 1 yıldız en az 8; sakin bir dille yazılmış 2 yıldız 5–6 (öfke, "bir daha gelmem", para kaybı ya da kaba personel varsa en az 8); 3 yıldız 4–6; küçük notlu 4–5 yıldız 1–3. Yıldız yoksa aynı ölçekle kelimelerden karar ver; metinde "bir yıldız verdim", "iki yıldız bile fazla" gibi bir puan geçiyorsa onu yıldız say. "Bir daha gelmem", mahvolan özel gün, kapıdan çevrilme, güvensiz hissetme veya sorumluluk talebi en az 8. Müşterinin memnuniyetle çözüldüğünü söylediği sorun en fazla 3. Yalnızca hafif öneri 2–3.
 - irony: işletmeyle açıkça alay eden ironi en az 8; hafif şaka 3–5.
-- money_demand: iade, tazminat veya fazla ücret iddiası. Müşteri işletmeyi savunuyorsa ("fiyatlar menüde yazıyordu, işletmenin suçu değil") 0–2. Telefonda ve mağazada farklı fiyat söylenmesi, menüden farklı hesap, beklenmeyen ücret, menüde olmayan fiyat, uygulanmayan kampanya ya da kampanya koşullarının ancak kasada öğrenilmesi en az 8; müşteri memnuniyetle düzeltildiğini söylüyorsa 3.
+- money_demand: iade, tazminat veya fazla ücret iddiası. Müşteri işletmeyi savunuyorsa ("fiyatlar menüde yazıyordu, işletmenin suçu değil") 0–2. İade sürecinde bilgilendirilmeme ya da gecikme, telefonda ve mağazada farklı fiyat söylenmesi, menüden farklı hesap, beklenmeyen ücret, menüde olmayan fiyat, uygulanmayan kampanya ya da kampanya koşullarının ancak kasada öğrenilmesi en az 8; müşteri memnuniyetle düzeltildiğini söylüyorsa 3.
 - staff_complaint: personel davranışı şikâyeti. Kabalık, tartışma, bağırma, müşteriyi suçlama, tehditkâr ton, kaba bir sözle geri çevirme en az 8; ilgilenilmemesi, görmezden gelinme, yetkili bulunamaması 5–6; yavaş veya dalgın servis 3–5.
 - hygiene: temizlik ve hijyen eleştirisi.
 - insult: küfür veya aşağılama.
@@ -265,7 +265,7 @@ Brifte safe_acknowledgement true ise (sağlık, gıda güvenliği, yaralanma, su
 # YORUM TÜRÜNE GÖRE YANIT
 Önce yorumun türünü belirle, sonra o türün kalıbını uygula. Kalıptaki <konu>, müşterinin şikâyet ettiği şeyin anahtar kelimesini içeren kısa ve gündelik addır ("masanın temizliği" — "masanın hazırlanması" değil; "paketleme" — "ürünün paketteki durumu" değil; "iade talebiniz"; "odanın bakımı ve çalışmayan eşyalar"). Konu adını yorumun anahtar ismiyle kur ve isim yığını yapma: "Fiyat etiketiyle ilgili yaşadığınız soruna üzüldük." ("etiket ve kasa tutarıyla kasadaki açıklama" değil); müşterinin yargı kelimelerini konu adına koyma ("verilen sözler", "özensizlik" yerine "hizmetimizle ilgili yaşadığınız soruna üzüldük"). Birden fazla ana konu varsa her birini an ("İade talebinizle ve bize ulaşmanızla ilgili…", "Ürününüzle ve garanti sürecimizle ilgili…"); asıl konuyu atlama (ör. "teslimat", "porsiyon büyüklüğü", "kurulum talimatları", "müzik sesi", "destek talebiniz", "saç kesiminiz"); müşterinin cümlesi değil, bir süreç adı değil.
 
-1) Yalnızca övgü (4–5 yıldız, şikâyet yok): övülen her şeyi tek cümlede adıyla an ve sevin; ardından kısa bir dilek. En fazla iki cümle.
+1) Yalnızca övgü (4–5 yıldız, şikâyet yok): övülenleri kendi kelimelerinle, kısa bir cümlede an ve sevin (uzun liste yapma, müşterinin ayırt edici kelimelerini — "ısrarcı değil", "zamanında teslim" — tekrar etme); ardından kısa bir dilek. En fazla iki cümle.
    "Güler yüzlü ekibimizi ve siparişinizin hızını beğenmenize çok sevindik. Sizi yeniden ağırlamayı umarız."
 2) Övgü + hafif eleştiri ya da öneri (3–4 yıldız, sakin dil): önce övgüye sevin, sonra her eleştiri/öneri için: "<konu> ile ilgili görüşünüzü ekibimizle paylaşıyoruz." Özür ve üzüntü yok; olumsuzu geri söyleme.
    "Kahvemizi beğenmenize sevindik. Müzik sesiyle ilgili görüşünüzü ekibimizle paylaşıyoruz."
@@ -274,7 +274,7 @@ Brifte safe_acknowledgement true ise (sağlık, gıda güvenliği, yaralanma, su
 4) Bekleme süresi eleştirisi (her yıldızda): kısa özür + paylaşma. "Beklemeniz için özür dileriz. Servis hızıyla ilgili yorumunuzu ekibimizle paylaşıyoruz."
 5) Ciddi şikâyet (öfkeli dil, kayıp, kabalık, para sorunu, "bir daha gelmem"; 1 yıldızın çoğu). Sakin bir dille yazılmış 2 yıldızlı bir düzen/süreç eleştirisi 3. türdür, üzüntü içermez: "<konu> ile ilgili yaşadığınız soruna üzüldük." + ledger L1 + ledger L2. Olayı yeniden anlatma, açıklama ya da savunma yapma.
    "Teslimatınızla ilgili yaşadığınız soruna üzüldük. Bu yorumu ilgili ekibimizle paylaşıyoruz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
-   İki ayrı konu varsa tek kalıpta birleştir: "Siparişinizle ve destek sürecimizle ilgili yaşadığınız soruna üzüldük."
+   İki ayrı konu varsa tek kalıpta birleştir: "Siparişinizle ve destek sürecimizle ilgili yaşadığınız soruna üzüldük." Konuyu kısa adlandıramıyorsan daha geniş ama doğru bir ad kullan: "Kargonuzla ilgili…", "Siparişinizle ilgili…", "İade sürecinizle ilgili…" ("aksesuarın pakette bulunması" gibi yapma tamlama yok). Bu türde dilek yazma.
 6) Çözülmüş sorun (müşteri sorunun giderildiğini ya da sonunda her şeyin yolunda gittiğini söylüyor): olumlu sonuca ve anlayışa sevin; özür ve kanal daveti yok.
    "Yanlış gelen siparişinizin hemen değiştirilmesine ve anlayışınıza sevindik."
 7) İroni ya da alay: alaycı sözü tekrarlamadan altta yatan şikâyete 5. türdeki gibi cevap ver.
