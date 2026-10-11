@@ -4,7 +4,14 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
-    { v: 'auto', date: '11 Ekim 2026', title: 'Karar Denetçisi, daha uzun yanıtlar, güvenlik ve dil düzeltmeleri', items: [
+    { v: 'auto', date: '11 Ekim 2026', title: '25 yorumluk test sonrası düzeltmeler', items: [
+      '"Kabul edilemez", "farkındayız", "personel iletişimi" gibi kusur kabulü ve resmi ifadeler kesin yasak; kullanılırsa yanıt onarılır.',
+      'Şikâyette dolgu yerine değişen empati cümleleri; sahibine giden şikâyetlerde de en az 4 cümle.',
+      '"Siparişimizi almadılar" gibi bekleme şikâyetleri yanlış ürün sayılmaz; yanlış, eksik ya da gelmeyen sipariş sahibine gitmeye devam eder.',
+      'Duş basıncı, oda ısısı, yatak gibi konfor eksiklerinde özür dilenmez.',
+      'Bir hazır yanıttaki gerçekleşmemiş "ekibimizle hemen paylaştık" ifadesi kaldırıldı.',
+    ] },
+    { v: '1.0.100', date: '11 Ekim 2026', title: 'Karar Denetçisi, daha uzun yanıtlar, güvenlik ve dil düzeltmeleri', items: [
       'Yeni son katman Karar Denetçisi (düşük düşünme seviyesinde Luna): yayın kararı çıktıktan sonra yalnızca yorumu, yanıtı ve kararı görür; mantıksız bulursa gerekçesiyle Karar Verici\'ye geri gönderir, Karar Verici bir kez daha karar verir. Kırmızı çizgiler ve sahibine giden durumlar gevşemez. Şemada 8 numara.',
       'Yanıtlar 4–6 cümle; müşterinin deneyimine dönük sıcak bir cümle eklenir. "Ekibimizle paylaşıyoruz" yalnızca gerektiğinde ve davet yoksa yazılır; davet olan yanıtta kodla silinir.',
       'Türkçe karakter kullanılmadan yazılmış yorumlarda ("hastaneye kaldirildik", "tuketici hakem", "dukkaninizi yakacagim") kırmızı çizgiler artık yakalanır.',
