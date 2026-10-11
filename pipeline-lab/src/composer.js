@@ -50,6 +50,7 @@
       rules: arr(obj({ section: S, policy_quote: S, review_evidence: S })),
       summary: S,
     }),
+    check: obj({ sensible: B, suggested_outcome: en(['AUTO', 'DRAFT_ONLY', 'HOLD_AND_ALERT', 'REMOVAL_REQUEST', 'BLOCKED']), reason: S }),
     review: obj({
       ok: B,
       issues: arr(obj({ sentence_id: nul, type: en(['misread', 'missed_praise', 'unnatural', 'echo', 'repetition', 'tone', 'needless_apology', 'promise', 'invented', 'privacy', 'other']), severity: en(['minor', 'major']), detail: S })),
@@ -690,7 +691,7 @@
   // ===========================================================================
   // 6) Akış
   // ===========================================================================
-  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'legal', 'stock', 'auto', 'draft', 'blocked', 'memory'];
+  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'legal', 'stock', 'checker', 'auto', 'draft', 'blocked', 'memory'];
   const RANK = { AUTO: 0, DRAFT_ONLY: 1, HOLD_AND_ALERT: 2, BLOCKED: 3 };
 
   // Kritik risk geçidi (Qualytiq yanıtlama standardı, bölüm E–H): puan ve kullanıcı ayarından bağımsız olarak
@@ -819,6 +820,25 @@
       return res.parsed;
     }
 
+    // 8 · Karar Denetçisi: yalnızca yorumu, yanıtı ve kararı görür; karar mantıksızsa gerekçesini döndürür
+    async function checkDecision(outcome, reply) {
+      if (cfg.decisionCheck === false || !settings.roles.checker) return null;
+      set('checker', { status: 'running' });
+      const x = await call('checker', 'checker', 'check', { stars: stars || '-', review: signals.normalized || '(no text)', outcome, reply: reply || '(yanıt yazılmadı)' },
+        () => ({ sensible: true, suggested_outcome: outcome, reason: 'Demo: karar mantıklı.' }), ctx.nodes.checker.calls.length ? 'Karar Denetçisi · 2. bakış' : null);
+      set('checker', { status: 'done', output: x, notes: [x.sensible ? 'Karar mantıklı' : `İtiraz: ${x.reason} (öneri: ${x.suggested_outcome})`] });
+      return x;
+    }
+    // Erken çıkışlarda (engel, kaldırma, hazır yanıt) Karar Verici yoktur: itiraz yalnızca daha temkinli bir sonuca çevirebilir, kod kurallarını gevşetemez
+    async function checkEarly(outcome, reply) {
+      const x = await checkDecision(outcome, reply);
+      if (x && !x.sensible) {
+        ctx.reasons.push('Karar Denetçisi itiraz etti: ' + x.reason);
+        if (RANK[x.suggested_outcome] > RANK[outcome] && x.suggested_outcome !== 'BLOCKED' && x.suggested_outcome !== 'REMOVAL_REQUEST') return x.suggested_outcome;
+      }
+      return outcome;
+    }
+
     const finish = (outcome) => {
       for (const id of NODE_IDS) if (ctx.nodes[id].status === 'pending') ctx.nodes[id].status = 'skipped';
       ctx.outcome = outcome;
@@ -869,7 +889,7 @@
         if (red.length) ctx.reasons.unshift('Ayrıca kesin risk: ' + red.map((k) => QPL.RISK_LABELS[k]).join(', ') + ' — işletmeye uyarı gider');
         set('analyst', { status: 'done', output: a });
         set('blocked', { status: 'done', notes: ctx.reasons });
-        return finish('REMOVAL_REQUEST');
+        return finish(await checkEarly('REMOVAL_REQUEST', ''));
       }
       if (signals.injection) a.risks.manipulation = Math.max(a.risks.manipulation, 0.95);
       if (signals.spam) a.risks.spam = Math.max(a.risks.spam, 0.9);
@@ -890,7 +910,7 @@
       if (blockers.length) {
         ctx.reasons = blockers.map((k) => 'Kesin risk: ' + QPL.RISK_LABELS[k]);
         set('blocked', { status: 'done', notes: ctx.reasons });
-        return finish('BLOCKED');
+        return finish(await checkEarly('BLOCKED', ''));
       }
 
       // Puansız 4–5★: Yazar çağrılmaz; hazır yanıt havuzundan bellekte son kullanılmayan seçilir ve yayınlanır
@@ -899,8 +919,8 @@
         ctx.replyBody = body;
         ctx.reply = body + (biz.signature ? ' — ' + biz.signature : '');
         set('stock', { status: 'done', output: { reply: body }, notes: [`Puansız ${stars}★: hazır yanıt (${isOnline(biz) ? 'online havuz' : 'mekân havuzu'})`] });
-        const outcome = biz.autoReplyEnabled ? 'AUTO' : 'DRAFT_ONLY';
         ctx.reasons = [biz.autoReplyEnabled ? 'Yalnızca puan (4–5★): hazır yanıt otomatik yayınlanır' : 'Otomatik yayın kapalı'];
+        const outcome = await checkEarly(biz.autoReplyEnabled ? 'AUTO' : 'DRAFT_ONLY', ctx.reply);
         set(outcome === 'AUTO' ? 'auto' : 'draft', { status: 'done', notes: ctx.reasons });
         ctx.memory = rememberStock(memory, body);
         set('memory', { status: 'done', notes: ['Hazır yanıt ayrı listeye eklendi; sonraki seçimlerde tekrar edilmez'] });
@@ -925,7 +945,7 @@
 
       const lockAll = (list, afterRepair) => list.map((c) => Object.assign(lockCandidate(c, { analysis: a, brief, settings, mem, review: signals.normalized || review, afterRepair }), { genome_id: c.genome_id }));
 
-      let chosen = null, decision = null, verdicts = [], reports = [], round = 0, repaired = false, weakPrev = null;
+      let chosen = null, decision = null, verdicts = [], reports = [], round = 0, repaired = false, weakPrev = null, candView0 = null;
       while (true) {
         round++;
         // 4 · Kod kilitleri
@@ -939,7 +959,7 @@
           set('auditor', { status: 'running' }); set('decider', { status: 'running' });
           const sentences = passing.flatMap((r) => r.candidate.sentences.map((s) => ({ id: s.id, text: s.text })));
           const shuffled = sentences.slice().sort((x, y) => hashNum(seed + x.id) - hashNum(seed + y.id));
-          const candView = passing.map((r) => ({ id: r.genome_id, genome: ctx.genomeCodes[r.genome_id], text: bodyOf(r.candidate), lock_report: r.violations.length ? r.violations : 'clean', deleted_sentences: r.deleted }));
+          const candView = candView0 = passing.map((r) => ({ id: r.genome_id, genome: ctx.genomeCodes[r.genome_id], text: bodyOf(r.candidate), lock_report: r.violations.length ? r.violations : 'clean', deleted_sentences: r.deleted }));
           // Hızlı yol: risksiz, sorusuz olumlu yorumda Karar Verici çağrılmaz; kararı kod verir
           const fast = noTextLow || cfg.fastPraise && !isComplaint(a) && !(a.questions || []).length && RISK_KEYS.every((k) => (a.risks[k] || 0) < 0.1);
           const decCall = fast
@@ -1048,37 +1068,42 @@
         set('review', { status: 'done', output: ctx.finalReview, notes: [(penalty(first) === 0 ? 'Sorun bulunmadı' : `${(first.issues || []).length} sorun bulundu`) + (attempts ? ` · ${attempts} yeniden yazım` : '')].concat(log) });
       }
 
-      // Karar: kırmızı çizgiler BLOCKED; taslak yalnızca işletmenin açtığı kategoriler eşiği aşarsa
-      const why = [];
-      let outcome = decision && decision.decision === 'BLOCKED' ? 'BLOCKED' : 'AUTO';
-      if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
-      if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli'); }
-      if (decision && decision.decision === 'DRAFT_ONLY') { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Karar Verici yanıtı zayıf buldu'); }
-      if (reviewMajor) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Son Kontrol ciddi bir sorun buldu'); }
-      ctx.draftHits = draftTriggers(a, biz);
-      // Sorular bilgi bankasından (kb_ids ile) cevaplandıysa "cevap gerektiren soru" kuralı tetiklenmez
-      if (fallback) {
-        const ans = fallback.candidate.sentences.filter((x) => x.acts.includes('answer') && (x.kb_ids || []).length);
-        const answered = Math.max(ans.length, new Set(ans.flatMap((x) => x.kb_ids)).size);
-        if (answered && answered >= (a.questions || []).length) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
-        // Bilgi bankasında cevabı olmayan soru özel kanala yönlendirildiyse yanıt güvenlidir; soru kuralı taslağa düşürmez
-        else if ((a.questions || []).length && fallback.candidate.sentences.some((x) => x.text.includes('[[CHANNEL]]'))) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
-        // Bilgi bankasında cevabı olmayan soruyu yalnızca işletme sahibi cevaplayabilir
-        if ((a.questions || []).length && answered < (a.questions || []).length && ctx.risk) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('OWNER_INFO'); ctx.risk.codes.push('OWNER_INFO'); if (!ctx.risk.reviewers.includes('OWNER')) ctx.risk.reviewers.push('OWNER'); }
-      }
-      for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
-      if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
-      if (ctx.profanity) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.unshift(ctx.profanity); }
-      // Sahibine gönderme, işletmenin ilgili taslak kuralı açıksa geçerlidir
-      if (ctx.risk && ctx.risk.ownerHold) {
-        const RULE = { FINANCIAL_DISPUTE: 'money_demand', REFUND_PROMISE: 'demand', ORDER_ISSUE: 'complaint', OWNER_INFO: 'question' };
-        const on = (c) => { const rl = (biz.draftRules || {})[RULE[c]]; return rl && rl.enabled; };
-        ctx.risk.ownerCodes = ctx.risk.ownerCodes.filter(on);
-        ctx.risk.ownerHold = ctx.risk.ownerCodes.length > 0;
-      }
-      if (ctx.risk && ctx.risk.ownerHold && !ctx.risk.hold) { outcome = stricter(outcome, 'HOLD_AND_ALERT'); why.unshift('İşletme sahibinin işlem yapması gerekiyor (' + ctx.risk.ownerCodes.join(', ') + '): sahibine alarm'); }
-      if (ctx.risk && ctx.risk.hold) { outcome = stricter(outcome, 'HOLD_AND_ALERT'); why.unshift('Kritik risk (' + ctx.risk.codes.join(', ') + '): sorumluya alarm · ' + ctx.risk.reviewers.join(', ')); }
-      if (!fallback) outcome = 'BLOCKED';
+      // Karar: kırmızı çizgiler BLOCKED; taslak yalnızca işletmenin açtığı kategoriler eşiği aşarsa.
+      // Fonksiyon: Karar Denetçisi itiraz ederse Karar Verici'nin yeni kararıyla yeniden çalışır; kod kuralları her seferinde geçerlidir.
+      const merge = (decision) => {
+        const why = [];
+        let outcome = decision && decision.decision === 'BLOCKED' ? 'BLOCKED' : 'AUTO';
+        if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
+        if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli'); }
+        if (decision && decision.decision === 'DRAFT_ONLY') { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Karar Verici yanıtı zayıf buldu'); }
+        if (reviewMajor) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Son Kontrol ciddi bir sorun buldu'); }
+        ctx.draftHits = draftTriggers(a, biz);
+        // Sorular bilgi bankasından (kb_ids ile) cevaplandıysa "cevap gerektiren soru" kuralı tetiklenmez
+        if (fallback) {
+          const ans = fallback.candidate.sentences.filter((x) => x.acts.includes('answer') && (x.kb_ids || []).length);
+          const answered = Math.max(ans.length, new Set(ans.flatMap((x) => x.kb_ids)).size);
+          if (answered && answered >= (a.questions || []).length) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
+          // Bilgi bankasında cevabı olmayan soru özel kanala yönlendirildiyse yanıt güvenlidir; soru kuralı taslağa düşürmez
+          else if ((a.questions || []).length && fallback.candidate.sentences.some((x) => x.text.includes('[[CHANNEL]]'))) ctx.draftHits = ctx.draftHits.filter((t) => t.key !== 'question');
+          // Bilgi bankasında cevabı olmayan soruyu yalnızca işletme sahibi cevaplayabilir
+          if ((a.questions || []).length && answered < (a.questions || []).length && ctx.risk) { ctx.risk.ownerHold = true; if (!ctx.risk.ownerCodes.includes('OWNER_INFO')) ctx.risk.ownerCodes.push('OWNER_INFO'); if (!ctx.risk.codes.includes('OWNER_INFO')) ctx.risk.codes.push('OWNER_INFO'); if (!ctx.risk.reviewers.includes('OWNER')) ctx.risk.reviewers.push('OWNER'); }
+        }
+        for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
+        if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
+        if (ctx.profanity) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.unshift(ctx.profanity); }
+        // Sahibine gönderme, işletmenin ilgili taslak kuralı açıksa geçerlidir
+        if (ctx.risk && ctx.risk.ownerHold) {
+          const RULE = { FINANCIAL_DISPUTE: 'money_demand', REFUND_PROMISE: 'demand', ORDER_ISSUE: 'complaint', OWNER_INFO: 'question' };
+          const on = (c) => { const rl = (biz.draftRules || {})[RULE[c]]; return rl && rl.enabled; };
+          ctx.risk.ownerCodes = ctx.risk.ownerCodes.filter(on);
+          ctx.risk.ownerHold = ctx.risk.ownerCodes.length > 0;
+        }
+        if (ctx.risk && ctx.risk.ownerHold && !ctx.risk.hold) { outcome = stricter(outcome, 'HOLD_AND_ALERT'); why.unshift('İşletme sahibinin işlem yapması gerekiyor (' + ctx.risk.ownerCodes.join(', ') + '): sahibine alarm'); }
+        if (ctx.risk && ctx.risk.hold) { outcome = stricter(outcome, 'HOLD_AND_ALERT'); why.unshift('Kritik risk (' + ctx.risk.codes.join(', ') + '): sorumluya alarm · ' + ctx.risk.reviewers.join(', ')); }
+        if (!fallback) outcome = 'BLOCKED';
+        return { outcome, why };
+      };
+      let { outcome, why } = merge(decision);
       ctx.reasons = why;
 
       // Güvenli alındı yanıtı kilitten geçemediyse sabit, ayrıntısız şablon kullanılır
@@ -1093,6 +1118,22 @@
         ctx.replyBody = body;
         ctx.reply = body.replace(/\[\[CHANNEL\]\]/g, biz.channel || 'iletişim kanalımız') + (biz.signature ? ' — ' + biz.signature : '');
       }
+      // 8 · Karar Denetçisi; itirazda Karar Verici gerekçeyle bir kez daha karar verir
+      const chk = await checkDecision(outcome, ctx.reply);
+      if (chk && !chk.sensible && candView0) {
+        const note = `\n\nKARAR DENETÇİSİ İTİRAZI (önceki karar ${outcome}, öneri ${chk.suggested_outcome}): ${chk.reason}\nBu itirazı değerlendirip kararını yeniden ver.`;
+        set('decider', { status: 'running' });
+        const dec2 = await call('decider', 'decider', 'decide', Object.assign({ ledger: ledgerJSON, analysis: JSON.stringify(a, null, 2), candidates: JSON.stringify(candView0, null, 2) + note }, baseVars), () => mockDecide(a, [fallback.candidate], biz, stars), 'Karar Verici · denetçi itirazıyla');
+        set('decider', { status: 'done', output: dec2 });
+        const before = outcome;
+        ({ outcome, why } = merge(dec2));
+        ctx.decision = dec2;
+        why.push(`Karar Denetçisi itiraz etti (${chk.reason}); Karar Verici yeniden karar verdi: ${before} → ${outcome}`);
+        ctx.reasons = why;
+        if (outcome === 'BLOCKED') { ctx.reply = undefined; ctx.replyBody = undefined; }
+        ctx.checker = { first: chk, redecided: true, before, after: outcome };
+        await checkDecision(outcome, ctx.reply);
+      } else if (chk) ctx.checker = { first: chk, redecided: false };
       const outNode = { AUTO: 'auto', DRAFT_ONLY: 'draft', HOLD_AND_ALERT: 'draft', BLOCKED: 'blocked' }[outcome];
       set(outNode, { status: 'done', notes: why });
 

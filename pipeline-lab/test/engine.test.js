@@ -60,6 +60,7 @@ global.fetch = async (url, opts) => {
   if (name === 'audit') parsed = QPL._mock.mockAudit(JSON.parse(user.split('CÜMLELER:\n')[1]), settings.business);
   if (name === 'decide') parsed = { ranking: JSON.parse(user.split('ADAYLAR (her biri genomu ve kilit raporuyla):\n')[1]).map((c, i) => ({ id: c.id, understanding: 5, specificity: 5 - i, naturalness: 4, voice: 4, restraint: 5, note: '' })), best: null, decision: 'AUTO', analysis_gaps: [], owner_notes: [], rationale: 'test' };
   if (name === 'policy') parsed = /rakip işletme/.test(review) ? { violation: true, removable: true, confidence: 0.95, rules: [{ section: 'Sahte ve yanıltıcı içerik', policy_quote: 'çıkar çatışması', review_evidence: 'rakip işletme' }], summary: 'Çıkar çatışması; kaldırma talep edilebilir.' } : { violation: false, removable: false, confidence: 0.9, rules: [], summary: 'İhlal yok.' };
+  if (name === 'check') parsed = { sensible: true, suggested_outcome: 'AUTO', reason: 'Mantıklı.' };
   if (name === 'review') parsed = reviewBad && !/Son kontrol/.test(user) && reviewCalls++ < 1 ? { ok: false, issues: [{ sentence_id: null, type: 'unnatural', severity: 'major', detail: 'yapay ifade' }], fix_instruction: 'Daha doğal yaz.' } : { ok: true, issues: [], fix_instruction: '' };
   return { ok: true, status: 200, json: async () => ({ model: body.model, choices: [{ message: { content: JSON.stringify(parsed) } }], usage: { prompt_tokens: 3000, completion_tokens: 2000, prompt_tokens_details: { cached_tokens: 2000 }, completion_tokens_details: { reasoning_tokens: 1500 } } }) };
 };
@@ -72,18 +73,19 @@ global.fetch = async (url, opts) => {
   let ctx = await QPL.runComposer({ review, stars: 2, settings, memory: QPL.emptyMemory(), apiKey: 'sk-test' });
   const names = requests.map((r) => r.body.response_format.json_schema.name);
   assert.ok(names.includes('policy'), 'Yasal Denetçi çağrıldı');
-  const main = requests.filter((r) => r.body.response_format.json_schema.name !== 'policy');
+  const main = requests.filter((r) => !['policy', 'check'].includes(r.body.response_format.json_schema.name));
+  assert.ok(names.includes('check'), 'Karar Denetçisi çağrıldı');
   assert.deepStrictEqual(main.map((r) => r.body.response_format.json_schema.name).slice(0, 2), ['understanding', 'compose']);
   assert.deepStrictEqual(main.slice(2).map((r) => r.body.response_format.json_schema.name).sort(), ['audit', 'decide', 'review']);
   assert.ok(requests.every((r) => r.body.model === 'openai/gpt-6-luna' && r.body.response_format.json_schema.strict));
-  assert.ok(requests.every((r) => r.body.reasoning && r.body.reasoning.effort === 'high'), 'OpenRouter düşünme seviyesi');
+  assert.ok(requests.every((r) => r.body.reasoning && r.body.reasoning.effort === (r.body.response_format.json_schema.name === 'check' ? 'low' : 'high')), 'OpenRouter düşünme seviyesi (Karar Denetçisi düşük)');
   assert.strictEqual(requests[0].headers.Authorization, 'Bearer sk-test');
   assert.strictEqual(ctx.outcome, 'HOLD_AND_ALERT', 'iade talebi işletme sahibine gitmeli'); assert.ok(ctx.risk.ownerCodes.includes('REFUND_PROMISE'));
   assert.ok(ctx.cleanChoice, 'temiz aday seçilmeli: ' + JSON.stringify(ctx.reports.map((r) => r.violations)));
   assert.ok(ctx.reply.includes('iletisim@lezzetduragi.com') && ctx.reply.endsWith('— Lezzet Durağı Ekibi'), 'kanal ve imza kodla eklenmeli');
   assert.ok(!/1 saat|soğuk|Mehmet|kaba/i.test(ctx.reply), 'yankı yok');
   const luna = (1000 * 0.1 + 2000 * 0.01 + 2000 * 0.5) / 1e6;
-  assert.ok(Math.abs(ctx.totalCost - 6 * luna) < 1e-9, 'maliyet ' + ctx.totalCost);
+  assert.ok(Math.abs(ctx.totalCost - 7 * luna) < 1e-9, 'maliyet ' + ctx.totalCost);
   // auditor'a yorum gitmemeli (kör)
   const auditReq = requests.find((r) => r.body.response_format.json_schema.name === 'audit');
   assert.ok(!auditReq.body.messages[1].content.includes('Mehmet') && !auditReq.body.messages[1].content.includes('rezervasyon'), 'Kör Denetçi yorumu görmemeli');

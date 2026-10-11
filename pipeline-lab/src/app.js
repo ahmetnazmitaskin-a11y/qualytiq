@@ -78,15 +78,16 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
-    for (const k of ['analyst', 'writer', 'auditor', 'decider', 'reviewer', 'legal']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system, user: D.roles[k].user, model: (cur.roles[k] || D.roles[k]).model || D.roles[k].model, effort: (cur.roles[k] || D.roles[k]).effort || D.roles[k].effort, label: D.roles[k].label });
+    for (const k of ['analyst', 'writer', 'auditor', 'decider', 'reviewer', 'legal', 'checker']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system, user: D.roles[k].user, model: (cur.roles[k] || D.roles[k]).model || D.roles[k].model, effort: (cur.roles[k] || D.roles[k]).effort || D.roles[k].effort, label: D.roles[k].label });
     cur.composer = Object.assign({ finalReview: true, reviewRewrites: 2, legalCheck: true, legalMinConfidence: 0.7 }, cur.composer || {});
     if (!cur.platform) cur.platform = 'google';
     if (cur.business && cur.business.ledger) for (const [id, e] of Object.entries(D.business.ledger)) if (cur.business.ledger[id]) cur.business.ledger[id].meaning = e.meaning;
     if (cur.business && cur.business.maxSentences === 4) cur.business.maxSentences = 3;
+    if (cur.business && LS.get('qpl.presetVersion', 0) < 46 && cur.business.minSentences === 3 && cur.business.maxSentences === 5) { cur.business.minSentences = 4; cur.business.maxSentences = 6; }
     if (cur.business && LS.get('qpl.presetVersion', 0) < 36 && (cur.business.minSentences || 2) <= 2 && (cur.business.maxSentences || 3) <= 3) { cur.business.minSentences = 3; cur.business.maxSentences = 5; }
     cur.cliches = [...new Set((cur.cliches || D.cliches).concat(D.cliches))];
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.food_safety) cur.business.draftRules.food_safety = clone(D.business.draftRules.food_safety);
@@ -251,28 +252,29 @@
     { id: 'decider', x: 272, y: 456, w: 192, h: 64, tone: 'ai', name: '5b · Karar Verici', body: ['puanlar, karar önerir'], role: 'decider' },
     { id: 'select', x: 64, y: 552, w: 400, h: 56, tone: 'code', name: '6 · Seçim (kod)', body: ['en iyi temiz aday; karar kesin kurallarla birleşir'] },
     { id: 'review', x: 64, y: 640, w: 400, h: 56, tone: 'ai', name: '7 · Son Kontrol (Luna 6)', body: ['ciddi sorunda yanıtı yeniden yazdırır'], role: 'reviewer' },
-    { id: 'auto', x: 340, y: 744, w: 124, h: 56, tone: 'good', name: 'Otomatik yayın', body: ['onay gerekmez'] },
-    { id: 'draft', x: 202, y: 744, w: 124, h: 56, tone: 'warn', name: 'Onay bekler', body: ['işletme onaylar'] },
-    { id: 'hold', x: 64, y: 744, w: 124, h: 56, tone: 'bad', name: 'Beklet ve uyar', body: ['sahibine alarm'] },
-    { id: 'memory', x: 64, y: 840, w: 400, h: 56, tone: 'code', name: 'Bellek (kod)', body: ['yanıtlar ve iskeletler; sonraki yanıtlar farklı olsun'] },
+    { id: 'auto', x: 340, y: 832, w: 124, h: 56, tone: 'good', name: 'Otomatik yayın', body: ['onay gerekmez'] },
+    { id: 'draft', x: 202, y: 832, w: 124, h: 56, tone: 'warn', name: 'Onay bekler', body: ['işletme onaylar'] },
+    { id: 'checker', x: 64, y: 728, w: 400, h: 56, tone: 'ai', name: '8 · Karar Denetçisi (Luna 6)', body: ['yalnızca yorum, yanıt ve karar; itirazda yeniden karar'], role: 'checker' },
+    { id: 'hold', x: 64, y: 832, w: 124, h: 56, tone: 'bad', name: 'Beklet ve uyar', body: ['sahibine alarm'] },
+    { id: 'memory', x: 64, y: 928, w: 400, h: 56, tone: 'code', name: 'Bellek (kod)', body: ['yanıtlar ve iskeletler; sonraki yanıtlar farklı olsun'] },
   ];
   const OUTCOME_NODE = { auto: 'AUTO', draft: 'DRAFT_ONLY', hold: 'HOLD_AND_ALERT', removal: 'REMOVAL_REQUEST', blocked: 'BLOCKED' };
   const EDGES = [
     ['M160 152V172H264V192', 'legal', 'brief'], ['M368 152V172H264V192', 'analyst', 'brief'],
-    ['M464 120H560', 'analyst', 'stock'], ['M760 120H772V772H464', 'stock', 'auto'],
+    ['M464 120H560', 'analyst', 'stock'], ['M760 120H772V860H464', 'stock', 'auto'],
     ['M368 172H512V204H560', 'legal', 'removal'], ['M512 204V284H560', 'analyst', 'blocked'],
     ['M264 248V280', 'brief', 'writer'], ['M264 336V368', 'writer', 'locks'],
     ['M464 386H560', 'locks', 'repair'], ['M560 406H464', 'repair', 'locks'],
     ['M160 424V456', 'locks', 'auditor'], ['M368 424V456', 'locks', 'decider'],
     ['M160 520V552', 'auditor', 'select'], ['M368 520V552', 'decider', 'select'],
-    ['M264 608V640', 'select', 'review'], ['M464 660H496V680H464', 'review', 'review'],
-    ['M264 696V720H126V744', 'review', 'hold'], ['M264 696V744', 'review', 'draft'], ['M264 696V720H402V744', 'review', 'auto'],
-    ['M126 800V820H264V840', 'hold', 'memory'], ['M264 800V840', 'draft', 'memory'], ['M402 800V820H264V840', 'auto', 'memory'],
-    ['M64 868H36V220H64', 'memory', 'brief'],
+    ['M264 608V640', 'select', 'review'], ['M464 660H496V680H464', 'review', 'review'], ['M264 696V728', 'review', 'checker'], ['M464 756H548V488H464', 'checker', 'decider'],
+    ['M264 784V808H126V832', 'checker', 'hold'], ['M264 784V832', 'checker', 'draft'], ['M264 784V808H402V832', 'checker', 'auto'],
+    ['M126 888V908H264V928', 'hold', 'memory'], ['M264 888V928', 'draft', 'memory'], ['M402 888V908H264V928', 'auto', 'memory'],
+    ['M64 956H36V220H64', 'memory', 'brief'],
   ];
   const EDGE_LABELS = [
     [512, 112, 'middle', 'yalnız puan'], [512, 134, 'middle', '4–5★'], [520, 196, 'start', 'ihlal'], [506, 262, 'end', 'kesin risk'],
-    [512, 378, 'middle', 'ihlal varsa'], [512, 424, 'middle', 'yeniden kilit'], [504, 674, 'start', 'en fazla 2 kez yeniden yazım'],
+    [512, 378, 'middle', 'ihlal varsa'], [512, 424, 'middle', 'yeniden kilit'], [500, 674, 'start', '≤2 kez'], [556, 610, 'start', 'itiraz:'], [556, 626, 'start', 'gerekçeyle'], [556, 642, 'start', 'yeniden karar'],
   ];
   const NODE_DESC = {
     analyst: 'Yorumu yapılandırılmış olgulara çevirir: şikâyetler, müşterinin kendi kelimeleri ve kökleri, nötr adlar, çapalar, talepler ve dokuz risk. Yanıt yazmaz.',
@@ -289,6 +291,7 @@
     draft: 'Yanıt taslak olarak işletmeye gider; onaydan sonra yayınlanır.',
     blocked: 'Kesin riskte yazar hiç çağrılmaz; işletmeye yalnızca uyarı gider.',
     hold: 'Yanıt hazırlanır ama yayınlanmaz; işletme sahibine alarm gider. Kritik riskte yalnızca kısa bir alındı yanıtı, iade, ücret itirazı, yanlış ürün gibi sahibinin işlem yapması gereken durumlarda tam yanıt hazırlanır.',
+    checker: 'Yayın kararı çıktıktan sonra, sonuç ne olursa olsun düşük düşünme seviyesinde Luna çalışır. Yalnızca yorumu, yanıtı ve kararı görür. Kararı mantıksız bulursa gerekçesiyle Karar Verici\'ye geri gönderir, Karar Verici bir kez daha karar verir. Kod kuralları (kırmızı çizgiler, sahibine giden durumlar) gevşemez. Engel, kaldırma ve hazır yanıt gibi erken çıkışlarda itiraz yalnızca daha temkinli bir sonuca çevirebilir.',
     stock: 'Yorum metni olmayan 4–5★ puanlarda Yazar çağrılmaz: 50 hazır yanıttan bellekte son kullanılmamış olanı kod seçer ve otomatik yayınlanır.',
     removal: 'Yasal Denetçi yorumun platform politikasını açıkça ihlal ettiğini bulursa yanıt yazılmaz; işletmeye “Kaldırma talep edilebilir” denir.',
     memory: 'Seçilen yanıt ve genomu belleğe yazılır; sonraki yanıtların iskeleti ve yasaklı ifadeleri buradan hesaplanır.',
@@ -311,7 +314,9 @@
     const active = (from, to) => {
       if (!S.ctx) return false;
       if (from === 'memory') return reached('brief') && S.memory.replies.length > 0;
-      if (from === 'review' && to !== 'review') return reached(to) && (reached('review') || reached('select'));
+      if (from === 'review' && to === 'checker') return reached('checker');
+      if (from === 'checker' && to === 'decider') return !!(S.ctx.checker && S.ctx.checker.redecided);
+      if (from === 'checker') return reached(to) && reached('checker');
       if (from === 'review') return (S.ctx.finalReview && S.ctx.finalReview.attempts) > 0;
       return reached(from) && reached(to);
     };
@@ -335,7 +340,7 @@
         m && (n.w >= 300 || m.length <= 2) ? s('text', { x: n.x + n.w - 12, y: n.y + 23, class: 'dg-meta', 'text-anchor': 'end' }, m) : null,
         m && n.w < 300 && m.length > 2 ? s('text', { x: n.x + 14, y: n.y + n.h - 9, class: 'dg-meta' }, m) : null);
     };
-    const svg = s('svg', { viewBox: '0 0 780 912', class: 'dg', role: 'img', 'aria-label': 'Yanıt akışı' },
+    const svg = s('svg', { viewBox: '0 0 780 1000', class: 'dg', role: 'img', 'aria-label': 'Yanıt akışı' },
       s('defs', null,
         s('marker', { id: 'dg-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', class: 'dg-head' })),
         s('marker', { id: 'dg-arrow-on', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', class: 'dg-head on' }))),
@@ -346,11 +351,12 @@
         s('rect', { x: 200, y: 44, width: 14, height: 14, rx: 3, class: 'dg-legend tone-code' }),
         s('text', { x: 222, y: 55, class: 'dg-small' }, 'Kod, deterministik'),
         s('text', { x: 360, y: 55, class: 'dg-small' }, '1a ve 1b aynı anda'),
-        s('text', { x: 560, y: 55, class: 'dg-small' }, 'Erken çıkışlar ve döngüler')),
+        s('text', { x: 560, y: 55, class: 'dg-small' }, 'Erken çıkışlar ve döngüler'),
+        s('text', { x: 560, y: 71, class: 'dg-small' }, 'Erken çıkışlar da 8\'den geçer')),
       s('g', null, EDGES.map(([d, a, b]) => edge(d, a, b))),
       NODES.map(box),
       EDGE_LABELS.map(([x, y, anchor, t]) => s('text', { x, y, 'text-anchor': anchor, class: 'dg-small' }, t)),
-      s('text', { x: 30, y: 544, class: 'dg-small', 'text-anchor': 'middle', transform: 'rotate(-90 30 544)' }, 'bellek: yanıtlar birbirine benzemesin'));
+      s('text', { x: 30, y: 590, class: 'dg-small', 'text-anchor': 'middle', transform: 'rotate(-90 30 590)' }, 'bellek: yanıtlar birbirine benzemesin'));
     return h('div', { class: 'dg-wrap' + (S.ctx ? ' has-run' : '') }, svg);
   }
 
