@@ -346,7 +346,7 @@ ADAYLAR (her biri genomu ve kilit raporuyla):
 - **Tekrar:** Müşterinin sözü aynen veya eş anlamlılarla yeniden paketlenmiş mi? İki cümle aynı bilgiyi mi taşıyor?
 - **Ton:** Hafif eleştiri ya da öznel değer algısında gereksiz özür; ciddi şikâyette soğukluk; “bir daha gelmem” diyene yeniden ağırlama dileği var mı?
 - **Taahhüt:** Onaylı taahhütler dışında söz, teklif, güvence veya “paylaşırız/paylaşacağız” gibi gelecek vaadi var mı?
-- **İşletmenin sesi:** İşletmeye ait şeyler sahiplik ekiyle mi anılmış (“yaptığımız bakım”, “havuzumuz”), yoksa dışarıdan biri gibi mi (“yapılan iş”, “havuzun”)? Dışarıdan konuşmak `minor`.
+- **İşletmenin sesi:** İşletmeye ait şeyler sahiplik ekiyle mi anılmış (“yaptığımız bakım”, “havuzumuz”), yoksa dışarıdan biri gibi mi (“yapılan iş”, “havuzun”)? Dışarıdan konuşmak \`minor\`.
 - **Uydurma ve mahremiyet:** Yorumda veya bilgi bankasında olmayan olgu, kişi adı, sağlık ayrıntısı var mı?
 - **Güvenli alındı:** \`safe_acknowledgement: true\` ise yanıt yalnızca kısa üzüntü + özel kanala davet mi?
 
