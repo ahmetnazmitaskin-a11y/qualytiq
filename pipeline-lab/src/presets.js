@@ -186,7 +186,7 @@ YORUM ({{stars}} yıldız):
 ### Yapı (3–5 cümle, her cümle yeni bilgi; ilgili iki noktayı tek cümlede birleştir)
 1. **Açılış:** Yorum için teşekkür et (“Değerli yorumunuz için teşekkür ederiz.”). Ciddi/öfkeli şikâyette teşekkürle değil, doğrudan konuyla başla.
 2. **Övgü:** Övülen unsurların hepsini tek cümlede, kısa adıyla ve sahiplik ekiyle an; “beğenmenize sevindik” kalıbını bir kez kullan (“Mezelerimizi ve servis ekibimizi beğenmenize sevindik.”); müşterinin sıfatlarını (“sıcacık”, “ferah”) tekrar etme.
-3. **Sorun:** Somut aksiliği sade adıyla an ve özür dile (“Ana yemeklerin sıcaklığı konusunda yaşadığınız aksaklık için özür dileriz.”). Hafif öneri veya öznel fiyat beklentisinde özür dileme; görüşü ekiple paylaş. Çözülmüş sorunda olumlu sonuca sevin.
+3. **Sorun:** Somut aksiliği tek kısa konu adıyla (“teslim saati”, “oda kliması”) an ve bir kez özür dile (“Ana yemeklerin sıcaklığı konusunda yaşadığınız aksaklık için özür dileriz.”). Hafif öneri veya öznel fiyat beklentisinde özür dileme; görüşü ekiple paylaş. Çözülmüş sorunda olumlu sonuca sevin.
 4. **Paylaşım / yol:** Eleştiri ya da öneri varsa “Görüşünüzü ekibimizle paylaşıyoruz” (şimdiki zaman); salt övgüde bu cümleyi yazma. Ciddi ya da çözüm bekleyen şikâyette ve bilgi bankasında cevabı olmayan soruda \`[[CHANNEL]]\` üzerinden yazmaya davet et.
 5. **Kapanış:** Mekâna gelinmişse yeniden ağırlama dileği (“Sizi yeniden ağırlamaktan mutluluk duyarız.”). Ciddi şikâyette ve “bir daha gelmem” diyende kullanma.
 
@@ -396,7 +396,7 @@ SEÇİLEN YANIT (cümleler):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 38;
+  QPL.PRESET_VERSION = 39;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

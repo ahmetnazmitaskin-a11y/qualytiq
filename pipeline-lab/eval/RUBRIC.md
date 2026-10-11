@@ -59,3 +59,13 @@ Yanıt biçimi:
 - Somut aksilikte özür; hafif öneride özür yok.
 - Emoji ve küçültücü niteleyici yok.
 - Kelime çeşitliliği cezalandırılmaz.
+
+## v29 → v29.1 (100 yorumluk testten sonra; gerekçesiyle kayıtlı)
+
+v29, kullanıcının onayladığı iki üslubu ciddi kusur saydı. Bu iki üslup artık kusur değil:
+- Somut sorunu kısa adıyla anmak ("ana yemeklerin soğuk gelmesi", "hasarlı ürün").
+- Güvenli alındı yanıtında "Bunu yaşamanıza üzüldük." gibi kısa bir üzüntü ifadesi.
+
+Tekrar sayılan durumlar:
+- Hikâyeyi ayrıntılı yeniden anlatmak.
+- Sıklık veya süre ifadeleri ("tekrar tekrar", "saatlerce").

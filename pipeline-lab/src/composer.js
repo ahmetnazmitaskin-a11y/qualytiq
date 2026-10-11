@@ -326,13 +326,36 @@
     return all.length >= 2 ? [{ id: first[all[0]], lock: 'Kural', rule: 'P1 övgü sıfatları tekrarlandı: unsurları adlarıyla an (“Ekmeklerimizi ve poğaçalarımızı beğenmenize sevindik”), müşterinin sıfatlarını geri söyleme', hits: all }] : [];
   }
 
+  // Tek özür: "için üzgünüz, özür dileriz" → "için özür dileriz"; "üzüldük, özür dileriz" → "üzüldük"
+  function singleApology(t) {
+    return t.replace(/için (çok )?üzgünüz(,|;| ve) özür dileriz/giu, 'için özür dileriz')
+      .replace(/(\p{L}+m)(a|e)s(ı|i|u|ü)n(a|e) (çok )?üzüldük(,|;| ve) özür dileriz/giu, (m, st, a, i) => `${st}${a}s${i} için özür dileriz`)
+      .replace(/(üzüldük|üzgünüz)(,|;| ve) (bu [\p{L}]+ için )?özür dileriz/giu, '$1')
+      .replace(/\s+([.,;])/g, '$1');
+  }
+
+  // Yeniden anlatma kilidi: şikâyet/özür cümlesi müşterinin anlatımını kelime kelime izlememeli
+  const STOP = new Set(['için', 'olarak', 'ile', 'bize', 'size', 'daha', 'çok', 'gibi', 'ancak', 'ama', 'fakat', 'sonra', 'bunu', 'şunu', 'olan', 'olmasına', 'rağmen', 'kadar', 'bile', 'yine', 'gerçekten', 'konusunda', 'ilgili']);
+  const stemsOf = (t) => new Set((lowerL(t, 'tr').match(/[\p{L}]+/gu) || []).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5)));
+  function retellLock(cand, reviewText) {
+    const rv = stemsOf(reviewText || '');
+    const v = [];
+    for (const x of cand.sentences) {
+      if (!(x.acts.includes('acknowledge') || x.acts.includes('apology'))) continue;
+      const shared = [...stemsOf(x.text)].filter((st) => rv.has(st));
+      const freq = /tekrar tekrar|birkaç kez|defalarca|saatlerce|günlerce|haftalarca/i.test(x.text);
+      if (shared.length >= 4 || freq) v.push({ id: x.id, lock: 'Kural', rule: 'A1 müşterinin anlatımı yeniden anlatıldı: sorunu tek kısa konu adıyla an (“teslim saati”, “oda kliması”), ayrıntı ve sıklık ifadesi ekleme', hits: freq ? ['sıklık ifadesi'] : shared });
+    }
+    return v;
+  }
+
   const bodyOf = (cand) => cand.sentences.map((s) => s.text.trim()).join(' ');
 
   // Tüm kilitler + zorunlu olmayan ihlalli cümleleri silerek onarım
   const FILLER = /^(.*(?<!özür )(?<!af )\b(dileriz|dilerim)|.*geçsin|sağ olun|teşekkürler|tercih sizin|saygılarımızla|sevgilerimizle|sağlıcakla kalın|hoşça kalın|görüşmek üzere|afiyet olsun|iyi günler|güzel günler|keyifli günler|esenlikle|(içten |en içten )?(selam|sevgi|saygı)(larımızı|lerimizi) (iletiyoruz|sunuyoruz|gönderiyoruz)|.*(selamlarımızı|sevgilerimizi|saygılarımızı) (iletiyoruz|sunuyoruz)|(size |sizlere )?(güzel|iyi|keyifli) (günler|bir gün) dileriz)[.!]?$/u;
 
   // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
-  const HARD_RULE = /^(R1|H1|S1|P1|Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
+  const HARD_RULE = /^(A1|R1|H1|S1|P1|Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
   const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
 
   function lockCandidate(cand, ctx) {
@@ -349,6 +372,7 @@
         .concat(rulesLock(c, biz, complaint, complaint && serious(a)))
         .concat(questionLock(c, a, brief))
         .concat(praiseEchoLock(c, ctx.review))
+        .concat(retellLock(c, ctx.review))
         .concat(((bodyOf(c).toLocaleLowerCase('tr-TR').match(/sevin(dik|dirdi|diriyor)|memnun kalmanız/g) || []).length > 2) ? [{ lock: 'Kural', rule: 'R1 aynı kalıp tekrarlandı: övgüyü tek cümlede topla, “sevindik” kalıbını en fazla iki kez kullan' }] : [])
         .concat(brief.safe_acknowledgement ? c.sentences.filter((x) => /gıda|sağlı|mide|alerj|zehir|hastane|yaralan|kaza|hijyen|bozuk|bayat|güvenli|özür/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'H1 güvenli alındı yanıtında konu/sağlık ayrıntısı anıldı: yalnızca kısa üzüntü + özel kanala davet' })) : [])
         .concat(c.sentences.filter((x) => /(^|\s)(yapılan|verilen|sunulan) (iş|işlem|bakım|hizmet|kesim|tedavi|onarım|servis)/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'S1 dışarıdan konuşma: işletmenin işini sahiplenerek yaz (“yaptığımız bakım”, “verdiğimiz hizmet”)' })))
@@ -369,12 +393,12 @@
       if ((filler || dup || thanksAgain) && cur.sentences.length - deleted.length > floor) deleted.push(sn.text);
       else keep.push(sn);
     }
-    cur.sentences = keep;
+    cur.sentences = keep.map((x) => Object.assign({}, x, { text: singleApology(x.text) }));
     let rep = run(cur);
     // Şikâyette konu ve kanal daveti, soruda kanaldan bilgi önerisi silinmez
     const essential = (s) => (complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'))) || ((a.questions || []).length && s.text.includes('[[CHANNEL]]'));
     // P1 cümlesi silinmez (övgü kaybolur); onarımla yeniden yazılır
-    const badIds = rep.violations.some((x) => /^(P1|S1)/.test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
+    const badIds = rep.violations.some((x) => /^(P1|S1|A1)/.test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
     if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= Math.min(2, biz.minSentences)) {
       deleted.push(...cur.sentences.filter((s) => removable.includes(s.id)).map((s) => s.text));
@@ -414,7 +438,6 @@
     const genomes = pickGenomes(a, biz, mem.genomes, seed, Math.max(1, Math.min(3, cfg.candidates || 2))).map((g) => genomeInstruction(g, a, biz));
     const asks = a.customer_asks || [];
     const demandWords = [];
-    if (asks.includes('refund') || asks.includes('compensation')) demandWords.push('iade', 'para', 'refund');
     const forbidden = [...new Set((a.complaints || []).flatMap((c) => c.echo_terms || []).concat(a.people || []).concat(demandWords))];
     const worn = [...new Set(wornPhrases(mem.replies, cfg).concat(settings.cliches || []).concat(biz.avoidPhrases || []))];
     const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(a.language) ? a.language : 'tr';
@@ -431,7 +454,7 @@
       praise: (a.praise || []).map((p) => ({ id: p.id, topic: p.topic, quote: p.quote })),
       questions: a.questions || [],
       ledger: QPL.ledgerList(biz),
-      customer_demand: asks.some((x) => ['refund', 'compensation', 'callback'].includes(x)) ? `Müşteri şunu istiyor: ${asks.filter((x) => ['refund', 'compensation', 'callback'].includes(x)).join(', ')}. Bunu ya da konusunu anma; L2 kullan.` : '',
+      customer_demand: asks.some((x) => ['refund', 'compensation', 'callback'].includes(x)) ? `Müşteri şunu istiyor: ${asks.filter((x) => ['refund', 'compensation', 'callback'].includes(x)).join(', ')}. Talebi kabul ya da reddetmeden kısa adıyla an ve [[CHANNEL]]'a yönlendir (“İade talebinizle ilgili bize [[CHANNEL]] üzerinden yazabilirsiniz.”).` : '',
       worn_phrases: worn,
       recent_openings: mem.openings,
       genomes: genomes.map(({ code, ...rest }) => rest),
@@ -856,7 +879,8 @@
         const isBad = (x) => !((x.commitment === 'none' || (x.approved_id && biz.ledger[x.approved_id] && biz.ledger[x.approved_id].enabled)) && !x.admits_fault && !x.blames_customer && !x.personal_data);
         let cur = chosen, rv = await runReview(cur, 'Son Kontrol · 1. okuma'), attempts = 0;
         const log = [], first = rv;
-        while (penalty(rv) > 0 && attempts < maxR) {
+        const hasMajor = (x) => !x.ok && (x.issues || []).some((i) => i.severity === 'major');
+        while (hasMajor(rv) && attempts < maxR) {
           attempts++;
           const gid = cur.genome_id;
           const problems = (rv.issues || []).map((x) => ({ sentence_id: x.sentence_id || null, rule: `Son kontrol (${x.type}, ${x.severity}): ${x.detail}`, hits: [] }))
