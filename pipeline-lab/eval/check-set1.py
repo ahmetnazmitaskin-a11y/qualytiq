@@ -20,6 +20,10 @@ for i in range(1, 21):
     if len(hits) >= 2: probs.append('mesafeli kalıp: övgü sıfatı tekrarı ' + ','.join(hits))
     if i == 15 and re.search(r'yapılan (iş|bakım)', rep, re.I): probs.append('mesafeli kalıp: dışarıdan konuşuyor (yapılan iş)')
     if i in (1, 14, 17) and not re.search(r'(yemek|ekmek|havuz)', rep, re.I): probs.append('mesafeli kalıp: övgü unsurları atlanmış')
+    n = len([t for t in re.split(r'(?<=[.!?])\s+', rep.replace(' — Qualytiq Demo Ekibi', '')) if t])
+    if i != 8 and n < 3: probs.append(f'mesafeli kalıp: çok kısa ({n} cümle)')
+    if i in (7, 16, 18) and not re.search(r'özür|üzgün|üzül', rep, re.I): probs.append('mesafeli kalıp: özür/üzüntü yok')
+    if re.search(r'olumsuz etkile|dikkate alaca|paylaşaca', rep, re.I): probs.append('mesafeli kalıp: yasak ifade')
     if i == 6 and len([t for t in re.split(r'(?<=[.!?])\s+', rep.replace(' — Qualytiq Demo Ekibi', '')) if t]) < 3: probs.append('mesafeli kalıp: ciddi şikâyet yanıtı çok kısa')
     if not any(p.startswith('kanal') or p.startswith('mesafeli') for p in probs): ok_txt += 1
     print(f"{i:2} {'✓' if not probs else '✗'} {S.get(out, '?'):6} | {rep.replace(' — Qualytiq Demo Ekibi', '')}" + ('' if not probs else '\n      → ' + '; '.join(probs) + ' | neden: ' + ' · '.join(x.get('reasons', [])[:3])))

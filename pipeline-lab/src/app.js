@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -86,6 +86,7 @@
     cur.composer = Object.assign({ finalReview: true, reviewRewrites: 2 }, cur.composer || {});
     if (cur.business && cur.business.ledger) for (const [id, e] of Object.entries(D.business.ledger)) if (cur.business.ledger[id]) cur.business.ledger[id].meaning = e.meaning;
     if (cur.business && cur.business.maxSentences === 4) cur.business.maxSentences = 3;
+    if (cur.business && LS.get('qpl.presetVersion', 0) < 36 && (cur.business.minSentences || 2) <= 2 && (cur.business.maxSentences || 3) <= 3) { cur.business.minSentences = 3; cur.business.maxSentences = 5; }
     cur.cliches = [...new Set((cur.cliches || D.cliches).concat(D.cliches))];
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.food_safety) cur.business.draftRules.food_safety = clone(D.business.draftRules.food_safety);
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.demand) cur.business.draftRules.demand = clone(D.business.draftRules.demand);
@@ -579,6 +580,7 @@
     const st = clone(S.settings);
     st.api.maxRetries = 15;
     if (S.lab.bizMode !== 'own') {
+      st.business = Object.assign(clone(D.business), { draftRules: clone(S.settings.business.draftRules || D.business.draftRules) });
       Object.assign(st.business, { name: 'Qualytiq Demo', sector: GENERIC_SECTOR, channel: S.settings.business.channel || 'destek@qualytiqdemo.com', signature: 'Qualytiq Demo Ekibi', kb: [], examples: [], minSentences: D.business.minSentences, maxSentences: D.business.maxSentences });
     }
     return st;
