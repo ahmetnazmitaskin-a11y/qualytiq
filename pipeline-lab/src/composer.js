@@ -248,11 +248,13 @@
     const roots = (a.complaints || []).flatMap((c) => c.echo_roots || []).concat(a.people || [])
       .map((r) => lowerL(r, 'tr').trim()).filter((r) => /\d/.test(r) || r.length >= 3);
     const safe = (biz.safeDerived || []).map((x) => lowerL(x, 'tr'));
+    // Konu adındaki kelimelerin çekimli hâlleri de serbest ("teslim saati" → "teslim saatiyle")
+    const labelStems = [...labelWords].filter((w) => w.length >= 4).map((w) => w.slice(0, Math.max(4, w.length - 2)));
     let acknowledge = 0, negative = 0, apology = 0;
     for (const s of cand.sentences) {
       const text = lowerL(s.text, 'tr');
       const words = text.replace(/\[\[channel\]\]/g, ' ').match(/[\p{L}\d]+/gu) || [];
-      const echoed = words.filter((w) => !labelWords.has(w) && !safe.some((d) => w.startsWith(d)) && roots.some((r) => (/\d/.test(r) ? w === r : w.startsWith(r))));
+      const echoed = words.filter((w) => !labelWords.has(w) && !labelStems.some((st) => w.startsWith(st)) && !safe.some((d) => w.startsWith(d)) && roots.some((r) => (/\d/.test(r) ? w === r : w.startsWith(r))));
       if (echoed.length) v.push({ id: s.id, lock: 'Yankı', rule: 'E1–E3 müşterinin kelimesi tekrarlandı', hits: [...new Set(echoed)] });
       if (words.some((w) => /\d/.test(w)) && !(s.kb_ids || []).length) v.push({ id: s.id, lock: 'Yankı', rule: 'E2 sayı kullanıldı' });
       const neg = (text.match(NEGATIVE) || []).length;
@@ -844,7 +846,7 @@
           if (bad.length) { log.push(`${attempts}. düzeltme Kör Denetçi'den geçemedi; önceki yanıt korundu`); continue; }
           lr.auditIssues = [];
           const rv2 = await runReview(lr, `Son Kontrol · ${attempts + 1}. okuma`);
-          if (penalty(rv2) <= penalty(rv)) { cur = lr; rv = rv2; reports.push(lr); log.push(`${attempts}. düzeltme kabul edildi`); } else log.push(`${attempts}. düzeltme daha zayıf; önceki yanıt korundu`);
+          if (penalty(rv2) < penalty(rv)) { cur = lr; rv = rv2; reports.push(lr); log.push(`${attempts}. düzeltme kabul edildi`); } else log.push(`${attempts}. düzeltme daha zayıf; önceki yanıt korundu`);
         }
         chosen = cur; fallback = cur;
         reviewMajor = !rv.ok && (rv.issues || []).some((i) => i.severity === 'major');
