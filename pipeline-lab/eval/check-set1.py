@@ -23,6 +23,7 @@ for i in range(1, 21):
     n = len([t for t in re.split(r'(?<=[.!?])\s+', rep.replace(' — Qualytiq Demo Ekibi', '')) if t])
     if i != 8 and n < 3: probs.append(f'mesafeli kalıp: çok kısa ({n} cümle)')
     if i in (7, 16, 18) and not re.search(r'özür|üzgün|üzül', rep, re.I): probs.append('mesafeli kalıp: özür/üzüntü yok')
+    if len(re.findall(r'sevin(dik|dirdi)', rep, re.I)) > 2: probs.append('mesafeli kalıp: sevindik tekrarı')
     if re.search(r'olumsuz etkile|dikkate alaca|paylaşaca', rep, re.I): probs.append('mesafeli kalıp: yasak ifade')
     if i == 6 and len([t for t in re.split(r'(?<=[.!?])\s+', rep.replace(' — Qualytiq Demo Ekibi', '')) if t]) < 3: probs.append('mesafeli kalıp: ciddi şikâyet yanıtı çok kısa')
     if not any(p.startswith('kanal') or p.startswith('mesafeli') for p in probs): ok_txt += 1
