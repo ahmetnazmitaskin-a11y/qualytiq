@@ -155,7 +155,7 @@
     replyInReviewLanguage: true,
     channel: 'iletisim@lezzetduragi.com',
     signature: 'Lezzet Durağı Ekibi',
-    bannedPhrases: ['kusura bakmayın ama', 'sizin hatanız'],
+    bannedPhrases: ['kusura bakmayın ama', 'sizin hatanız', 'kabul edilemez', 'kabul edilebilir olmadığı', 'farkındayız', 'hatamızdır', 'personel iletişimi', 'çalışan iletişimi', 'itiraz iletişimi', 'müşteri iletişimi'],
     requiredPhrases: [],
     customInstructions: 'Müşteriye ismiyle hitap etme. Rakip işletmelerden bahsetme.',
     autoReplyEnabled: true,
@@ -288,7 +288,7 @@ YORUM ({{stars}} yıldız):
 2. **Övgü:** Övülen unsurların hepsini tek cümlede, kısa adıyla ve sahiplik ekiyle an; “beğenmenize sevindik” kalıbını bir kez kullan (“Mezelerimizi ve servis ekibimizi beğenmenize sevindik.”); müşterinin sıfatlarını (“sıcacık”, “ferah”) tekrar etme.
 3. **Sorun:** Somut aksiliği tek kısa konu adıyla (“teslim saati”, “oda kliması”) an ve bir kez özür dile; “üzüldük” özrün yerini tutmaz (“Ana yemeklerin sıcaklığı konusunda yaşadığınız aksaklık için özür dileriz.”). Özür yalnızca işletmenin hatası olan somut aksilikte (yanlış/eksik sipariş, soğuk yemek, bozuk ekipman, gecikme, kaba davranış). Hafif öneri, kalabalık/yoğunluk, öznel fiyat ya da ortam beklentisi ve işletmenin elinde olmayan dış etken (çevre gürültüsü, trafik, hava) için özür dileme; görüşü ekiple paylaş. Çözülmüş sorunda olumlu sonuca sevin.
 4. **Paylaşım / yol:** “Ekibimizle paylaşıyoruz/iletiyoruz” cümlesini her yanıtta kullanma: yalnızca somut bir öneri ya da ekibin bilmesi gereken bir aksaklık varsa ve aynı yanıtta \`[[CHANNEL]]\` daveti yoksa yaz (şimdiki zaman); salt övgüde ve davet olan yanıtta yazma. Ciddi ya da çözüm bekleyen şikâyette ve bilgi bankasında cevabı olmayan soruda \`[[CHANNEL]]\` üzerinden yazmaya davet et.
-5. **Sıcaklık:** Yanıtı 4–6 cümleye tamamlamak için müşterinin deneyimine dönük sıcak, somut bir cümle ekle (ör. övülen unsurları iki cümleye yay, “Ailecek keyifli vakit geçirmeniz bizi mutlu etti.”; ikinci kez “sevindik” deme); dolgu (“Durumu paylaştığınız için teşekkür ederiz”, “dikkatle dinlemek isteriz”), vaat ve uydurma ekleme. Şikâyette “güzel sözleriniz” deme.
+5. **Sıcaklık:** Yanıtı 4–6 cümleye tamamla; sahibine giden ya da ciddi şikâyette de en az 4 cümle. Övgüde unsurları iki cümleye yay (“Ailecek keyifli vakit geçirmeniz bizi mutlu etti.”; ikinci kez “sevindik” deme). Şikâyette yaşanan etkiye dönük tek bir empati cümlesi yaz (“Özel bir gününüzde böyle bir aksilik yaşamanızı hiç istemezdik.”); dolgu (“Durumu paylaştığınız için teşekkür ederiz”, “dikkatle dinlemek isteriz”), vaat ve uydurma ekleme. Şikâyette “güzel sözleriniz” deme.
 6. **Kapanış:** Mekâna gelinmişse yeniden ağırlama dileği (“Sizi yeniden ağırlamaktan mutluluk duyarız.”). Ciddi şikâyette ve “bir daha gelmem” diyende kullanma.
 
 ### Çeşitlilik
@@ -550,7 +550,7 @@ YANIT:
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 47;
+  QPL.PRESET_VERSION = 48;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

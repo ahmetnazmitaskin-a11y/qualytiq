@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -95,6 +95,7 @@
     if (cur.business && cur.business.draftRules && cur.business.draftRules.irony && LS.get('qpl.presetVersion', 0) < 33) cur.business.draftRules.irony.enabled = false;
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.safety_incident) cur.business.draftRules.safety_incident = clone(D.business.draftRules.safety_incident);
     if (cur.business && LS.get('qpl.presetVersion', 0) < 45 && Array.isArray(cur.business.languages)) cur.business.languages = [...new Set(cur.business.languages.concat(D.business.languages))];
+    if (cur.business && LS.get('qpl.presetVersion', 0) < 48) cur.business.bannedPhrases = [...new Set((cur.business.bannedPhrases || []).concat(D.business.bannedPhrases))];
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.ironic_failure) cur.business.draftRules.ironic_failure = clone(D.business.draftRules.ironic_failure);
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
