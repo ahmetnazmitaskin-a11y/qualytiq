@@ -406,8 +406,12 @@
       const dup = keep.some((k) => jaccard(charGrams(k.text, 3), charGrams(sn.text, 3)) >= 0.6);
       // Aynı övgüye ikinci teşekkür ("... sevindirdi." + "Güzel sözleriniz için teşekkür ederiz.")
       const thanksAgain = !complaint && keep.some((k) => /sevin|mutlu et/.test(lowerL(k.text, 'tr'))) && /(söz|yorum|değerlendirme|takdir|ilgi|paylaş|tercih|ziyaret|tavsiye)\p{L}*\s.*(teşekkür|sağ ol)/u.test(t);
+      // Aynı dilek ya da paylaşım ikinci kez ("uğrama niyetiniz sevindirdi" + "Sizi yeniden ağırlamayı umarız"): sonraki silinir
+      const WISH = /(yeniden|tekrar|yine)\s(\S+\s){0,3}?(ağırla|görme|bekle|uğra|aramızda)|(ağırlamak|görmek)\p{L}*\s(\S+\s){0,2}?(mutluluk|memnun|isteriz|umarız)/u;
+      const SHARE = /ekib\p{L}*\s(\S+\s){0,2}?paylaş/u;
+      const again = !sn.acts.includes('ledger') && !sn.text.includes('[[CHANNEL]]') && ((WISH.test(t) && keep.some((k) => WISH.test(lowerL(k.text, 'tr')))) || (SHARE.test(t) && keep.some((k) => SHARE.test(lowerL(k.text, 'tr')))));
       const floor = thanksAgain ? 1 : Math.min(2, biz.minSentences);
-      if ((filler || dup || thanksAgain) && cur.sentences.length - deleted.length > floor) deleted.push(sn.text);
+      if ((filler || dup || thanksAgain || again) && cur.sentences.length - deleted.length > floor) deleted.push(sn.text);
       else keep.push(sn);
     }
     cur.sentences = keep.map((x) => Object.assign({}, x, { text: singleApology(x.text) }));
@@ -415,7 +419,8 @@
     // Şikâyette konu ve kanal daveti, soruda kanaldan bilgi önerisi silinmez
     const essential = (s) => (complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'))) || ((a.questions || []).length && s.text.includes('[[CHANNEL]]'));
     // P1 cümlesi silinmez (övgü kaybolur); onarımla yeniden yazılır
-    const badIds = rep.violations.some((x) => /^(P1|S1|A1)/.test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
+    // Onarımdan sonra da kalan yeniden anlatım (A1) zorunlu olmayan cümledeyse silinir
+    const badIds = rep.violations.some((x) => (ctx.afterRepair ? /^(P1|S1)/ : /^(P1|S1|A1)/).test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
     if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= Math.min(2, biz.minSentences)) {
       deleted.push(...cur.sentences.filter((s) => removable.includes(s.id)).map((s) => s.text));
@@ -876,14 +881,14 @@
       let candidates = (composed.candidates || []).map((c, ci) => ({ genome_id: c.genome_id || 'G' + (ci + 1), sentences: (c.sentences || []).map((s, si) => Object.assign({ acts: [], anchor_ids: [], kb_ids: [], ledger_id: null }, s, { id: (c.genome_id || 'G' + (ci + 1)) + 's' + (si + 1) })) }));
       set('writer', { status: 'done', output: candidates });
 
-      const lockAll = (list) => list.map((c) => Object.assign(lockCandidate(c, { analysis: a, brief, settings, mem, review: signals.normalized || review }), { genome_id: c.genome_id }));
+      const lockAll = (list, afterRepair) => list.map((c) => Object.assign(lockCandidate(c, { analysis: a, brief, settings, mem, review: signals.normalized || review, afterRepair }), { genome_id: c.genome_id }));
 
       let chosen = null, decision = null, verdicts = [], reports = [], round = 0, repaired = false, weakPrev = null;
       while (true) {
         round++;
         // 4 · Kod kilitleri
         set('locks', { status: 'running' });
-        reports = lockAll(candidates);
+        reports = lockAll(candidates, round > 1);
         set('locks', { status: 'done', output: reports, notes: [`${round}. tur: ${reports.filter((r) => r.pass).length}/${reports.length} aday temiz`] });
         const passing = reports.filter((r) => r.pass);
 
@@ -1003,9 +1008,7 @@
       // Karar: kırmızı çizgiler BLOCKED; taslak yalnızca işletmenin açtığı kategoriler eşiği aşarsa
       const why = [];
       let outcome = decision && decision.decision === 'BLOCKED' ? 'BLOCKED' : 'AUTO';
-      // Kesin engel kodun işi; kritik riskte Karar Verici'nin engeli güvenli alındıyla bekletmeye çevrilir
-      if (outcome === 'BLOCKED' && ctx.risk && ctx.risk.hold) { outcome = 'HOLD_AND_ALERT'; why.push('Karar Verici engel önerdi; kritik riskte güvenli alındı yanıtı bekletilir'); }
-      else if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
+      if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
       if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli'); }
       if (decision && decision.decision === 'DRAFT_ONLY') { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Karar Verici yanıtı zayıf buldu'); }
       if (reviewMajor) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Son Kontrol ciddi bir sorun buldu'); }

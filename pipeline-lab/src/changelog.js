@@ -2,6 +2,13 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
+    { v: '1.0.92', date: '11 Ekim 2026', title: 'Tekrar temizliği, özür sınırı, gerileme testi', items: [
+      'Yanıtta ikinci kez geçen yeniden görüşme dileği ya da "ekibimizle paylaşıyoruz" cümlesi kodla silinir.',
+      'Özür yalnızca işletmenin hatası olan somut aksilikte; kalabalık, öznel fiyat ve ortam beklentisinde "ekibimizle paylaşıyoruz" denir.',
+      'Onarımdan sonra da kalan yeniden anlatım, zorunlu olmayan cümledeyse silinir; yanıt gereksiz yere taslağa düşmez.',
+      'Karar Verici\'nin engel önerisini bekletmeye çeviren kural geri alındı: sizin Set 2 kararınıza göre masaj sonrası morluk gibi yaralanmalar engellenir.',
+      'Set 1+2 (30 yorum) gerileme testinin temel çizgisi kaydedildi; sonraki değişikliklerde bozulan eski doğrular otomatik listelenir.',
+    ] },
     { v: '1.0.91', date: '11 Ekim 2026', title: '5×5 gerçek test sonrası düzeltmeler', items: [
       '"İade talebinizle ilgili bize … yazabilirsiniz" gibi talebi yalnızca anıp özel kanala yönlendiren cümle artık vaat sayılmaz; gereksiz onarım kalktı. Gerçek vaatler ("değerlendireceğiz", "iade yapılacak") yine yakalanır.',
       'Tekrar kilidi birden çok şikâyet konusunda eşiği büyütür; "akşam yoğunluğu ve soyunma odası" gibi iki konuyu adıyla anmak artık yeniden anlatım sayılmaz.',
