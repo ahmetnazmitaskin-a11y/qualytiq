@@ -477,17 +477,39 @@
   }
 
   // Belirgin durumlarda yorum dili koddan: alfabe ya da sık kelimeler; belirsizse Analist'in etiketi kullanılır
+  const STOPWORDS = {
+    tr: 've|bir|için|ama|çok|cok|icin|gibi|ile|değil|degil|biz|sizin|güzel|guzel|bu|da|de',
+    en: 'the|and|was|were|is|you|we|our|very|for|with|but|not|this|a|of|to|in|it|my|i|they|who|could|never|back|after|had|have|at|great|good|food|staff',
+    de: 'und|der|die|das|war|nicht|wir|sehr|aber|ich|ist|mit|es|ein|eine|einen|auf|zu|haben|hat|unser|uns|dann|gut|sind|gibt|für|nie|wieder|essen',
+    fr: 'le|la|les|et|très|nous|était|pour|avec|mais|pas|est|une|des|du|je|vous|bien|bon',
+    es: 'el|la|los|las|y|muy|pero|con|para|que|una|fue|es|no|nos|comida|bien|bueno',
+    it: 'il|lo|gli|e|molto|ma|con|per|che|una|era|non|è|siamo|buono|cibo',
+    pt: 'o|os|as|e|muito|mas|com|para|que|uma|foi|não|é|nós|bom|comida',
+    nl: 'het|een|niet|zeer|wij|maar|ook|heel|en|de|was|lekker|goed',
+    pl: 'i|nie|bardzo|ale|był|była|jest|się|na|w|z|jedzenie|dobre',
+    az: 'və|çox|amma|üçün|bir|yemək|gözəl|idi',
+  };
   function detectLang(text) {
-    const t = (text || '').toLowerCase();
-    if (/[\u0400-\u04ff]/.test(t)) return 'ru';
-    if (/[\u0600-\u06ff]/.test(t)) return 'ar';
-    if (/[çğışİ]/.test(text || '')) return 'tr';
+    const raw = text || '', t = raw.toLowerCase();
+    if (/[가-힯]/.test(t)) return 'ko';
+    if (/[぀-ヿ]/.test(t)) return 'ja';
+    if (/[一-鿿]/.test(t)) return 'zh';
+    if (/[Ͱ-Ͽ]/.test(t)) return 'el';
+    if (/[֐-׿]/.test(t)) return 'he';
+    if (/[Ⴀ-ჿ]/.test(t)) return 'ka';
+    if (/[؀-ۿ]/.test(t)) return /[پچژگ]/.test(t) ? 'fa' : 'ar';
+    if (/[Ѐ-ӿ]/.test(t)) return /[іїєґ]/.test(t) ? 'uk' : 'ru';
+    if (/ə/.test(t)) return 'az';
+    if (/[ğışİ]/.test(raw)) return 'tr';
     if (/[äß]/.test(t)) return 'de';
+    if (/[ñ¿¡]/.test(t)) return 'es';
+    if (/[ãõ]/.test(t)) return 'pt';
+    if (/[łąęśźżń]/.test(t)) return 'pl';
     const count = (words) => (t.match(new RegExp('(?:^|[^\\p{L}])(' + words + ')(?=[^\\p{L}]|$)', 'gu')) || []).length;
-    const scores = { tr: count('ve|bir|için|ama|çok|cok|icin|gibi|ile|değil|degil|biz|sizin|güzel|guzel'), en: count('the|and|was|were|is|you|we|our|very|for|with|but|not|this|a|of|to|in|it|my|i|they|who|could|never|back|after|had|have|at|great|good|food|staff'), de: count('und|der|die|das|war|nicht|wir|sehr|aber|ich|ist|mit|es|ein|eine|einen|auf|zu|haben|hat|unser|uns|dann|gut|sind|gibt|für|nie|wieder|essen'), fr: count('le|la|et|très|nous|était|pour|avec|mais|pas|est'), nl: count('het|een|niet|zeer|wij|maar|ook|heel') };
-    const best = Object.entries(scores).sort((x, y) => y[1] - x[1])[0];
-    const second = Object.values(scores).sort((x, y) => y - x)[1];
-    return best[1] >= 2 || (best[1] === 1 && second === 0) ? best[0] : null;
+    const scores = Object.fromEntries(Object.entries(STOPWORDS).map(([k, w]) => [k, count(w)]));
+    const sorted = Object.entries(scores).sort((x, y) => y[1] - x[1]);
+    const [best, second] = [sorted[0], sorted[1]];
+    return best[1] >= 3 && best[1] > second[1] ? best[0] : best[1] >= 2 && best[1] >= second[1] + 2 ? best[0] : best[1] === 1 && second[1] === 0 ? best[0] : null;
   }
 
   function buildBrief(a, settings, mem, seed, stars) {

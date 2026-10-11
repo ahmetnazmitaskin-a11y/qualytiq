@@ -11,8 +11,12 @@ s.api.maxRetries = 15;
 const out = [];
 let mem = Q.emptyMemory();
 (async () => {
-  // OpenRouter yeni hesap sınırı 20 istek/dk: aynı anda en fazla CONC yorum
-  const CONC = +(process.env.CONC || 6);
+  // Hız sınırı: varsayılan olarak dakikada en fazla 1 yorum (tam işlem), aynı anda tek yorum.
+  // RATE_PER_MIN ile değiştirilebilir; CONC verilmezse 1.
+  const CONC = +(process.env.CONC || 1);
+  const GAP = 60000 / +(process.env.RATE_PER_MIN || 1);
+  let nextStart = 0;
+  const gate = async () => { const wait = nextStart - Date.now(); nextStart = Math.max(Date.now(), nextStart) + GAP; if (wait > 0) await new Promise((ok) => setTimeout(ok, wait)); };
   const queue = ids.slice();
   const one = async (id) => {
     const r = all.find((x) => x.id === id);
@@ -26,7 +30,7 @@ let mem = Q.emptyMemory();
         audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale, legal: c.legal, legalCalls: c.nodes.legal.calls.length, repair: c.repairLog || null, checker: c.checker || null, checkerCalls: c.nodes.checker ? c.nodes.checker.calls.length : 0, deleted: ((c.reports || []).find((x) => x.genome_id === c.chosen) || {}).deleted || [] });
     } catch (e) { out.push({ id, stars: r.stars, review: r.review, error: e.message }); }
   };
-  await Promise.all(Array.from({ length: CONC }, async () => { while (queue.length) await one(queue.shift()); }));
+  await Promise.all(Array.from({ length: CONC }, async () => { while (queue.length) { const id = queue.shift(); await gate(); await one(id); } }));
   fs.writeFileSync(process.argv[3], JSON.stringify(out.sort((a, b) => a.id - b.id), null, 1));
   console.log('DONE', out.length, out.filter((x) => x.error).length, 'hata');
 })();

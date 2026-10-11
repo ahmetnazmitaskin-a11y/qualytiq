@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const dir = __dirname;
 const out = dir + '/regress-son.json', stat = dir + '/regress-son-durum.json', base = dir + '/regress-temel.json';
-execFileSync('node', [dir + '/run.js', dir + '/kullanici-set12.json', out], { stdio: 'inherit', env: Object.assign({ CONC: '6' }, process.env) });
+execFileSync('node', [dir + '/run.js', dir + '/kullanici-set12.json', out], { stdio: 'inherit', env: Object.assign({ CONC: '1', RATE_PER_MIN: '1' }, process.env) });
 console.log(execFileSync('python3', [dir + '/check12.py', out, stat]).toString());
 const now = JSON.parse(fs.readFileSync(stat));
 if (fs.existsSync(base)) {

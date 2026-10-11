@@ -4,7 +4,12 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
-    { v: 'auto', date: '11 Ekim 2026', title: '25 yorumluk test sonrası düzeltmeler', items: [
+    { v: 'auto', date: '11 Ekim 2026', title: 'Çok dilli destek ve test sonrası düzeltmeler', items: [
+      '20 dil tanınır ve yorumun dilinde yanıtlanır: Türkçe, İngilizce, Almanca, Rusça, Ukraynaca, Arapça, Farsça, Fransızca, Felemenkçe, İspanyolca, İtalyanca, Portekizce, Lehçe, Azerbaycanca, Yunanca, İbranice, Gürcüce, Çince, Japonca, Korece.',
+      'Kırmızı çizgiler (zehirlenme, hukuki işlem, tehdit) ve sahibine giden durumlar (kusurlu ürün, teslim edilmeyen sipariş) İngilizce ve Almanca yorumlarda da kodla yakalanır.',
+      'Karar Denetçisi daha temkinli bir sonuç önerir ve Karar Verici kararını korursa yanıt otomatik yayınlanmaz, onaya gider.',
+      'İstenenden farklı hizmet sonucu (saç, kaş…) 1–2★ yorumlarda şikâyet puanından bağımsız olarak sahibine gider.',
+      'Kirli masa veya çatal-bıçak hijyen şikâyetidir, gıda güvenliği sayılmaz.',
       '"Kabul edilemez", "farkındayız", "personel iletişimi" gibi kusur kabulü ve resmi ifadeler kesin yasak; kullanılırsa yanıt onarılır.',
       'Şikâyette dolgu yerine değişen empati cümleleri; sahibine giden şikâyetlerde de en az 4 cümle.',
       '"Siparişimizi almadılar" gibi bekleme şikâyetleri yanlış ürün sayılmaz; yanlış, eksik ya da gelmeyen sipariş sahibine gitmeye devam eder.',

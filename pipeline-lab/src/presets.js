@@ -151,7 +151,7 @@
     useEmoji: false,
     minSentences: 4,
     maxSentences: 6,
-    languages: ['tr', 'en', 'de', 'ru', 'ar', 'fr', 'nl'],
+    languages: ['tr', 'en', 'de', 'ru', 'uk', 'ar', 'fa', 'fr', 'nl', 'es', 'it', 'pt', 'pl', 'az', 'el', 'he', 'ka', 'zh', 'ja', 'ko'],
     replyInReviewLanguage: true,
     channel: 'iletisim@lezzetduragi.com',
     signature: 'Lezzet Durağı Ekibi',

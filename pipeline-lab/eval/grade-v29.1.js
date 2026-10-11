@@ -6,7 +6,7 @@ const Q = global.QPL;
 const RUBRIC = 'v29.1';
 const res = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).filter((x) => !x.error);
 const outFile = process.argv[3];
-const conc = +(process.argv[4] || 8);
+const conc = +(process.argv[4] || 1);
 const S = { type: 'string' }, B = { type: 'boolean' };
 const obj = (p) => ({ type: 'object', additionalProperties: false, properties: p, required: Object.keys(p) });
 const schema = obj({
