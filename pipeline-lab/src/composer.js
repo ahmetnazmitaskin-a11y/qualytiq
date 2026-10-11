@@ -350,7 +350,7 @@
         .concat(questionLock(c, a, brief))
         .concat(praiseEchoLock(c, ctx.review))
         .concat(((bodyOf(c).toLocaleLowerCase('tr-TR').match(/sevin(dik|dirdi|diriyor)|memnun kalmanız/g) || []).length > 2) ? [{ lock: 'Kural', rule: 'R1 aynı kalıp tekrarlandı: övgüyü tek cümlede topla, “sevindik” kalıbını en fazla iki kez kullan' }] : [])
-        .concat(brief.safe_acknowledgement ? c.sentences.filter((x) => /gıda|sağlı|mide|alerj|zehir|hastane|yaralan|kaza|hijyen|bozuk|bayat|güvenli/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'H1 güvenli alındı yanıtında konu/sağlık ayrıntısı anıldı: yalnızca kısa üzüntü + özel kanala davet' })) : [])
+        .concat(brief.safe_acknowledgement ? c.sentences.filter((x) => /gıda|sağlı|mide|alerj|zehir|hastane|yaralan|kaza|hijyen|bozuk|bayat|güvenli|özür/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'H1 güvenli alındı yanıtında konu/sağlık ayrıntısı anıldı: yalnızca kısa üzüntü + özel kanala davet' })) : [])
         .concat(c.sentences.filter((x) => /(^|\s)(yapılan|verilen|sunulan) (iş|işlem|bakım|hizmet|kesim|tedavi|onarım|servis)/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'S1 dışarıdan konuşma: işletmenin işini sahiplenerek yaz (“yaptığımız bakım”, “verdiğimiz hizmet”)' })))
         .concat(strongL2 && !bodyOf(c).includes('[[CHANNEL]]') ? [{ lock: 'Kural', rule: 'L2 zorunlu: ciddi ya da çözüm bekleyen şikâyette [[CHANNEL]] daveti eksik' }] : []);
       return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
@@ -892,6 +892,13 @@
       if (!fallback) outcome = 'BLOCKED';
       ctx.reasons = why;
 
+      // Güvenli alındı yanıtı kilitten geçemediyse sabit, ayrıntısız şablon kullanılır
+      if (fallback && brief.safe_acknowledgement && (fallback.violations || []).length) {
+        fallback = Object.assign({}, fallback, { candidate: { genome_id: fallback.genome_id, sentences: [
+          { id: 'T1', text: 'Yaşadığınız durum için üzgünüz.', acts: ['acknowledge'], anchor_ids: [], kb_ids: [], ledger_id: null },
+          { id: 'T2', text: 'Dilerseniz bize [[CHANNEL]] üzerinden özel olarak yazabilirsiniz.', acts: ['ledger'], anchor_ids: [], kb_ids: [], ledger_id: 'L2' }] } });
+        why.push('Güvenli alındı şablonu kullanıldı');
+      }
       if (fallback && outcome !== 'BLOCKED') {
         const body = bodyOf(fallback.candidate);
         ctx.replyBody = body;

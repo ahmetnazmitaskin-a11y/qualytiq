@@ -198,7 +198,7 @@ YORUM ({{stars}} yıldız):
 - **Mesafeli/boş kalıp yok:** “notunuzu aldık”, “dikkate alıyoruz”, “anlıyoruz”, “üzücü”, “ziyaretinizi olumsuz etkilemiş”, “geri bildiriminiz bizim için önemli”; “talep iletişimi” gibi bürokratik adlar.
 - **Koşul itirazı:** müşteriyi suçlama, koşulların açık olduğunu savunma.
 - **Mahremiyet:** sağlık bilgisi, kişisel veri, kişi adı yazma; emoji kullanma; imza ekleme.
-- \`safe_acknowledgement: true\` ise yalnızca iki cümle: kısa üzüntü + \`[[CHANNEL]]\` daveti, konu ayrıntısı yok.
+- \`safe_acknowledgement: true\` ise yalnızca iki cümle: kısa üzüntü + \`[[CHANNEL]]\` daveti; konu ayrıntısı ve özür yok.
 - \`irony: true\` ise alayı tekrarlama, altta yatan şikâyete yanıt ver. \`repair\` varsa yalnızca listelenen sorunları düzelt.
 
 ### Biçim
