@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -608,12 +608,14 @@
     L.items = L.items.concat(rows); saveLab();
     const queue = rows.slice();
     let done = 0;
+    let labMem = clone(S.memory);
     const worker = async () => {
       while (queue.length && !L.abort.signal.aborted) {
         const r = queue.shift();
         r.state = 'çalışıyor'; labRender();
         try {
-          const c = await QPL.runComposer({ review: r.review, stars: r.stars, settings: st, memory: clone(S.memory), apiKey: S.apiKey, profile: 'luna', signal: L.abort.signal });
+          const c = await QPL.runComposer({ review: r.review, stars: r.stars, settings: st, memory: labMem, apiKey: S.apiKey, profile: 'luna', signal: L.abort.signal });
+          if (c.memory) labMem = c.memory;
           if (c.error) throw new Error(c.error);
           const a = c.analysis || {};
           const fr = c.finalReview;

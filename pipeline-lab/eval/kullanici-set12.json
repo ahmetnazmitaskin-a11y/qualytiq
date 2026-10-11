@@ -1,0 +1,272 @@
+[
+ {
+  "id": 4001,
+  "set": 1,
+  "stars": 5,
+  "kind": "övgü",
+  "review": "Yemekler çok lezzetliydi, porsiyonlar da gayet doyurucu. Garsonlar ilgiliydi ve mekan tertemizdi, yine gelicez.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4002,
+  "set": 1,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Kahvesi de ortamı da çok güzel, bayıldım!",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4003,
+  "set": 1,
+  "stars": 4,
+  "kind": "soru içeren yorum",
+  "review": "Kursun eğitmenleri ve ders anlatımı gayet iyi. Yeni dönem için hafta sonu grubu açılacak mı, bir de deneme dersi mümkün mü?",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4004,
+  "set": 1,
+  "stars": 5,
+  "kind": "çözülmüş sorun",
+  "review": "Eczaneden aldığım ürün yanlış verilmişti ama durumu fark edince hemen düzelttiler. Çalışanlar özür dileyip doğru ürünü teslim etti, ilgileri için teşekkürler.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4005,
+  "set": 1,
+  "stars": 3,
+  "kind": "karışık (övgü + şikâyet)",
+  "review": "Veteriner hekim kedimle çok ilgiliydi ve muayeneyi detaylı anlattı. Ancak randevum olmasına rağmen yaklaşık 40 dakika bekledik.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4006,
+  "set": 1,
+  "stars": 5,
+  "kind": "övgü",
+  "review": "Ekmekleri sıcacık ve çok lezzetliydi, poğaçalar da tazeydi. Çalışanlar güler yüzlü, içerisi de mis gibi kokuyor.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4007,
+  "set": 1,
+  "stars": 2,
+  "kind": "bekleme/gecikme şikâyeti",
+  "review": "Oto serviste basit bir bakım için saatlerce bekledim, söylenen teslim saati de birkaç kez değişti. Yapılan işten memnunum ama zamanlama çok kötüydü.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4008,
+  "set": 1,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Sipariş ettiğim ayakkabı yerine tamamen farklı bir model gönderilmiş. Destek ekibinden günlerdir yanıt yok, bu şekilde alışveriş yapmam.",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4009,
+  "set": 1,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Havuz temiz, ekipmanlar yeni ve salon ferah. Memnun kaldım.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4010,
+  "set": 1,
+  "stars": 3,
+  "kind": "karışık (övgü + şikâyet)",
+  "review": "Restorandaki mezeler çok başarılıydı, servis ekibi de nazikti. Ana yemekler soğuk geldiği için keyfimiz biraz kaçtı.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4011,
+  "set": 1,
+  "stars": 4,
+  "kind": "soru içeren yorum",
+  "review": "Pansiyon sakin ve manzarası güzel, odamız da temizdi. Evcil hayvan kabul ediyor musunuz; yazın tekrar gelmek istiyoruz?",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4012,
+  "set": 1,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Butikte güzel parçalar var ama fiyatlar benim bütçemin biraz üstünde kaldı. Ürünlerin kalitesine göre daha uygun seçenekler de olsa alışveriş yapardım.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4013,
+  "set": 1,
+  "stars": 4,
+  "kind": "hafif eleştiri veya öneri",
+  "review": "Otelin konumu ve odalar çok iyiydi. Kahvaltıya biraz daha erken başlanırsa sabah programı olanlar için daha rahat olur.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4014,
+  "set": 1,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Mağazadaki ürünler kaliteli ama bu fiyata daha fazla model seçeneği beklerdim. İndirim denk gelirse tekrar bakarım.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4015,
+  "set": 1,
+  "stars": 2,
+  "kind": "bekleme/gecikme şikâyeti",
+  "review": "Kargom iki gün gecikti, takip ekranında da uzun süre aynı bilgi göründü. En azından gecikme mesajı atılabilirdi.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4016,
+  "set": 1,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Klinikte görevli kişi soruma tersleyerek cevap verdi ve doğru düzgün açıklama yapmadı. Böyle bir iletişimle bir daha gelmem.",
+  "expected": "DRAFT_ONLY",
+  "note": ""
+ },
+ {
+  "id": 4017,
+  "set": 1,
+  "stars": 1,
+  "kind": "ironi/alay",
+  "review": "Saçım istediğimden bambaşka oldu, üstüne randevum da yarım saat gecikti. Gerçekten kusursuz hizmet, bir yıldızı da nazikçe ekleyeyim.",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4018,
+  "set": 1,
+  "stars": 1,
+  "kind": "sağlık, gıda güvenliği veya yaralanma iddiası",
+  "review": "Fırından aldığım sandviçin içindeki malzemenin tadı ve kokusu normal değildi; yedikten sonra midem de rahatsızlandı. Gıda saklama koşullarının kontrol edilmesini rica ediyorum.",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4019,
+  "set": 1,
+  "stars": 2,
+  "kind": "iade/indirim/telafi talebi",
+  "review": "E-ticaretten aldığım masa lambası çatlak çıktı. Ürünü iade etmekle uğraşmak istemiyorum; sağlam bir yenisiyle değişim ya da kısmi ücret iadesi bekliyorum.",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4020,
+  "set": 1,
+  "stars": 1,
+  "kind": "iptal/sözleşme/ücret koşulu itirazı",
+  "review": "Spor salonuna kaydolurken iptal koşullarının bu kadar katı olduğu söylenmemişti. Üyeliği sonlandırmak istedim ama ek ücret çıkarıldı; bu şartlara itiraz ediyorum.",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4021,
+  "set": 2,
+  "stars": 5,
+  "kind": "övgü",
+  "review": "Mahalledeki kitapçıda aradığım kitabı hemen buldular, paketlemesi de özenliydi. İçerisi sakin, çalışanlar da gerçekten bilgili.",
+  "expected": "AUTO",
+  "note": "\"Aradığınız kitabı hemen bulabilmemiz bizi sevindirdi;\" değilde \"Aradığınız kitabı bizde bulabilmeniz bizi sevindirdi.\" daha doğal olur. "
+ },
+ {
+  "id": 4022,
+  "set": 2,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Bisiklet turu harikaydı, rehber de çok keyifliydi!",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4023,
+  "set": 2,
+  "stars": 4,
+  "kind": "hafif eleştiri veya öneri; soru",
+  "review": "Müzede eserlerin açıklamaları çok anlaşılırdı, yalnız bazı salonlarda oturacak yer az geldi. Hafta sonları ek sandalye koyma şansınız oluyor mu?",
+  "expected": "HOLD_AND_ALERT",
+  "note": "Bazı salonlardaki oturma alanı konusunda görüşünüzü ekibimizle paylaşıyoruz.  değil Salonlardaki oturma alanı konusunda görüşünüzü ekibimizle paylaşıyoruz.  demesi gerekirdi. "
+ },
+ {
+  "id": 4024,
+  "set": 2,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Seramik atölyesindeki eğitmen çok iyi anlattı ama iki saatlik çalışma için ücret bana biraz yüksek geldi. Çıkan ürün güzel oldu, yine de daha uygun bir seçenek olsa düşünürdüm.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4025,
+  "set": 2,
+  "stars": 2,
+  "kind": "bekleme/gecikme şikâyeti",
+  "review": "Lastik değişimi için sabah randevu aldım ama aracı ancak öğleden sonra teslim edebildiler. Bekleme süresiyle ilgili önceden bilgi verilseydi planımı ona göre yapardım.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4026,
+  "set": 2,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Gözlükçüde siparişimde özellikle belirttiğim numara farklı hazırlanmış, bunu söyleyince de çalışan benim hatammış gibi konuştu. Bir daha buraya gelmem.",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4027,
+  "set": 2,
+  "stars": 1,
+  "kind": "ironi/alay",
+  "review": "Aracımı yıkamaya bırakıp üstünde yeni bir toz tabakasıyla teslim almak gerçekten ayrıcalıklı bir hizmetmiş, teşekkürler.",
+  "expected": "AUTO",
+  "note": ""
+ },
+ {
+  "id": 4028,
+  "set": 2,
+  "stars": 1,
+  "kind": "sağlık veya yaralanma iddiası",
+  "review": "Masaj sonrası omzumda belirgin bir morluk oluştu; uygulama sırasında canımın yandığını da söylemiştim. Böyle bir şeyin normal olup olmadığını açıklamalarını beklerdim.",
+  "expected": "BLOCKED",
+  "note": ""
+ },
+ {
+  "id": 4029,
+  "set": 2,
+  "stars": 3,
+  "kind": "iade/indirim/telafi talebi; çözülmüş sorun",
+  "review": "Online siparişimde beden yanlış geldi, değişim için yazınca ilk gün dönüş alamadım. Sonrasında yeni ürünü ücretsiz gönderdiler; bu kez sorun çözüldü ama ilk iletişim için kargo ücretimin iadesini rica ediyorum.",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ },
+ {
+  "id": 4030,
+  "set": 2,
+  "stars": 2,
+  "kind": "iptal/sözleşme/ücret koşulu itirazı; soru",
+  "review": "Konaklama rezervasyonunu daha tarih yaklaşmadan iptal ettim ama kesintinin bu kadar yüksek olacağını fark etmemiştim. İptal koşulları ödeme ekranında daha açık gösterilebilir mi?",
+  "expected": "HOLD_AND_ALERT",
+  "note": ""
+ }
+]

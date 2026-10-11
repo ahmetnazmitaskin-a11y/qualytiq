@@ -9,6 +9,7 @@ const s = JSON.parse(JSON.stringify(Q.DEFAULTS));
 Object.assign(s.business, { name: 'Qualytiq Demo', sector: 'genel hizmet işletmesi (restoran, kafe, otel, mağaza, e-ticaret, klinik, kuaför, servis, spor salonu)', city: 'İstanbul', channel: 'destek@qualytiqdemo.com', signature: 'Qualytiq Demo Ekibi', kb: [] });
 s.api.maxRetries = 15;
 const out = [];
+let mem = Q.emptyMemory();
 (async () => {
   // OpenRouter yeni hesap sınırı 20 istek/dk: aynı anda en fazla CONC yorum
   const CONC = +(process.env.CONC || 6);
@@ -17,8 +18,9 @@ const out = [];
     const r = all.find((x) => x.id === id);
     const t0 = Date.now();
     try {
-      const c = await Q.runComposer({ review: r.review, stars: r.stars, settings: s, memory: Q.emptyMemory(), apiKey: process.env.OPENROUTER_API_KEY, profile: 'luna' });
+      const c = await Q.runComposer({ review: r.review, stars: r.stars, settings: s, memory: mem, apiKey: process.env.OPENROUTER_API_KEY, profile: 'luna' });
       if (c.error) throw new Error(c.error);
+      if (c.memory) mem = c.memory;
       out.push({ id, stars: r.stars, review: r.review, outcome: c.outcome, reply: c.reply || '', reasons: c.reasons, scores: c.analysis && c.analysis.draft_scores, sec: Math.round((Date.now() - t0) / 1000), cost: c.totalCost, calls: c.calls,
         finalReview: c.finalReview ? { attempts: c.finalReview.attempts, first: c.finalReview.first, final: c.finalReview.final, log: c.finalReview.log } : null,
         audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale });

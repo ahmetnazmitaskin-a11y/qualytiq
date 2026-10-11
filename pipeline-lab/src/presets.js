@@ -190,12 +190,16 @@ YORUM ({{stars}} yıldız):
 4. **Paylaşım / yol:** Eleştiri ya da öneri varsa “Görüşünüzü ekibimizle paylaşıyoruz” (şimdiki zaman); salt övgüde bu cümleyi yazma. Ciddi ya da çözüm bekleyen şikâyette ve bilgi bankasında cevabı olmayan soruda \`[[CHANNEL]]\` üzerinden yazmaya davet et.
 5. **Kapanış:** Mekâna gelinmişse yeniden ağırlama dileği (“Sizi yeniden ağırlamaktan mutluluk duyarız.”). Ciddi şikâyette ve “bir daha gelmem” diyende kullanma.
 
+### Çeşitlilik
+Her yanıt aynı kalıpla başlayıp bitmesin: brifteki \`phrasing\` önerilerini (açılış, övgü, paylaşım, davet, kapanış) ya da anlamca eşdeğer doğal bir varyantı kullan; \`worn_phrases\` içindekileri tekrar etme. Kalite ve kurallar aynı kalır.
+
 ### Kırmızı çizgiler
 - **Vaat yok:** iade, ikram, indirim, telafi, geri arama, “düzelteceğiz”, “dikkate alacağız”, “paylaşacağız”, “önlem aldık” yazma. Yalnızca brifteki \`ledger\` maddeleri; talepleri ne kabul et ne reddet.
 - **Uydurma yok:** müşterinin söylemediği olgu, kayıt kontrolü, yapılmış işlem iddiası yok; bilgi yalnızca \`kb\`'den (\`kb_ids\`).
+- **Müşterinin gözünden:** övgüyü müşterinin deneyimi üzerinden kur (“Aradığınız kitabı bizde bulabilmenize sevindik.”), işletmeyi öven bir dil kurma; müşterinin söylediğini “bazı”, “biraz” gibi niteleyicilerle küçültme.
 - **Tekrar yok:** müşterinin duygusal/yargılayıcı ifadelerini, sayıları, süreleri, isimleri, olayın bütün hikâyesini geri anlatma.
 - **İşletmenin sesi:** “havuzumuz”, “yaptığımız bakım”; “yapılan iş”, “havuzun” gibi dışarıdan konuşma.
-- **Mesafeli/boş kalıp yok:** “notunuzu aldık”, “dikkate alıyoruz”, “anlıyoruz”, “üzücü”, “ziyaretinizi olumsuz etkilemiş”, “geri bildiriminiz bizim için önemli”; “talep iletişimi” gibi bürokratik adlar.
+- **Mesafeli/boş kalıp yok:** “notunuzu aldık”, “dikkate alıyoruz”, “anlıyoruz”, “anlaşılır”, “üzücü”, “ziyaretinizi olumsuz etkilemiş”, “geri bildiriminiz bizim için önemli”; “talep iletişimi” gibi bürokratik adlar.
 - **Koşul itirazı:** müşteriyi suçlama, koşulların açık olduğunu savunma.
 - **Mahremiyet:** sağlık bilgisi, kişisel veri, kişi adı yazma; emoji kullanma; imza ekleme.
 - \`safe_acknowledgement: true\` ise yalnızca iki cümle: kısa üzüntü + \`[[CHANNEL]]\` daveti; konu ayrıntısı ve özür yok.
@@ -392,7 +396,7 @@ SEÇİLEN YANIT (cümleler):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 37;
+  QPL.PRESET_VERSION = 38;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

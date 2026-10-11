@@ -387,6 +387,27 @@
   // ===========================================================================
   // 4) Yazım Brifi
   // ===========================================================================
+  // Kalıp çeşitliliği: her yanıtta açılış/paylaşım/davet/kapanış için son yanıtlarda kullanılmamış bir ifade önerilir
+  const PHRASES = {
+    opening: ['Değerli yorumunuz için teşekkür ederiz.', 'Zaman ayırıp yazdığınız için çok teşekkür ederiz.', 'Bizi tercih ettiğiniz ve düşüncelerinizi paylaştığınız için teşekkür ederiz.', 'Güzel sözleriniz için içtenlikle teşekkür ederiz.', 'Paylaştığınız düşünceler için teşekkürler.', '(teşekkür cümlesi yazma; doğrudan övgüyle başla)'],
+    praise: ['…beğenmenize çok sevindik', '…beğenmeniz bizi çok mutlu etti', '…keyif almanıza sevindik', '…hoşunuza gitmesi bizi sevindirdi', '…memnun kalmanız bizim için çok güzel'],
+    share: ['Görüşünüzü ekibimizle paylaşıyoruz.', 'Bu notunuzu ilgili ekibimize iletiyoruz.', 'Önerinizi ekip arkadaşlarımızla paylaşıyoruz.', 'Yorumunuzu ekibimize aktarıyoruz.'],
+    invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Ayrıntıları paylaşmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.'],
+    closing: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuz yine düşerse sizi görmekten mutluluk duyarız.', 'Bir sonraki ziyaretinizde görüşmek dileğiyle.', 'Sizi tekrar aramızda görmek isteriz.', 'Tekrar bekleriz.'],
+  };
+  const keyOf = (p) => norm(p.replace(/\(.*\)|…|\[\[CHANNEL\]\]/g, ' ')).split(' ').slice(0, 3).join(' ');
+  function pickPhrasing(mem, seed) {
+    const rand = seededRandom(seed + '|phr');
+    const recent = mem.replies.slice(0, 8).map((r) => norm(r.body));
+    const out = {};
+    for (const [k, list] of Object.entries(PHRASES)) {
+      const fresh = list.filter((p) => !recent.some((b) => b.includes(keyOf(p))));
+      const pool = fresh.length ? fresh : list;
+      out[k] = pool[Math.floor(rand() * pool.length)];
+    }
+    return out;
+  }
+
   function buildBrief(a, settings, mem, seed) {
     const biz = settings.business, cfg = settings.composer;
     const complaint = isComplaint(a);
@@ -414,6 +435,7 @@
       worn_phrases: worn,
       recent_openings: mem.openings,
       genomes: genomes.map(({ code, ...rest }) => rest),
+      phrasing: Object.assign({ note: 'Önerilen ifadeler: aynı kalıplar her yanıtta tekrar etmesin diye seçildi; anlamı koruyarak bunları ya da benzer doğal bir varyantı kullan.' }, pickPhrasing(mem, seed)),
       business_rules: { tone: biz.tone, emoji: biz.useEmoji, banned_phrases: biz.bannedPhrases || [], required_phrases: biz.requiredPhrases || [], extra: biz.customInstructions || '' },
     };
     return { brief, genomeCodes: genomes.map((g) => g.code) };
@@ -613,7 +635,7 @@
     const owner = [];
     if ((d.money_demand || 0) > 7) { add('FINANCIAL_DISPUTE', 'MANAGER'); owner.push('FINANCIAL_DISPUTE'); }
     if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
-    if ((a.complaints || []).some((c) => (c.category === 'order_error' && c.severity !== 'low') || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    if ((a.complaints || []).some((c) => (['order_error', 'treatment_outcome', 'product_quality'].includes(c.category) && c.severity !== 'low') || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
   }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
