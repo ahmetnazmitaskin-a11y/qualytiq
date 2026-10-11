@@ -300,6 +300,7 @@ Her yanıt aynı kalıpla başlayıp bitmesin: brifteki \`phrasing\` önerilerin
 - **Uydurma yok:** müşterinin söylemediği olgu, kayıt kontrolü, yapılmış işlem iddiası yok; bilgi yalnızca \`kb\`'den (\`kb_ids\`).
 - **Müşterinin gözünden:** övgüyü müşterinin deneyimi üzerinden kur (“Aradığınız kitabı bizde bulabilmenize sevindik.”), işletmeyi öven bir dil kurma; müşterinin söylediğini “bazı”, “biraz” gibi niteleyicilerle küçültme.
 - **Bir kez söyle:** paylaşım, davet ve yeniden görüşme dileği yanıtta birer kez geçer.
+- **Özetleme yok:** her dilde “yorumunuzda … belirtmişsiniz”, “in your review you mentioned”, “В отзыве вы упомянули” gibi yorumu özetleyen açılış kurma.
 - **Tekrar yok:** müşterinin duygusal/yargılayıcı ifadelerini, sayıları, süreleri, isimleri, olayın bütün hikâyesini geri anlatma.
 - **İşletmenin sesi:** “havuzumuz”, “yaptığımız bakım”; “yapılan iş”, “havuzun” gibi dışarıdan konuşma.
 - **Mesafeli/boş kalıp yok:** “notunuzu aldık”, “dikkate alıyoruz”, “anlıyoruz”, “anlaşılır”, “üzücü”, “ziyaretinizi olumsuz etkilemiş”, “geri bildiriminiz bizim için önemli”; “talep iletişimi”, “çalışan iletişimi”, “… ile ilgili yaşadıklarınız”, “fiyat algısı”, “… bilgilendirmesi” gibi bürokratik adlar (personel tavrında “ekip arkadaşımızın tavrı” de).
@@ -552,7 +553,7 @@ YANIT:
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 49;
+  QPL.PRESET_VERSION = 50;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {
