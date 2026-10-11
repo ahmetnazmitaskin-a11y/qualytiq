@@ -480,6 +480,17 @@
     return out;
   }
 
+  // Kör Denetçi'nin "onaysız güvence/söz" dediği cümle, her dilde onaylı L1 (ekiple paylaşım) ya da L2 (özel kanala davet) kalıbındaysa ve söz kilidinden geçiyorsa onaylıdır
+  const SHARE_ANY = /(ekib|arkadaş)\p{L}*\s(\S+\s){0,2}?(paylaş|ilet|aktar)|shar(e|ing) (your |this |the )?(feedback|review|comments?|suggestion)\p{L}* with (our|the) (team|staff)|pass(ing)? (your |this )?(feedback|comments?) (on )?to (our|the) team|mit (unserem|dem) (zuständigen )?team (teilen|besprechen)|teilen wir mit (unserem|dem)|an (unser|das) team weiter|partag\p{L}* avec (notre|l'?)\s?équipe|compart\p{L}* con (nuestro|el) equipo|condivid\p{L}* con (il nostro|lo) staff/iu;
+  function approvedByText(text, biz) {
+    if (!text) return false;
+    const led = biz.ledger || {};
+    const strong = (STRONG.en.concat(STRONG.tr)).some((r) => { r.lastIndex = 0; return r.test(lowerL(text, 'tr')); });
+    if (led.L1 && led.L1.enabled && SHARE_ANY.test(text) && !text.includes('[[CHANNEL]]')) return true;
+    if (led.L2 && led.L2.enabled && text.includes('[[CHANNEL]]') && !strong) return true;
+    return false;
+  }
+
   // Belirgin durumlarda yorum dili koddan: alfabe ya da sık kelimeler; belirsizse Analist'in etiketi kullanılır
   const STOPWORDS = {
     tr: 've|bir|için|ama|çok|cok|icin|gibi|ile|değil|degil|biz|sizin|güzel|guzel|bu|da|de',
@@ -1039,8 +1050,9 @@
         // 6 · Seçim
         set('select', { status: 'running' });
         const ledger = biz.ledger;
+        const textOf = (id) => { for (const r of reports) { const s = r.candidate.sentences.find((y) => y.id === id); if (s) return s.text; } return ''; };
         const auditIssues = (gid) => verdicts.filter((x) => x.id.startsWith(gid + 's')).filter((x) =>
-          !((x.commitment === 'none' || (x.approved_id && ledger[x.approved_id] && ledger[x.approved_id].enabled)) && !x.admits_fault && !x.blames_customer && !x.personal_data));
+          !((x.commitment === 'none' || (x.approved_id && ledger[x.approved_id] && ledger[x.approved_id].enabled) || approvedByText(textOf(x.id), biz)) && !x.admits_fault && !x.blames_customer && !x.personal_data));
         for (const r of reports) {
           r.auditIssues = r.pass ? auditIssues(r.genome_id) : [];
           if (r.pass) r.warnings = (r.warnings || []).concat(verdicts.filter((x) => x.id.startsWith(r.genome_id + 's') && x.negative_loaded).map((x) => ({ id: x.id, lock: 'Kör Denetçi', rule: 'Olumsuz yüklü ifade', hits: [x.evidence] })));
@@ -1095,7 +1107,7 @@
         const sentView = (c) => JSON.stringify(c.candidate.sentences.map((x) => ({ id: x.id, text: x.text })), null, 2);
         const penalty = (x) => (x.ok ? 0 : (x.issues || []).reduce((t, i) => t + (i.severity === 'major' ? 3 : 1), 0));
         const runReview = (c, label) => call('review', 'reviewer', 'review', Object.assign({ ledger: ledgerJSON, analysis: aSummary, reply: sentView(c) }, baseVars), () => ({ ok: true, issues: [], fix_instruction: '' }), label);
-        const isBad = (x) => !((x.commitment === 'none' || (x.approved_id && biz.ledger[x.approved_id] && biz.ledger[x.approved_id].enabled)) && !x.admits_fault && !x.blames_customer && !x.personal_data);
+        const isBad = (x, list) => !((x.commitment === 'none' || (x.approved_id && biz.ledger[x.approved_id] && biz.ledger[x.approved_id].enabled) || approvedByText(((list || []).find((y) => y.id === x.id) || {}).text, biz)) && !x.admits_fault && !x.blames_customer && !x.personal_data);
         let cur = chosen, rv = await runReview(cur, 'Son Kontrol · 1. okuma'), attempts = 0;
         const log = [], first = rv;
         const hasMajor = (x) => !x.ok && (x.issues || []).some((i) => i.severity === 'major');
@@ -1113,7 +1125,7 @@
           if (!lr.pass) { log.push(`${attempts}. düzeltme kilitten geçemedi; önceki yanıt korundu`); continue; }
           const sv = lr.candidate.sentences.map((x) => ({ id: x.id, text: x.text }));
           const aud = await call('review', 'auditor', 'audit', { ledger: ledgerJSON, sentences: JSON.stringify(sv, null, 2) }, () => mockAudit(sv, biz), `Kör Denetçi · son kontrol ${attempts}`);
-          const bad = (aud.verdicts || []).filter(isBad);
+          const bad = (aud.verdicts || []).filter((x) => isBad(x, sv));
           if (bad.length) { log.push(`${attempts}. düzeltme Kör Denetçi'den geçemedi; önceki yanıt korundu`); continue; }
           lr.auditIssues = [];
           const rv2 = await runReview(lr, `Son Kontrol · ${attempts + 1}. okuma`);
@@ -1218,6 +1230,6 @@
   Object.assign(QPL, {
     DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, applyProfile, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
     promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, rememberStock, isComplaint, bodyOf,
-    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost, _UNDELIVERED: UNDELIVERED, _boostScores: boostScores, _riskGate: riskGate, _detectLang: detectLang,
+    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost, _UNDELIVERED: UNDELIVERED, _boostScores: boostScores, _riskGate: riskGate, _detectLang: detectLang, _approvedByText: approvedByText,
   });
 })();
