@@ -1,7 +1,7 @@
 // v29.1-rubric (kullanıcının Set 1–2 kararlarına göre).  Değişiklikler için RUBRIC.md. node grade-v29.1.js <results.json> <grades.json> [concurrency]
 global.window = global;
 const fs = require('fs');
-const d = __dirname + '/../src/'; require(d + 'presets.js'); require(d + 'engine.js'); require(d + 'composer.js');
+const d = __dirname + '/../src/'; require(d + 'presets.js'); require(d + 'policies.js'); require(d + 'engine.js'); require(d + 'composer.js');
 const Q = global.QPL;
 const RUBRIC = 'v29.1';
 const res = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).filter((x) => !x.error);

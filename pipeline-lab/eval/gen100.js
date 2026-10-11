@@ -1,7 +1,7 @@
 // node gen100.js <out.json> — istem ayarında hiç kullanılmamış 100 kurgusal test yorumu (4 paralel çağrı × 25)
 global.window = global;
 const fs = require('fs');
-const d = __dirname + '/../src/'; require(d + 'presets.js'); require(d + 'engine.js');
+const d = __dirname + '/../src/'; require(d + 'presets.js'); require(d + 'policies.js'); require(d + 'engine.js');
 const Q = global.QPL;
 const S = { type: 'string' }, I = { type: 'integer' };
 const obj = (p) => ({ type: 'object', additionalProperties: false, properties: p, required: Object.keys(p) });

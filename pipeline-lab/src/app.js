@@ -78,12 +78,13 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
-    for (const k of ['analyst', 'writer', 'auditor', 'decider', 'reviewer']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system, user: D.roles[k].user, model: (cur.roles[k] || D.roles[k]).model || D.roles[k].model, effort: (cur.roles[k] || D.roles[k]).effort || D.roles[k].effort, label: D.roles[k].label });
-    cur.composer = Object.assign({ finalReview: true, reviewRewrites: 2 }, cur.composer || {});
+    for (const k of ['analyst', 'writer', 'auditor', 'decider', 'reviewer', 'legal']) cur.roles[k] = Object.assign({}, cur.roles[k] || {}, { system: D.roles[k].system, user: D.roles[k].user, model: (cur.roles[k] || D.roles[k]).model || D.roles[k].model, effort: (cur.roles[k] || D.roles[k]).effort || D.roles[k].effort, label: D.roles[k].label });
+    cur.composer = Object.assign({ finalReview: true, reviewRewrites: 2, legalCheck: true, legalMinConfidence: 0.7 }, cur.composer || {});
+    if (!cur.platform) cur.platform = 'google';
     if (cur.business && cur.business.ledger) for (const [id, e] of Object.entries(D.business.ledger)) if (cur.business.ledger[id]) cur.business.ledger[id].meaning = e.meaning;
     if (cur.business && cur.business.maxSentences === 4) cur.business.maxSentences = 3;
     if (cur.business && LS.get('qpl.presetVersion', 0) < 36 && (cur.business.minSentences || 2) <= 2 && (cur.business.maxSentences || 3) <= 3) { cur.business.minSentences = 3; cur.business.maxSentences = 5; }
@@ -147,6 +148,7 @@
     AUTO: ['Otomatik yayınlanır', 'Yanıt bütün kilitlerden geçti.'],
     DRAFT_ONLY: ['Onay bekler', 'Taslak hazır; yayınlamadan önce işletme onaylar.'],
     HOLD_AND_ALERT: ['Beklet ve uyar', 'Kritik risk: yanıt yayınlanmaz, ilgili sorumluya alarm gider; yalnızca kısa alındı taslağı hazırlandı.'],
+    REMOVAL_REQUEST: ['Kaldırma talep edilebilir', 'Yorum platform koşullarına uymuyor; yanıt yazılmaz, platformdan kaldırılması talep edilebilir.'],
     BLOCKED: ['Yanıt yazılmaz', 'Bu yorum riskli; işletmeye yalnızca uyarı gider.'],
   };
 
@@ -225,6 +227,7 @@
     { id: 'draft', x: 232, y: 624, w: 192, h: 56, tone: 'warn', name: 'Taslak (DRAFT_ONLY)', body: ['işletme onaylar'] },
     { id: 'blocked', x: 520, y: 80, w: 192, h: 72, tone: 'bad', name: 'Engellenir (BLOCKED)', body: ['yazar çağrılmaz;', 'işletmeye uyarı gider'] },
     { id: 'repair', x: 520, y: 344, w: 192, h: 72, tone: 'ai', name: 'Onarım (Luna 6)', body: ['yalnızca ihlalli cümleler', 'yeniden yazılır, bir kez'], role: 'writer' },
+    { id: 'legal', x: 520, y: 168, w: 192, h: 56, tone: 'ai', name: '1′ · Yasal Denetçi', body: ['platform politikası; ihlalde yanıt yok'], role: 'legal' },
     { id: 'review', x: 520, y: 440, w: 192, h: 80, tone: 'ai', name: '7 · Son Kontrol', body: ['kaçırılan hataları arar,', 'en fazla 2 kez yeniden yazdırır'], role: 'reviewer' },
     { id: 'memory', x: 520, y: 624, w: 192, h: 72, tone: 'code', name: 'Bellek (kod)', body: ['yanıtlar, genomlar,', 'işletme düzeltmeleri'] },
   ];
@@ -247,6 +250,7 @@
     decider: 'Tam bağlamla adayları beş ölçütte puanlar, en iyisini seçer ve AUTO / DRAFT_ONLY / BLOCKED kararını verir. Metni değiştirmez.',
     select: 'Kilitlerden ve Kör Denetçi\'den temiz geçen adaylar arasından Karar Verici\'nin en üste koyduğunu seçer; karar, kesin kurallarla birleştirilir.',
     repair: 'Hiçbir aday geçemezse Yazar onarım modunda bir kez çağrılır; yalnızca ihlalli cümleler yeniden yazılır.',
+    legal: 'Analist ile aynı anda çalışır. Yorumu platformun (şimdilik Google Haritalar) resmî içerik politikasına göre inceler; açık ihlal varsa yanıt yazılmaz ve “Kaldırma talep edilebilir” denir.',
     review: 'Seçilen yanıtı yayından önce okur: ana nokta, eksik övgü, yapay Türkçe, tekrar, gereksiz özür, vaat. Sorun bulursa Yazar en fazla iki kez yeniden yazar; her yazım yine kilitlerden ve Kör Denetçi\'den geçer. Ciddi sorun kalırsa yanıt taslağa gider.',
     auto: 'Yanıt insan onayı olmadan yayınlanır.',
     draft: 'Yanıt taslak olarak işletmeye gider; onaydan sonra yayınlanır.',
@@ -622,7 +626,7 @@
           Object.assign(r, { state: 'bitti', outcome: c.outcome, reply: c.reply || '', reasons: c.reasons || [], cost: c.totalCost, sec: Math.round((c.ms || 0) / 1000),
             risk: c.risk && c.risk.codes, scores: a.draft_scores, sentiment: a.sentiment, irony: a.irony, questions: a.questions, praise: (a.praise || []).map((x) => x.topic || x.quote),
             finalReview: fr ? { attempts: fr.attempts, first: (fr.first.issues || []).map((i) => i.type + '/' + i.severity + ': ' + i.detail), final: (fr.final.issues || []).map((i) => i.type + '/' + i.severity + ': ' + i.detail) } : null,
-            decider: c.decision ? c.decision.rationale : '' });
+            decider: c.decision ? c.decision.rationale : '', legal: c.legal ? { violation: c.legal.violation, removable: c.legal.removable, confidence: c.legal.confidence, summary: c.legal.summary, rules: c.legal.rules } : null });
           delete r.error;
         } catch (e) { Object.assign(r, { state: 'hata', error: e.message }); }
         done++; L.status = `${done}/${rows.length} yanıtlandı`; saveLab(); labRender();
@@ -683,7 +687,7 @@
     const right = judged.filter((x) => x.expected === 'doğru' || x.expected === x.outcome).length;
     const cnt = (o) => done.filter((x) => x.outcome === o).length;
     return { n: list.length, done: done.length, up, down, rate: up + down ? Math.round((100 * up) / (up + down)) + '%' : '—', dec: judged.length ? `${right}/${judged.length}` : '—',
-      mix: `${cnt('AUTO')} / ${cnt('DRAFT_ONLY')} / ${cnt('HOLD_AND_ALERT')} / ${cnt('BLOCKED')}`, cost: done.reduce((a, x) => a + (x.cost || 0), 0) / (done.length || 1), version: list[0] && list[0].version, errors: list.filter((x) => x.state === 'hata').length };
+      mix: `${cnt('AUTO')} / ${cnt('DRAFT_ONLY')} / ${cnt('HOLD_AND_ALERT')} / ${cnt('BLOCKED') + cnt('REMOVAL_REQUEST')}`, cost: done.reduce((a, x) => a + (x.cost || 0), 0) / (done.length || 1), version: list[0] && list[0].version, errors: list.filter((x) => x.state === 'hata').length };
   }
   function viewLab() {
     const L = S.lab;
@@ -694,12 +698,12 @@
     const replyBlock = (r) => h('div', { class: 'lab-run' + (r.vote ? ' v-' + r.vote : '') },
       h('div', { class: 'lab-top' }, runTag(r),
         r.outcome ? h('div', { class: 'outcome o-' + r.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.outcome][0]) : h('span', { class: 'small muted' }, r.state)),
-      h('div', { class: 'lab-reply' }, r.error ? h('span', { class: 'err' }, r.error) : r.reply || (r.outcome === 'BLOCKED' ? '— yanıt yazılmaz' : r.state === 'bitti' ? '—' : '…')),
+      h('div', { class: 'lab-reply' }, r.error ? h('span', { class: 'err' }, r.error) : r.reply || (r.outcome === 'REMOVAL_REQUEST' ? '— yanıt yazılmaz; platform koşullarına uymuyor, kaldırma talep edilebilir' : r.outcome === 'BLOCKED' ? '— yanıt yazılmaz' : r.state === 'bitti' ? '—' : '…')),
       r.reasons && r.reasons.length ? h('div', { class: 'small muted' }, 'Neden: ' + r.reasons.join(' · ')) : null,
       r.state === 'bitti' ? h('div', { class: 'lab-actions' },
         h('button', { class: 'btn vote' + (r.vote === 'up' ? ' on up' : ''), onclick: () => set(r, { vote: r.vote === 'up' ? null : 'up' }) }, '👍 Beğendim'),
         h('button', { class: 'btn vote' + (r.vote === 'down' ? ' on down' : ''), onclick: () => set(r, { vote: r.vote === 'down' ? null : 'down' }) }, '👎 Beğenmedim'),
-        select([['', 'Karar doğru mu?'], ['doğru', 'Karar doğru'], ['AUTO', 'Otomatik yayınlanmalıydı'], ['DRAFT_ONLY', 'Onaya gitmeliydi'], ['HOLD_AND_ALERT', 'Beklet ve uyar olmalıydı'], ['BLOCKED', 'Engellenmeliydi']], r.expected, (v) => set(r, { expected: v })),
+        select([['', 'Karar doğru mu?'], ['doğru', 'Karar doğru'], ['AUTO', 'Otomatik yayınlanmalıydı'], ['DRAFT_ONLY', 'Onaya gitmeliydi'], ['HOLD_AND_ALERT', 'Beklet ve uyar olmalıydı'], ['BLOCKED', 'Engellenmeliydi'], ['REMOVAL_REQUEST', 'Kaldırma talep edilmeliydi']], r.expected, (v) => set(r, { expected: v })),
         h('input', { type: 'text', class: 'lab-note', placeholder: 'Not (ne yanlış, nasıl olmalıydı?)', value: r.note, onchange: (e) => { r.note = e.target.value; saveLab(); } })) : null);
     // Seçili sette yorum başına bir kart; altında her turun yanıtı (en yeni üstte)
     const pool = L.sel === 'all' ? L.items : setItems(L.sel);

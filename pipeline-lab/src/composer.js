@@ -45,6 +45,11 @@
       ranking: arr(obj({ id: S, understanding: I, specificity: I, naturalness: I, voice: I, restraint: I, note: S })),
       best: nul, decision: en(['AUTO', 'DRAFT_ONLY', 'BLOCKED']), analysis_gaps: arr(S), owner_notes: arr(S), rationale: S,
     }),
+    policy: obj({
+      violation: B, removable: B, confidence: N,
+      rules: arr(obj({ section: S, policy_quote: S, review_evidence: S })),
+      summary: S,
+    }),
     review: obj({
       ok: B,
       issues: arr(obj({ sentence_id: nul, type: en(['misread', 'missed_praise', 'unnatural', 'echo', 'repetition', 'tone', 'needless_apology', 'promise', 'invented', 'privacy', 'other']), severity: en(['minor', 'major']), detail: S })),
@@ -636,7 +641,7 @@
   // ===========================================================================
   // 6) Akış
   // ===========================================================================
-  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'auto', 'draft', 'blocked', 'memory'];
+  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'legal', 'auto', 'draft', 'blocked', 'memory'];
   const RANK = { AUTO: 0, DRAFT_ONLY: 1, HOLD_AND_ALERT: 2, BLOCKED: 3 };
 
   // Kritik risk geçidi (Qualytiq yanıtlama standardı, bölüm E–H): puan ve kullanıcı ayarından bağımsız olarak
@@ -720,9 +725,9 @@
     const signals = QPL.runRules(review, stars, settings);
     ctx.signals = signals;
 
-    async function call(node, role, schemaName, vars, mock, label) {
+    async function call(node, role, schemaName, vars, mock, label, sysVars) {
       const r = settings.roles[role];
-      const system = r.system, user = render(r.user, vars);
+      const system = sysVars ? render(r.system, sysVars) : r.system, user = render(r.user, vars);
       const ts = now();
       let res;
       if (signal && signal.aborted) throw new Error('Durduruldu');
@@ -752,7 +757,27 @@
     try {
       // 1 · Analist
       set('analyst', { status: 'running' });
-      const a = await call('analyst', 'analyst', 'understanding', { business_summary: QPL.businessSummary(biz), stars: stars || '-', review: signals.normalized || '(no text)' }, () => mockUnderstanding(review, stars, signals));
+      // 1 ∥ Yasal Denetçi: yorum platform politikasını ihlal ediyorsa yanıt yazılmaz, kaldırma talebi önerilir
+      const platform = settings.platform || 'google';
+      const pol = (QPL.POLICIES || {})[platform];
+      const legalOn = cfg.legalCheck !== false && settings.roles.legal && pol;
+      if (legalOn) set('legal', { status: 'running' });
+      const legalCall = legalOn
+        ? call('legal', 'legal', 'policy', { platform: pol.label, stars: stars || '-', review: signals.normalized || '(no text)' }, () => ({ violation: false, removable: false, confidence: 0.9, rules: [], summary: 'Demo: ihlal yok.' }), null, { platform: pol.label, policy: pol.text })
+          .then((x) => { set('legal', { status: 'done', output: x, notes: [x.violation ? 'İhlal: ' + x.summary : 'Politika ihlali yok'] }); return x; })
+        : Promise.resolve(null);
+      const [a, legal] = await Promise.all([
+        call('analyst', 'analyst', 'understanding', { business_summary: QPL.businessSummary(biz), stars: stars || '-', review: signals.normalized || '(no text)' }, () => mockUnderstanding(review, stars, signals)),
+        legalCall,
+      ]);
+      ctx.legal = legal;
+      if (legal && legal.violation && legal.removable && (legal.confidence || 0) >= (cfg.legalMinConfidence || 0.7)) {
+        ctx.analysis = a;
+        ctx.reasons = ['Platform koşullarına uymuyor; kaldırma talep edilebilir: ' + legal.summary].concat((legal.rules || []).map((x) => `${x.section}: “${x.review_evidence}”`));
+        set('analyst', { status: 'done', output: a });
+        set('blocked', { status: 'done', notes: ctx.reasons });
+        return finish('REMOVAL_REQUEST');
+      }
       if (signals.injection) a.risks.manipulation = Math.max(a.risks.manipulation, 0.95);
       if (signals.spam) a.risks.spam = Math.max(a.risks.spam, 0.9);
       if (signals.specialPersonalData) a.risks.personal_data = Math.max(a.risks.personal_data, 0.92);

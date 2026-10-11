@@ -1,7 +1,7 @@
 // node run.js <reviews.json> <out.json> [ids]  — yorumları (id, stars, review) aynı anda, genel hizmet işletmesi profiliyle cevaplatır
 global.window = global;
 const fs = require('fs');
-const d = __dirname + '/../src/'; require(d + 'presets.js'); require(d + 'engine.js'); require(d + 'composer.js');
+const d = __dirname + '/../src/'; require(d + 'presets.js'); require(d + 'policies.js'); require(d + 'engine.js'); require(d + 'composer.js');
 const Q = global.QPL;
 const all = JSON.parse(fs.readFileSync(process.argv[2]));
 const ids = process.argv[4] ? process.argv[4].split(',').map(Number) : all.map((x) => x.id);
@@ -23,7 +23,7 @@ let mem = Q.emptyMemory();
       if (c.memory) mem = c.memory;
       out.push({ id, stars: r.stars, review: r.review, outcome: c.outcome, reply: c.reply || '', reasons: c.reasons, scores: c.analysis && c.analysis.draft_scores, sec: Math.round((Date.now() - t0) / 1000), cost: c.totalCost, calls: c.calls,
         finalReview: c.finalReview ? { attempts: c.finalReview.attempts, first: c.finalReview.first, final: c.finalReview.final, log: c.finalReview.log } : null,
-        audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale });
+        audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale, legal: c.legal });
     } catch (e) { out.push({ id, stars: r.stars, review: r.review, error: e.message }); }
   };
   await Promise.all(Array.from({ length: CONC }, async () => { while (queue.length) await one(queue.shift()); }));
