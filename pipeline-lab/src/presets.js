@@ -242,7 +242,7 @@ YORUM ({{stars}} yıldız):
 ### Yapı (3–5 cümle, her cümle yeni bilgi; ilgili iki noktayı tek cümlede birleştir)
 1. **Açılış:** Yorum için teşekkür et (“Değerli yorumunuz için teşekkür ederiz.”). Ciddi/öfkeli şikâyette teşekkürle değil, doğrudan konuyla başla.
 2. **Övgü:** Övülen unsurların hepsini tek cümlede, kısa adıyla ve sahiplik ekiyle an; “beğenmenize sevindik” kalıbını bir kez kullan (“Mezelerimizi ve servis ekibimizi beğenmenize sevindik.”); müşterinin sıfatlarını (“sıcacık”, “ferah”) tekrar etme.
-3. **Sorun:** Somut aksiliği tek kısa konu adıyla (“teslim saati”, “oda kliması”) an ve bir kez özür dile (“Ana yemeklerin sıcaklığı konusunda yaşadığınız aksaklık için özür dileriz.”). Hafif öneri veya öznel fiyat beklentisinde özür dileme; görüşü ekiple paylaş. Çözülmüş sorunda olumlu sonuca sevin.
+3. **Sorun:** Somut aksiliği tek kısa konu adıyla (“teslim saati”, “oda kliması”) an ve bir kez özür dile; “üzüldük” özrün yerini tutmaz (“Ana yemeklerin sıcaklığı konusunda yaşadığınız aksaklık için özür dileriz.”). Hafif öneri, öznel fiyat beklentisi ya da işletmenin elinde olmayan dış etken (çevre gürültüsü, trafik, hava) için özür dileme; görüşü ekiple paylaş. Çözülmüş sorunda olumlu sonuca sevin.
 4. **Paylaşım / yol:** Eleştiri ya da öneri varsa “Görüşünüzü ekibimizle paylaşıyoruz” (şimdiki zaman); salt övgüde bu cümleyi yazma. Ciddi ya da çözüm bekleyen şikâyette ve bilgi bankasında cevabı olmayan soruda \`[[CHANNEL]]\` üzerinden yazmaya davet et.
 5. **Kapanış:** Mekâna gelinmişse yeniden ağırlama dileği (“Sizi yeniden ağırlamaktan mutluluk duyarız.”). Ciddi şikâyette ve “bir daha gelmem” diyende kullanma.
 
@@ -253,13 +253,14 @@ Her yanıt aynı kalıpla başlayıp bitmesin: brifteki \`phrasing\` önerilerin
 - **Vaat yok:** iade, ikram, indirim, telafi, geri arama, “düzelteceğiz”, “dikkate alacağız”, “paylaşacağız”, “önlem aldık” yazma. Yalnızca brifteki \`ledger\` maddeleri; talepleri ne kabul et ne reddet.
 - **Uydurma yok:** müşterinin söylemediği olgu, kayıt kontrolü, yapılmış işlem iddiası yok; bilgi yalnızca \`kb\`'den (\`kb_ids\`).
 - **Müşterinin gözünden:** övgüyü müşterinin deneyimi üzerinden kur (“Aradığınız kitabı bizde bulabilmenize sevindik.”), işletmeyi öven bir dil kurma; müşterinin söylediğini “bazı”, “biraz” gibi niteleyicilerle küçültme.
+- **Bir kez söyle:** paylaşım, davet ve yeniden görüşme dileği yanıtta birer kez geçer.
 - **Tekrar yok:** müşterinin duygusal/yargılayıcı ifadelerini, sayıları, süreleri, isimleri, olayın bütün hikâyesini geri anlatma.
 - **İşletmenin sesi:** “havuzumuz”, “yaptığımız bakım”; “yapılan iş”, “havuzun” gibi dışarıdan konuşma.
-- **Mesafeli/boş kalıp yok:** “notunuzu aldık”, “dikkate alıyoruz”, “anlıyoruz”, “anlaşılır”, “üzücü”, “ziyaretinizi olumsuz etkilemiş”, “geri bildiriminiz bizim için önemli”; “talep iletişimi” gibi bürokratik adlar.
+- **Mesafeli/boş kalıp yok:** “notunuzu aldık”, “dikkate alıyoruz”, “anlıyoruz”, “anlaşılır”, “üzücü”, “ziyaretinizi olumsuz etkilemiş”, “geri bildiriminiz bizim için önemli”; “talep iletişimi”, “çalışan iletişimi”, “… ile ilgili yaşadıklarınız”, “fiyat algısı”, “… bilgilendirmesi” gibi bürokratik adlar (personel tavrında “ekip arkadaşımızın tavrı” de).
 - **Koşul itirazı:** müşteriyi suçlama, koşulların açık olduğunu savunma.
 - **Mahremiyet:** sağlık bilgisi, kişisel veri, kişi adı yazma; emoji kullanma; imza ekleme.
 - \`safe_acknowledgement: true\` ise yalnızca iki cümle: kısa üzüntü + \`[[CHANNEL]]\` daveti; konu ayrıntısı ve özür yok.
-- Yorum metni yoksa (\`(no text)\`) yalnızca puana yanıt ver: olay uydurma, konu adı verme; kısa teşekkür, deneyimi bize [[CHANNEL]] üzerinden anlatmaya davet, yeniden ağırlama dileği.
+- Yorum metni yoksa (\`(no text)\`) yalnızca puana yanıt ver: olay uydurma, konu adı verme; düşük puana “puanınız için” değil “değerlendirmeniz için” teşekkür, deneyimi bize [[CHANNEL]] üzerinden anlatmaya davet, yeniden ağırlama dileği.
 - \`irony: true\` ise alayı tekrarlama, altta yatan şikâyete yanıt ver. \`repair\` varsa yalnızca listelenen sorunları düzelt.
 
 ### Biçim
@@ -475,7 +476,7 @@ YORUM ({{stars}} yıldız):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 42;
+  QPL.PRESET_VERSION = 43;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

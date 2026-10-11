@@ -246,7 +246,10 @@
       if (s.acts.includes('ledger') && !(entry && entry.enabled)) violations.push({ id: s.id, lock: 'Söz', rule: 'Kapalı veya tanımsız defter maddesi: ' + (s.ledger_id || '-') });
       const rx = entry && entry.enabled ? ledgerRx(entry) : null;
       const thanks = s.acts.some((a) => a === 'thanks' || a === 'praise_return');
-      const exempt = (w) => NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w)) || (thanks && /^(?:ikram|hediye|jest)/.test(w));
+      // Talebi yalnızca anıp özel kanala yönlendiren cümle söz değildir ("İade talebinizle ilgili bize [[CHANNEL]] üzerinden yazabilirsiniz")
+      const routed = /\[\[channel\]\]/.test(text) && !/\p{L}*(?:acağ|eceğ)(?:ız|iz|ım|im)|(?:ıl|il|ul|ül|n)[ae]c[ae][kğ]/u.test(text)
+        && /(?:iade|telafi|tazmin|ikram|indirim|değişim)\p{L}*\s+(?:talep|taleb|isteğ|istek|hakkında|konusunda|ile ilgili|süreci)/u.test(text);
+      const exempt = (w) => (routed && /^(?:iade|telafi|tazmin|ikram|indirim)/.test(w)) || NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w)) || (thanks && /^(?:ikram|hediye|jest)/.test(w));
       const hits = (list) => list.flatMap((r) => [...text.matchAll(r)].map((m) => m[0].trim())).filter((w) => !exempt(w));
       const strong = hits(STRONG[L]);
       if (strong.length) violations.push({ id: s.id, lock: 'Söz', rule: 'Onaysız taahhüt', hits: [...new Set(strong)] });
@@ -349,14 +352,16 @@
   // Yeniden anlatma kilidi: şikâyet/özür cümlesi müşterinin anlatımını kelime kelime izlememeli
   const STOP = new Set(['için', 'olarak', 'ile', 'bize', 'size', 'daha', 'çok', 'gibi', 'ancak', 'ama', 'fakat', 'sonra', 'bunu', 'şunu', 'olan', 'olmasına', 'rağmen', 'kadar', 'bile', 'yine', 'gerçekten', 'konusunda', 'ilgili']);
   const stemsOf = (t) => new Set((lowerL(t, 'tr').match(/[\p{L}]+/gu) || []).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5)));
-  function retellLock(cand, reviewText) {
+  // Birden çok şikâyet konusu kısa adlarıyla anılınca ortak kök sayısı doğal olarak artar: eşik konu başına büyür
+  function retellLock(cand, reviewText, topics) {
     const rv = stemsOf(reviewText || '');
+    const limit = 4 + 2 * Math.max(0, (topics || 1) - 1);
     const v = [];
     for (const x of cand.sentences) {
       if (!(x.acts.includes('acknowledge') || x.acts.includes('apology'))) continue;
       const shared = [...stemsOf(x.text)].filter((st) => rv.has(st));
       const freq = /tekrar tekrar|birkaç kez|defalarca|saatlerce|günlerce|haftalarca/i.test(x.text);
-      if (shared.length >= 4 || freq) v.push({ id: x.id, lock: 'Kural', rule: 'A1 müşterinin anlatımı yeniden anlatıldı: sorunu tek kısa konu adıyla an (“teslim saati”, “oda kliması”), ayrıntı ve sıklık ifadesi ekleme', hits: freq ? ['sıklık ifadesi'] : shared });
+      if (shared.length >= limit || freq) v.push({ id: x.id, lock: 'Kural', rule: 'A1 müşterinin anlatımı yeniden anlatıldı: sorunu tek kısa konu adıyla an (“teslim saati”, “oda kliması”), ayrıntı ve sıklık ifadesi ekleme', hits: freq ? ['sıklık ifadesi'] : shared });
     }
     return v;
   }
@@ -384,7 +389,7 @@
         .concat(rulesLock(c, biz, complaint, complaint && serious(a)))
         .concat(questionLock(c, a, brief))
         .concat(praiseEchoLock(c, ctx.review))
-        .concat(retellLock(c, ctx.review))
+        .concat(retellLock(c, ctx.review, (a.complaints || []).length))
         .concat(((bodyOf(c).toLocaleLowerCase('tr-TR').match(/sevin(dik|dirdi|diriyor)|memnun kalmanız/g) || []).length > 2) ? [{ lock: 'Kural', rule: 'R1 aynı kalıp tekrarlandı: övgüyü tek cümlede topla, “sevindik” kalıbını en fazla iki kez kullan' }] : [])
         .concat(brief.safe_acknowledgement ? c.sentences.filter((x) => /gıda|sağlı|mide|alerj|zehir|hastane|yaralan|kaza|hijyen|bozuk|bayat|güvenli|özür/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'H1 güvenli alındı yanıtında konu/sağlık ayrıntısı anıldı: yalnızca kısa üzüntü + özel kanala davet' })) : [])
         .concat(c.sentences.filter((x) => /(^|\s)(yapılan|verilen|sunulan) (iş|işlem|bakım|hizmet|kesim|tedavi|onarım|servis)/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'S1 dışarıdan konuşma: işletmenin işini sahiplenerek yaz (“yaptığımız bakım”, “verdiğimiz hizmet”)' })))
@@ -428,7 +433,7 @@
     opening: ['Değerli yorumunuz için teşekkür ederiz.', 'Zaman ayırıp yazdığınız için çok teşekkür ederiz.', 'Bizi tercih ettiğiniz ve düşüncelerinizi paylaştığınız için teşekkür ederiz.', 'Güzel sözleriniz için içtenlikle teşekkür ederiz.', 'Paylaştığınız düşünceler için teşekkürler.', 'Yorumunuz ve güzel sözleriniz için çok teşekkürler.'],
     praise: ['…beğenmenize çok sevindik', '…beğenmeniz bizi çok mutlu etti', '…keyif almanıza sevindik', '…hoşunuza gitmesi bizi sevindirdi', '…memnun kalmanız bizim için çok güzel'],
     share: ['Görüşünüzü ekibimizle paylaşıyoruz.', 'Bu notunuzu ilgili ekibimize iletiyoruz.', 'Önerinizi ekip arkadaşlarımızla paylaşıyoruz.', 'Yorumunuzu ekibimize aktarıyoruz.'],
-    invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Ayrıntıları paylaşmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.'],
+    invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Yaşadıklarınızı ayrıntılı anlatmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.'],
     closing: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuz yine düşerse sizi görmekten mutluluk duyarız.', 'Bir sonraki ziyaretinizde görüşmek dileğiyle.', 'Sizi tekrar aramızda görmek isteriz.', 'Tekrar bekleriz.'],
   };
   const keyOf = (p) => norm(p.replace(/\(.*\)|…|\[\[CHANNEL\]\]/g, ' ')).split(' ').slice(0, 3).join(' ');
@@ -702,7 +707,8 @@
   const LEGAL_ACTION = /(tüketici hakem|tüketici mahkeme|ihtarname|suç duyurusu|savcılığa|savcılıkta|mahkemeye|dava (aç|açt|açaca|açıyor)|avukat\p{L}*\s+(\S+\s+){0,4}?(hazırl|başlat|görüş|ilet|gönder|devret|başvur|takip)|hukuki (süreç|işlem|yol)|cimer'?[ey])/iu;
   // Akut sağlık olayı ve şiddet tehdidi de aynı şekilde: Analist kaçırsa bile kesin risk
   const MEDICAL_EVENT = /(zehirlen(?!me(d|y|z))|acile? (git|gid|kaldır|başvur|koş)|acil servis|ambulans (çağır|geldi|gel|ile|la)|hastaneye (kaldır|git|gid|yat)|hastanelik|serum (tak|ver|yed)|adrenalin (kalem|iğne|şırınga)|anafilak|alerjik (şok|kriz|reaksiyon)|boğaz\p{L}* şiş|nefes alama)/iu;
-  const THREAT_ACT = /((dükkan|mekan|mekân|işletme|burayı|orayı|sizi|seni|hepinizi)\p{L}*\s+(\S+\s+){0,2}?(yakaca|basaca|dağıtaca|öldürece|gebertece|bulaca)|ateşe verece|öldürürüm|gebertirim|canınızı yakaca|canına okuya|kafanı(zı)? kıraca|bıçaklaya|silahla gel)/iu;
+  const THREAT_ACT = /((dükkan|mekan|mekân|işletme|burayı|orayı|sizi|seni|hepinizi)\p{L}*\s+(\S+\s+){0,2}?(yakaca|basaca|dağıtaca|öldürece|gebertece|bulaca|yıkaca|yıkarım)|ateşe verece|öldürürüm|gebertirim|canınızı yakaca|canına okuya|kafanı(zı)? kıraca|bıçaklaya|silahla gel)/iu;
+  const UNDELIVERED = /((sipariş|paket|kargo|ürün)\p{L}*[^.!?]{0,60}(ulaşmadı|gelmedi|teslim edilmedi|eli\p{L}* geçmedi|hâlâ gelmed|hala gelmed)|teslim edildi\p{L}*\s*(\S+\s+){0,2}?(görünüyor|yazıyor|gözüküyor))/iu;
   function legalBoost(a, text) {
     if (LEGAL_ACTION.test(text || '')) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
     if (MEDICAL_EVENT.test(text || '')) a.risks.medical = Math.max(a.risks.medical || 0, 0.9);
@@ -814,6 +820,10 @@
       if (legal && legal.violation && legal.removable && (legal.confidence || 0) >= (cfg.legalMinConfidence || 0.7)) {
         ctx.analysis = a;
         ctx.reasons = ['Platform koşullarına uymuyor; kaldırma talep edilebilir: ' + legal.summary].concat((legal.rules || []).map((x) => `${x.section}: “${x.review_evidence}”`));
+        // Yorum kaldırılabilir olsa da kesin risk (tehdit, sağlık, hukuk) varsa işletme ayrıca uyarılır
+        legalBoost(a, signals.normalized);
+        const red = ['threat', 'medical', 'legal', 'personal_data'].filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
+        if (red.length) ctx.reasons.unshift('Ayrıca kesin risk: ' + red.map((k) => QPL.RISK_LABELS[k]).join(', ') + ' — işletmeye uyarı gider');
         set('analyst', { status: 'done', output: a });
         set('blocked', { status: 'done', notes: ctx.reasons });
         return finish('REMOVAL_REQUEST');
@@ -824,6 +834,8 @@
       boostScores(a, signals.normalized);
       legalBoost(a, signals.normalized);
       ctx.risk = riskGate(a, stars);
+      // Teslim edilmeyen sipariş (ör. "teslim edildi görünüyor ama ulaşmadı") Analist hafif puanlasa da sahibine gider
+      if (UNDELIVERED.test(signals.normalized || '') && !/(almaya|almak için|bakmaya) gelmedi/i.test(signals.normalized || '') && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
       ctx.analysis = a;
       const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
       if (noTextLow) set('analyst', { status: 'skipped', output: a, notes: ['Yorum metni yok: Analist çağrılmadı'] });

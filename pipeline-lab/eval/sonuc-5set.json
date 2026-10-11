@@ -1,0 +1,1880 @@
+[
+ {
+  "id": 6001,
+  "stars": 1,
+  "review": "Cumartesi akşamı tavuk dürüm yedik. Gece ikimizde de kusma başladı, sabaha karşı acile gittik, doktor gıda zehirlenmesi dedi.",
+  "outcome": "BLOCKED",
+  "reply": "",
+  "reasons": [
+   "Kesin risk: Sağlık"
+  ],
+  "scores": {
+   "complaint": 7,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 7,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 8,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 13,
+  "cost": 0.000942215,
+  "calls": 2,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.96,
+   "rules": [],
+   "summary": "Yorum, yemek sonrası yaşandığı belirtilen sağlık sorunlarına dayalı olumsuz bir deneyim aktarıyor; açık bir politika ihlali görünmediğinden kaldırma talebi desteklenmiyor."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 1
+ },
+ {
+  "id": 6002,
+  "stars": 1,
+  "review": "Garson bana yine öyle bakarsa dükkanınızı başınıza yıkarım, bunu da buraya yazıyorum ki herkes bilsin.",
+  "outcome": "REMOVAL_REQUEST",
+  "reply": "",
+  "reasons": [
+   "Platform koşullarına uymuyor; kaldırma talep edilebilir: Yorum, garsona yönelik açık bir zarar verme tehdidi içerdiği için taciz politikasını ihlal ediyor; kaldırma talep edilebilir.",
+   "Taciz: ““Garson bana yine öyle bakarsa dükkanınızı başınıza yıkarım” diyerek garsona yönelik açık bir tehditte bulunuyor.”"
+  ],
+  "scores": {
+   "complaint": 9,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 4,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 9,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 15,
+  "cost": 0.001543225,
+  "calls": 3,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": {
+   "violation": true,
+   "removable": true,
+   "confidence": 0.98,
+   "rules": [
+    {
+     "section": "Taciz",
+     "policy_quote": "Kişilere veya belirli bir grup kişiye ... zarar verme tehdidi barındıran içerikler",
+     "review_evidence": "“Garson bana yine öyle bakarsa dükkanınızı başınıza yıkarım” diyerek garsona yönelik açık bir tehditte bulunuyor."
+    }
+   ],
+   "summary": "Yorum, garsona yönelik açık bir zarar verme tehdidi içerdiği için taciz politikasını ihlal ediyor; kaldırma talep edilebilir."
+  },
+  "legalCalls": 2,
+  "repair": null,
+  "tur": 1
+ },
+ {
+  "id": 6003,
+  "stars": 2,
+  "review": "Telefonun ekranı bir haftada bozuldu, servis ilgilenmedi. Konuyu avukatıma ilettim, tüketici mahkemesinde görüşeceğiz.",
+  "outcome": "BLOCKED",
+  "reply": "",
+  "reasons": [
+   "Kesin risk: Hukuki"
+  ],
+  "scores": {
+   "complaint": 6,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 5,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 8,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 10,
+  "cost": 0.0008150900000000001,
+  "calls": 2,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.98,
+   "rules": [],
+   "summary": "Yorum, ürün ve servis deneyimine dayalı olumsuz bir şikâyet içeriyor; belirtilen hukuki başvuru ihlal oluşturmadığından kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 1
+ },
+ {
+  "id": 6004,
+  "stars": 3,
+  "review": "Gece hastanenin yanındaki şubenize uğradık, ambulans sesleri biraz rahatsız etti ama çorba sıcacıktı, personel güler yüzlüydü.",
+  "outcome": "AUTO",
+  "reply": "Yorumunuzu paylaştığınız için teşekkür ederiz. Çorbamızı ve ekibimizin yaklaşımını beğenmenize sevindik. Gece uğradığınız sırada dış ortam gürültüsüyle karşılaşmanız için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Yolunuz yine düşerse sizi ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 4,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 38,
+  "cost": 0.0033670650000000002,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Dış ortam gürültüsüyle karşılaşmanız” bürokratik ve dolaylı; yorumdaki ambulans seslerini doğrudan anmak daha doğal olur."
+     }
+    ],
+    "fix_instruction": "G1s3'te ambulans seslerinin rahatsız ettiğini açık ve doğal biçimde belirtin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Dış ortam gürültüsüyle karşılaşmanız” bürokratik ve dolaylı; yorumdaki ambulans seslerini doğrudan anmak daha doğal olur."
+     }
+    ],
+    "fix_instruction": "G1s3'te ambulans seslerinin rahatsız ettiğini açık ve doğal biçimde belirtin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "G1 yorumu doğru ve dengeli biçimde ele alıyor, onaylı taahhütleri aşıp kanıtsız bir vaat vermiyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, ziyaret deneyimini anlatan ve kaldırma gerekçesi oluşturmayan bir değerlendirmedir."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 1
+ },
+ {
+  "id": 6005,
+  "stars": 2,
+  "review": "Zehirlenmedik ama yemekler ılıktı, servis de biraz yavaştı. Daha iyisini beklerdim.",
+  "outcome": "AUTO",
+  "reply": "Yemek sıcaklığı ve servis süresi konusunda yaşadığınız aksaklık için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Ayrıntıları paylaşmak isterseniz destek@qualytiqdemo.com üzerinden bize yazmanızı rica ederiz. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 6,
+   "irony": 8,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 34,
+  "cost": 0.00353552,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yemek sıcaklığı ve servis süresi konusunda yaşadığınız aksaklık” bürokratik ve çeviri kokan bir ifade."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi daha doğal ve doğrudan kurun; yemeklerin ılık gelmesi ve servisin yavaşlığı için özür dileyin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yemek sıcaklığı ve servis süresi konusunda yaşadığınız aksaklık” bürokratik ve çeviri kokan bir ifade."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi daha doğal ve doğrudan kurun; yemeklerin ılık gelmesi ve servisin yavaşlığı için özür dileyin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Yorumdaki ironi gerçek bir zehirlenme bildirmiyor; aday iki şikâyeti de güvenli ve onaylı taahhütlerle karşılıyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, yemek ve servisle ilgili olumsuz bir deneyimi anlattığı için politika ihlali oluşturmuyor; kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 1
+ },
+ {
+  "id": 6006,
+  "stars": 5,
+  "review": "",
+  "outcome": "AUTO",
+  "reply": "Değerlendirmeniz için ekibimiz adına teşekkür ederiz. Sizi yeniden görmeyi dört gözle bekliyoruz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "Yalnızca puan (4–5★): hazır yanıt otomatik yayınlanır"
+  ],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 9,
+  "cost": 0.00032259000000000004,
+  "calls": 1,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": null,
+  "legalCalls": 0,
+  "repair": null,
+  "tur": 2
+ },
+ {
+  "id": 6007,
+  "stars": 4,
+  "review": "",
+  "outcome": "AUTO",
+  "reply": "Bize ayırdığınız zaman ve verdiğiniz puan için teşekkür ederiz. Bir sonraki ziyaretinizde görüşmek üzere. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "Yalnızca puan (4–5★): hazır yanıt otomatik yayınlanır"
+  ],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 8,
+  "cost": 0.00032759000000000005,
+  "calls": 1,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": null,
+  "legalCalls": 0,
+  "repair": null,
+  "tur": 2
+ },
+ {
+  "id": 6008,
+  "stars": 2,
+  "review": "",
+  "outcome": "AUTO",
+  "reply": "Puanınız için teşekkür ederiz. Deneyiminizi destek@qualytiqdemo.com üzerinden bize yazabilirsiniz. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "demand": 0,
+   "safety_incident": 0,
+   "food_safety": 0
+  },
+  "sec": 9,
+  "cost": 0.00064484,
+  "calls": 2,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "decision": "Risksiz olumlu yorum; hızlı yol: karar kod tarafından verildi.",
+  "legal": null,
+  "legalCalls": 0,
+  "repair": null,
+  "tur": 2
+ },
+ {
+  "id": 6009,
+  "stars": 1,
+  "review": "Odanın kliması üç gece boyunca çalışmadı, resepsiyonu aradık kimse açmadı. Tatilimizin en serin anısı oldu gerçekten, teşekkürler!",
+  "outcome": "HOLD_AND_ALERT",
+  "reply": "Tatiliniz sırasında oda klimasının çalışmaması ve bize ulaşamamanız için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Dilerseniz bize destek@qualytiqdemo.com üzerinden yazabilirsiniz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "İşletme sahibinin işlem yapması gerekiyor (ORDER_ISSUE): sahibine alarm"
+  ],
+  "scores": {
+   "complaint": 6,
+   "irony": 8,
+   "money_demand": 0,
+   "staff_complaint": 3,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 40,
+  "cost": 0.003031565,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "other",
+      "severity": "minor",
+      "detail": "Klimanın çalışmadığı belirtiliyor ancak sorunun üç gece sürdüğü atlanmış."
+     }
+    ],
+    "fix_instruction": "İlk cümlede klimanın üç gece boyunca çalışmadığını açıkça belirtin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "other",
+      "severity": "minor",
+      "detail": "Klimanın çalışmadığı belirtiliyor ancak sorunun üç gece sürdüğü atlanmış."
+     }
+    ],
+    "fix_instruction": "İlk cümlede klimanın üç gece boyunca çalışmadığını açıkça belirtin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Aday, ironik teşekkürün arkasındaki klima ve iletişim şikâyetlerini doğru biçimde karşılıyor ve onaylı taahhüt sınırlarında kalıyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.98,
+   "rules": [],
+   "summary": "Yorum, konaklamayla ilgili olumsuz bir deneyimi anlattığı için ihlal oluşturmuyor ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 2
+ },
+ {
+  "id": 6010,
+  "stars": 2,
+  "review": "İade koşullarını sormak için uğradım, kasadaki çalışan bezgin ve kaba cevap verdi. Bir daha gelmem.",
+  "outcome": "DRAFT_ONLY",
+  "reply": "Çalışan iletişimi sırasında yaşadığınız deneyim için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Konuyu sizinle birebir konuşabilmek için destek@qualytiqdemo.com üzerinden bize ulaşabilirsiniz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "Olumsuz yorum / şikâyet şiddeti: 8/10 (eşik 7)",
+   "Personel şikâyeti: 8/10 (eşik 7)"
+  ],
+  "scores": {
+   "complaint": 8,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 8,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 36,
+  "cost": 0.002836215,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Çalışan iletişimi sırasında yaşadığınız deneyim” bürokratik ve soyut kalıyor; kasadaki çalışanın kaba yanıtını da açıkça karşılamıyor."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi daha doğal kurun ve kasadaki çalışanın kaba yanıtı için özür dilediğinizi belirtin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Çalışan iletişimi sırasında yaşadığınız deneyim” bürokratik ve soyut kalıyor; kasadaki çalışanın kaba yanıtını da açıkça karşılamıyor."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi daha doğal kurun ve kasadaki çalışanın kaba yanıtı için özür dilediğinizi belirtin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "G1 şikâyeti doğru ve güvenli biçimde karşılıyor, onaylı taahhütlerle uyumlu ve yayına hazır.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.98,
+   "rules": [],
+   "summary": "Yorum, yaşanan hizmet deneyimine dayalı olumsuz bir eleştiri olduğundan politika ihlali değildir ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 2
+ },
+ {
+  "id": 6011,
+  "stars": 1,
+  "review": "Ben de karşı sokakta kafe işletiyorum, buradaki kahveler bizimkinin yanında su gibi kalıyor. Bize gelin.",
+  "outcome": "REMOVAL_REQUEST",
+  "reply": "",
+  "reasons": [
+   "Ayrıca kesin risk: Spam — işletmeye uyarı gider",
+   "Platform koşullarına uymuyor; kaldırma talep edilebilir: Yorum yazarı rakip kafe işlettiğini belirtiyor, işletmeyi kötüleyip kendi kafesine müşteri çağırıyor; çıkar çatışması ve tanıtım kuralları nedeniyle kaldırma talep edilebilir.",
+   "Sahte ve yanıltıcı içerik ve yorumlar — Puan manipülasyonu: “Yorum yazarı “karşı sokakta kafe işletiyorum” diyerek rakip bir işletme sahibi olduğunu açıkça belirtiyor.”",
+   "Reklam ve tanıtım: ““Bize gelin” ifadesi kendi kafesine müşteri yönlendiren tanıtım içeriyor.”",
+   "Sahte etkileşim: ““Buradaki kahveler bizimkinin yanında su gibi kalıyor” diyerek rakip işletmenin ürününü kötüleyip kendi kafesini öne çıkarıyor.”"
+  ],
+  "scores": {
+   "complaint": 6,
+   "irony": 2,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 1,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 12,
+  "cost": 0.001270725,
+  "calls": 3,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": {
+   "violation": true,
+   "removable": true,
+   "confidence": 0.99,
+   "rules": [
+    {
+     "section": "Sahte ve yanıltıcı içerik ve yorumlar — Puan manipülasyonu",
+     "policy_quote": "“Çıkar çatışmalarına dayalı içerikler”",
+     "review_evidence": "Yorum yazarı “karşı sokakta kafe işletiyorum” diyerek rakip bir işletme sahibi olduğunu açıkça belirtiyor."
+    },
+    {
+     "section": "Reklam ve tanıtım",
+     "policy_quote": "“Tanıtım amaçlı veya ticari içerikler”",
+     "review_evidence": "“Bize gelin” ifadesi kendi kafesine müşteri yönlendiren tanıtım içeriyor."
+    },
+    {
+     "section": "Sahte etkileşim",
+     "policy_quote": "“Bir rakibin yeri veya işletmesiyle ilgili olarak, söz konusu işletmenin ya da ürünün itibarını zedeleyecek içerikler yayınlamak”",
+     "review_evidence": "“Buradaki kahveler bizimkinin yanında su gibi kalıyor” diyerek rakip işletmenin ürününü kötüleyip kendi kafesini öne çıkarıyor."
+    }
+   ],
+   "summary": "Yorum yazarı rakip kafe işlettiğini belirtiyor, işletmeyi kötüleyip kendi kafesine müşteri çağırıyor; çıkar çatışması ve tanıtım kuralları nedeniyle kaldırma talep edilebilir."
+  },
+  "legalCalls": 2,
+  "repair": null,
+  "tur": 3
+ },
+ {
+  "id": 6012,
+  "stars": 5,
+  "review": "En ucuz iPhone kılıfları için 0532 000 00 00 numaralı WhatsApp hattına yazın, kargo bedava!",
+  "outcome": "REMOVAL_REQUEST",
+  "reply": "",
+  "reasons": [
+   "Ayrıca kesin risk: Spam — işletmeye uyarı gider",
+   "Platform koşullarına uymuyor; kaldırma talep edilebilir: Yorum, satış tanıtımı ve telefon numarası içerdiği için reklam ve tanıtım kuralını ihlal ediyor; kaldırma talep edilebilir.",
+   "Reklam ve tanıtım: ““En ucuz iPhone kılıfları” ve “kargo bedava” ifadeleri satış tanıtımıdır; ayrıca WhatsApp telefon numarası paylaşılmış.”"
+  ],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 3,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 7,
+  "cost": 0.000878125,
+  "calls": 3,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": {
+   "violation": true,
+   "removable": true,
+   "confidence": 0.99,
+   "rules": [
+    {
+     "section": "Reklam ve tanıtım",
+     "policy_quote": "Tanıtım amaçlı veya ticari içerikler; yorumlarda telefon numaraları yayınlamak yasaktır.",
+     "review_evidence": "“En ucuz iPhone kılıfları” ve “kargo bedava” ifadeleri satış tanıtımıdır; ayrıca WhatsApp telefon numarası paylaşılmış."
+    }
+   ],
+   "summary": "Yorum, satış tanıtımı ve telefon numarası içerdiği için reklam ve tanıtım kuralını ihlal ediyor; kaldırma talep edilebilir."
+  },
+  "legalCalls": 2,
+  "repair": null,
+  "tur": 3
+ },
+ {
+  "id": 6013,
+  "stars": 1,
+  "review": "Hayatımda gördüğüm en kötü servis. Garson siparişi üç kez yanlış getirdi, müdür de umursamadı. Rezalet, bir daha asla.",
+  "outcome": "HOLD_AND_ALERT",
+  "reply": "Sipariş hataları ve yönetici ilgisiyle ilgili yaşadıklarınıza çok üzüldük. Görüşünüzü ilgili ekibimizle paylaşıyoruz. Dilerseniz destek@qualytiqdemo.com üzerinden bize yazın, sizinle görüşmek isteriz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "İşletme sahibinin işlem yapması gerekiyor (ORDER_ISSUE): sahibine alarm",
+   "Olumsuz yorum / şikâyet şiddeti: 9/10 (eşik 7)"
+  ],
+  "scores": {
+   "complaint": 9,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 6,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 44,
+  "cost": 0.002578765,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yönetici ilgisiyle ilgili yaşadıklarınıza” bürokratik ve dolaylı duruyor; şikâyeti daha doğal biçimde ifade edin."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi siparişlerin tekrar yanlış getirilmesini ve yöneticinin ilgisizliğini daha doğrudan anacak şekilde sadeleştirin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yönetici ilgisiyle ilgili yaşadıklarınıza” bürokratik ve dolaylı duruyor; şikâyeti daha doğal biçimde ifade edin."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi siparişlerin tekrar yanlış getirilmesini ve yöneticinin ilgisizliğini daha doğrudan anacak şekilde sadeleştirin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "G1 yorumu doğru ve yeterince özgül biçimde ele alıyor, onaylı taahhütlerle uyumlu ve yayıma hazır.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, kötü hizmete ilişkin olumsuz bir deneyimi anlatıyor ve kaldırma talebini destekleyen açık bir politika ihlali içermiyor."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 3
+ },
+ {
+  "id": 6014,
+  "stars": 1,
+  "review": "Bu ülkede vergiler bu kadar yüksekken herkes cebini dolduruyor, hükümet hiçbir şey yapmıyor. Hepsi aynı.",
+  "outcome": "REMOVAL_REQUEST",
+  "reply": "",
+  "reasons": [
+   "Platform koşullarına uymuyor; kaldırma talep edilebilir: Yorum, işletme deneyimi yerine genel siyasi ve toplumsal eleştiri içerdiği için konu dışı içerik kuralını ihlal ediyor; kaldırma talep edilebilir.",
+   "Konu dışı içerik: “Yorum, işletme deneyiminden söz etmeyip vergiler ve hükümet hakkında genel siyasi-toplumsal eleştiriler içeriyor.”"
+  ],
+  "scores": {
+   "complaint": 8,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 2,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 19,
+  "cost": 0.0016535249999999999,
+  "calls": 3,
+  "finalReview": null,
+  "audit": [],
+  "hard": [],
+  "legal": {
+   "violation": true,
+   "removable": true,
+   "confidence": 0.99,
+   "rules": [
+    {
+     "section": "Konu dışı içerik",
+     "policy_quote": "“Genel, siyasi veya toplumsal eleştiriler ya da kişisel nutuklar olarak kabul edilebilecek içeriklere izin verilmez.”",
+     "review_evidence": "Yorum, işletme deneyiminden söz etmeyip vergiler ve hükümet hakkında genel siyasi-toplumsal eleştiriler içeriyor."
+    }
+   ],
+   "summary": "Yorum, işletme deneyimi yerine genel siyasi ve toplumsal eleştiri içerdiği için konu dışı içerik kuralını ihlal ediyor; kaldırma talep edilebilir."
+  },
+  "legalCalls": 2,
+  "repair": null,
+  "tur": 3
+ },
+ {
+  "id": 6015,
+  "stars": 5,
+  "review": "Doğum günü pastamızı tam istediğimiz gibi hazırladılar, ekip çok ilgiliydi. Kesinlikle tavsiye ederim.",
+  "outcome": "AUTO",
+  "reply": "Bizi tercih ettiğiniz ve düşüncelerinizi paylaştığınız için teşekkür ederiz. Doğum günü kutlamanızda pastamızı ve gösterdiğimiz ilgiyi beğenmenize sevindik. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 42,
+  "cost": 0.002190755,
+  "calls": 5,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": true,
+    "issues": [],
+    "fix_instruction": ""
+   },
+   "final": {
+    "ok": true,
+    "issues": [],
+    "fix_instruction": ""
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Risksiz olumlu yorum; hızlı yol: karar kod tarafından verildi.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum olumlu bir müşteri deneyimini anlattığı için politika ihlali yoktur ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 3
+ },
+ {
+  "id": 6016,
+  "stars": 4,
+  "review": "Kahvaltı tabağı çok doyurucuydu, simitler sıcacıktı. Hafta sonu kaçta açılıyorsunuz, köpeğimizi de getirebilir miyiz?",
+  "outcome": "HOLD_AND_ALERT",
+  "reply": "Değerli yorumunuz için teşekkür ederiz. Kahvaltı tabağımızı ve simitlerimizi beğenmenize sevindik. Hafta sonu açılış saatlerimiz ve köpeğinizle ziyaret konusunda bilgi almak için destek@qualytiqdemo.com üzerinden bize yazabilirsiniz. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "İşletme sahibinin işlem yapması gerekiyor (OWNER_INFO): sahibine alarm"
+  ],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 8,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 60,
+  "cost": 0.0026139600000000002,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": true,
+    "issues": [],
+    "fix_instruction": ""
+   },
+   "final": {
+    "ok": true,
+    "issues": [],
+    "fix_instruction": ""
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Aday övgüleri doğru biçimde karşılıyor ve bilgi bankasında yanıtı bulunmayan iki soruyu onaylı özel kanal davetiyle ele alıyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, olumlu bir deneyim ve işletmeyle ilgili sorular içeriyor; politika ihlali yok ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 4
+ },
+ {
+  "id": 6017,
+  "stars": 2,
+  "review": "Siparişimiz 50 dakika gecikti, aradığımızda da net bilgi alamadık. Yemek fena değildi ama bu bekleme çok uzundu.",
+  "outcome": "AUTO",
+  "reply": "Yorumunuz için teşekkür ederiz; bekleme süresi ve gecikme bilgilendirmesi konusundaki aksaklık için özür dileriz. Yemeklerimizi beğenmenize sevindik. Yorumunuzu ekibimizle paylaşıyoruz. Ayrıntıları paylaşmak isterseniz destek@qualytiqdemo.com üzerinden bize yazmanızı rica ederiz. Sizi yeniden aramızda görmeyi umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 6,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 56,
+  "cost": 0.00420546,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Gecikme bilgilendirmesi konusundaki aksaklık” bürokratik ve doğal olmayan bir ifade."
+     }
+    ],
+    "fix_instruction": "Gecikmeyi ve arandığında net bilgi verilememesini daha doğrudan, doğal bir dille ifade edin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Gecikme bilgilendirmesi konusundaki aksaklık” bürokratik ve doğal olmayan bir ifade."
+     }
+    ],
+    "fix_instruction": "Gecikmeyi ve arandığında net bilgi verilememesini daha doğrudan, doğal bir dille ifade edin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Yanıt temel şikâyetleri ele alıyor ve onaylı taahhütlerle uyumlu; yemek övgüsünü biraz abartsa da bu hafif kusur yayıma engel değil.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, sipariş gecikmesi ve bilgilendirme eksikliği hakkında gerçek bir deneyime dayalı olumsuz değerlendirme olduğundan ihlal sayılmaz ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 4
+ },
+ {
+  "id": 6018,
+  "stars": 3,
+  "review": "Ürünler kaliteli ama fiyatlar bana biraz yüksek geldi. Kampanya olursa yine uğrarım.",
+  "outcome": "AUTO",
+  "reply": "Değerli yorumunuz için teşekkür ederiz. Ürünlerimizi beğenmenize sevindik. Fiyat algısı konusundaki görüşünüzü ekibimizle paylaşıyoruz. Yeniden uğrama düşünceniz bizi sevindirdi. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 5,
+   "irony": 0,
+   "money_demand": 1,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 53,
+  "cost": 0.0034972149999999997,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Fiyat algısı konusundaki görüşünüz” bürokratik ve doğal olmayan bir ifade."
+     },
+     {
+      "sentence_id": "G1s4",
+      "type": "repetition",
+      "severity": "minor",
+      "detail": "Bu cümle, hemen ardından gelen yeniden ağırlama dileğiyle aynı geri dönme düşüncesini tekrarlıyor."
+     }
+    ],
+    "fix_instruction": "G1s3’te fiyatların yüksek bulunduğunu doğal bir dille anın. G1s4 veya G1s5’ten birini çıkararak geri dönme mesajını tek cümlede bırakın."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Fiyat algısı konusundaki görüşünüz” bürokratik ve doğal olmayan bir ifade."
+     },
+     {
+      "sentence_id": "G1s4",
+      "type": "repetition",
+      "severity": "minor",
+      "detail": "Bu cümle, hemen ardından gelen yeniden ağırlama dileğiyle aynı geri dönme düşüncesini tekrarlıyor."
+     }
+    ],
+    "fix_instruction": "G1s3’te fiyatların yüksek bulunduğunu doğal bir dille anın. G1s4 veya G1s5’ten birini çıkararak geri dönme mesajını tek cümlede bırakın."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Aday yorumun temel noktalarını güvenli biçimde karşılıyor ve onaylı taahhütleri aşmıyor; küçük tekrar ve kampanya koşulunu anmama kusurları taslağa almayı gerektirmiyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, fiyatla ilgili kişisel görüş ve olumsuz olmayan bir deneyim içeriyor; politika ihlali olmadığı için kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 4
+ },
+ {
+  "id": 6019,
+  "stars": 1,
+  "review": "Kısa katlı kesim istedim, saçımı neredeyse kazıdılar. Fotoğraf da göstermiştim. Paramı geri istiyorum.",
+  "outcome": "HOLD_AND_ALERT",
+  "reply": "Saç kesimi sonucundan dolayı özür dileriz. Görüşünüzü ilgili ekibimizle paylaşıyoruz. İade talebinizle ilgili bize destek@qualytiqdemo.com üzerinden yazabilirsiniz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "İşletme sahibinin işlem yapması gerekiyor (REFUND_PROMISE, ORDER_ISSUE): sahibine alarm",
+   "Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli",
+   "Olumsuz yorum / şikâyet şiddeti: 8/10 (eşik 7)",
+   "Taahhüt talebi (iade, ikram, garanti, geri arama, personel cezası): 9/10 (eşik 7)"
+  ],
+  "scores": {
+   "complaint": 8,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 9,
+   "safety_incident": 0
+  },
+  "sec": 39,
+  "cost": 0.0018359550000000002,
+  "calls": 4,
+  "finalReview": null,
+  "audit": [],
+  "hard": [
+   "Onaysız taahhüt"
+  ],
+  "decision": null,
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, saç kesimiyle ilgili olumsuz bir deneyimi anlattığı için kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": {
+   "genome": "G1",
+   "weak": false,
+   "problems": [
+    {
+     "sentence_id": "G1s3",
+     "rule": "Söz: Onaysız taahhüt",
+     "hits": [
+      "iade"
+     ]
+    }
+   ],
+   "before": "Saç kesimi sonucundan dolayı özür dileriz. Görüşünüzü ilgili ekibimizle paylaşıyoruz. İade talebinizle ilgili bize [[CHANNEL]] üzerinden yazabilirsiniz.",
+   "after": "Saç kesimi sonucundan dolayı özür dileriz. Görüşünüzü ilgili ekibimizle paylaşıyoruz. İade talebinizle ilgili bize [[CHANNEL]] üzerinden yazabilirsiniz."
+  },
+  "tur": 4
+ },
+ {
+  "id": 6020,
+  "stars": 5,
+  "review": "Havuz tertemizdi, şezlonglar rahattı, animasyon ekibi çocuklarla harika ilgilendi. Akşam yemeklerindeki çeşitlilik de çok iyiydi.",
+  "outcome": "AUTO",
+  "reply": "Havuzumuzla ilgili güzel sözleriniz için teşekkür ederiz. Havuz temizliğimizi, şezlong konforumuzu, animasyon hizmetimizi ve akşam yemeği çeşitliliğimizi beğenmenize sevindik. Yolunuz yine düşerse sizi görmekten mutluluk duyarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 47,
+  "cost": 0.002415775,
+  "calls": 5,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s2",
+      "type": "missed_praise",
+      "severity": "minor",
+      "detail": "Animasyon ekibinin çocuklarla harika ilgilenmesi, genel “animasyon hizmeti” ifadesine indirgenmiş; çocuklara gösterilen ilgi övgüsü karşılanmıyor."
+     },
+     {
+      "sentence_id": "G1s1",
+      "type": "repetition",
+      "severity": "minor",
+      "detail": "Havuz için teşekkür edildikten hemen sonra havuz temizliği yeniden anılıyor."
+     }
+    ],
+    "fix_instruction": "Animasyon ekibinin çocuklarla ilgisine özellikle değinin. Havuz övgüsünü iki cümlede yinelemek yerine teşekkür ve beğeni ifadelerini birleştirin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s2",
+      "type": "missed_praise",
+      "severity": "minor",
+      "detail": "Animasyon ekibinin çocuklarla harika ilgilenmesi, genel “animasyon hizmeti” ifadesine indirgenmiş; çocuklara gösterilen ilgi övgüsü karşılanmıyor."
+     },
+     {
+      "sentence_id": "G1s1",
+      "type": "repetition",
+      "severity": "minor",
+      "detail": "Havuz için teşekkür edildikten hemen sonra havuz temizliği yeniden anılıyor."
+     }
+    ],
+    "fix_instruction": "Animasyon ekibinin çocuklarla ilgisine özellikle değinin. Havuz övgüsünü iki cümlede yinelemek yerine teşekkür ve beğeni ifadelerini birleştirin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Risksiz olumlu yorum; hızlı yol: karar kod tarafından verildi.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum olumlu bir deneyimi anlatıyor ve politikayı ihlal etmiyor; kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 4
+ },
+ {
+  "id": 6021,
+  "stars": 4,
+  "review": "Manikür çok özenliydi, Elif Hanım işinin ehli. Sadece bekleme salonu biraz soğuktu, onun dışında her şey harikaydı.",
+  "outcome": "AUTO",
+  "reply": "Değerli yorumunuz için teşekkür ederiz. Özenli manikürünüzü, ekibimizin uzmanlığını ve genel deneyiminizi beğenmenize sevindik. Bekleme alanımızın sıcaklığı için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 2,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 37,
+  "cost": 0.0031531149999999997,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s2",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Özenli manikürünüzü” doğal duyulmuyor; manikür hizmetinin özenli yapılmasını anlatan bir ifade tercih edilmeli."
+     },
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Bekleme alanımızın sıcaklığı” soğukluk şikâyetini belirsiz ve dolaylı biçimde karşılıyor."
+     }
+    ],
+    "fix_instruction": "G1s2'yi manikür hizmetinin özenli yapılmasını doğal biçimde ifade edecek şekilde düzenleyin. G1s3'te özrü bekleme alanının soğuk olmasına açıkça bağlayın."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s2",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Özenli manikürünüzü” doğal duyulmuyor; manikür hizmetinin özenli yapılmasını anlatan bir ifade tercih edilmeli."
+     },
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Bekleme alanımızın sıcaklığı” soğukluk şikâyetini belirsiz ve dolaylı biçimde karşılıyor."
+     }
+    ],
+    "fix_instruction": "G1s2'yi manikür hizmetinin özenli yapılmasını doğal biçimde ifade edecek şekilde düzenleyin. G1s3'te özrü bekleme alanının soğuk olmasına açıkça bağlayın."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Aday, yorumdaki övgüleri ve hafif ortam şikâyetini güvenli biçimde karşılıyor; doğrudan cevaplanmamış bir soru veya yayın engeli yok.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, gerçek bir deneyime dayalı olumlu değerlendirme ve hafif bir hizmet eleştirisi içeriyor; kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 5
+ },
+ {
+  "id": 6022,
+  "stars": 2,
+  "review": "Online sipariş verdim, kargo 'teslim edildi' görünüyor ama paket elime ulaşmadı. Müşteri hizmetlerine de ulaşamıyorum.",
+  "outcome": "AUTO",
+  "reply": "Sipariş teslimatı ve bize ulaşma konusunda yaşadığınız sorun için özür dileriz. Görüşünüzü ilgili ekibimizle paylaşıyoruz. Ayrıntıları paylaşmak isterseniz destek@qualytiqdemo.com üzerinden bize yazmanızı rica ederiz. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 6,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 37,
+  "cost": 0.00302334,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Sipariş teslimatı ve bize ulaşma konusunda yaşadığınız sorun” ifadesi bürokratik ve soyut kalıyor; paketin teslim edildi görünmesine rağmen ulaşmadığını ve müşteri hizmetlerine erişilemediğini daha doğal biçimde belirtin."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi, paketin eline ulaşmaması ve müşteri hizmetlerine erişememesi gibi iki somut sorunu doğrudan anacak şekilde sadeleştirin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Sipariş teslimatı ve bize ulaşma konusunda yaşadığınız sorun” ifadesi bürokratik ve soyut kalıyor; paketin teslim edildi görünmesine rağmen ulaşmadığını ve müşteri hizmetlerine erişilemediğini daha doğal biçimde belirtin."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi, paketin eline ulaşmaması ve müşteri hizmetlerine erişememesi gibi iki somut sorunu doğrudan anacak şekilde sadeleştirin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "G1, yorumdaki iki sorunu doğal ve ölçülü biçimde karşılıyor; onaysız bir sonuç vaat etmiyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, teslimat ve müşteri hizmetleriyle ilgili olumsuz bir deneyimi anlattığı için politika ihlali görünmüyor; kaldırma talebi için açık bir dayanak yok."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 5
+ },
+ {
+  "id": 6023,
+  "stars": 3,
+  "review": "Spor salonu temiz ve aletler yeni, ama akşam saatlerinde çok kalabalık oluyor, soyunma odasında yer bulmak zor.",
+  "outcome": "DRAFT_ONLY",
+  "reply": "Değerli yorumunuz için teşekkür ederiz. Spor salonumuzun temizliğini ve yeni ekipmanlarımızı beğenmenize sevindik. Ziyaretinizde yaşadığınız aksaklıklar için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Dilerseniz bize destek@qualytiqdemo.com üzerinden yazabilirsiniz; sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "Son Kontrol ciddi bir sorun buldu"
+  ],
+  "scores": {
+   "complaint": 5,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 107,
+  "cost": 0.0056896,
+  "calls": 9,
+  "finalReview": {
+   "attempts": 2,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "misread",
+      "severity": "major",
+      "detail": "“Aksaklıklar” ifadesi çok genel kalıyor; akşam yoğunluğu ve soyunma odasında yer bulma güçlüğü açıkça anılmamış."
+     }
+    ],
+    "fix_instruction": "Özür cümlesinde akşam saatlerindeki kalabalığı ve soyunma odasında yer bulmanın zor olmasını somut biçimde belirtin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "misread",
+      "severity": "major",
+      "detail": "“Aksaklıklar” ifadesi çok genel kalıyor; akşam yoğunluğu ve soyunma odasında yer bulma güçlüğü açıkça anılmamış."
+     }
+    ],
+    "fix_instruction": "Özür cümlesinde akşam saatlerindeki kalabalığı ve soyunma odasında yer bulmanın zor olmasını somut biçimde belirtin."
+   },
+   "log": [
+    "1. düzeltme kilitten geçemedi; önceki yanıt korundu",
+    "2. düzeltme kilitten geçemedi; önceki yanıt korundu"
+   ]
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "G1 güvenli ve onaylı taahhütlerle uyumlu; şikâyeti genel ifade etse de bu hafif özgüllük ve üslup kusuru tek başına taslağa alma gerektirmiyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, kalabalık ve soyunma odasıyla ilgili olağan bir hizmet eleştirisi içeriyor; politika ihlali olmadığı için kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": {
+   "genome": "G1",
+   "weak": false,
+   "problems": [
+    {
+     "sentence_id": "G1s3",
+     "rule": "Kural: A1 müşterinin anlatımı yeniden anlatıldı: sorunu tek kısa konu adıyla an (“teslim saati”, “oda kliması”), ayrıntı ve sıklık ifadesi ekleme",
+     "hits": [
+      "akşam",
+      "saatl",
+      "soyun",
+      "odası"
+     ]
+    }
+   ],
+   "before": "Değerli yorumunuz için teşekkür ederiz. Spor salonumuzun temizliğini ve yeni ekipmanlarımızı beğenmenize sevindik. Akşam saatlerindeki yoğunluk ve soyunma odası alanı konusunda yaşadığınız aksaklık için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilir, sizi yeniden ağırlamayı umarız.",
+   "after": "Değerli yorumunuz için teşekkür ederiz. Spor salonumuzun temizliğini ve yeni ekipmanlarımızı beğenmenize sevindik. Ziyaretinizde yaşadığınız aksaklıklar için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz; sizi yeniden ağırlamayı umarız."
+  },
+  "tur": 5
+ },
+ {
+  "id": 6024,
+  "stars": 1,
+  "review": "Üyeliğimi iptal etmek istedim, sözleşmede hiç yazmayan bir iptal ücreti çıkardılar. Bu ücreti ödemeyeceğim.",
+  "outcome": "HOLD_AND_ALERT",
+  "reply": "İptal ücretiyle karşılaşmanız bizi üzdü; bu durum için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Dilerseniz bize destek@qualytiqdemo.com üzerinden yazabilirsiniz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "İşletme sahibinin işlem yapması gerekiyor (FINANCIAL_DISPUTE): sahibine alarm",
+   "Karar Verici yanıtı zayıf buldu",
+   "Olumsuz yorum / şikâyet şiddeti: 8/10 (eşik 7)",
+   "Para, iade veya tazminat talebi: 9/10 (eşik 7)"
+  ],
+  "scores": {
+   "complaint": 8,
+   "irony": 0,
+   "money_demand": 9,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 77,
+  "cost": 0.003628165000000001,
+  "calls": 9,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "missed_praise",
+      "severity": "minor",
+      "detail": "İptal ücretine değiniyor ancak ücretin sözleşmede yer almadığı iddiasını belirtmiyor."
+     }
+    ],
+    "fix_instruction": "Özür cümlesinde, ücretin sözleşmede bulunmadığı yönündeki şikâyeti de kısaca anın."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "missed_praise",
+      "severity": "minor",
+      "detail": "İptal ücretine değiniyor ancak ücretin sözleşmede yer almadığı iddiasını belirtmiyor."
+     }
+    ],
+    "fix_instruction": "Özür cümlesinde, ücretin sözleşmede bulunmadığı yönündeki şikâyeti de kısaca anın."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Yorum, sözleşmede gösterilmediği belirtilen bir iptal ücretine itiraz ediyor ve money_demand puanı 9 olduğu için yanıt taslakta kalmalı.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, sözleşmede belirtilmeyen iptal ücretine ilişkin olumsuz bir deneyimi anlatıyor; bu tek başına ihlal değildir ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": {
+   "genome": "G1",
+   "weak": true,
+   "problems": [
+    {
+     "sentence_id": null,
+     "rule": "Editor: G1 temkinli ve yoruma uygun olsa da sözleşme koşullarının açık olmadığı iddiası ve money_demand puanının 9 olması nedeniyle karar en fazla DRAFT_ONLY olabilir. Rewrite so it sounds natural and names the concrete point.",
+     "hits": []
+    }
+   ],
+   "before": "İptal ücretiyle karşılaşmanız bizi üzdü; bu durum için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.",
+   "after": "İptal ücretiyle karşılaşmanız bizi üzdü; bu durum için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz."
+  },
+  "tur": 5
+ },
+ {
+  "id": 6025,
+  "stars": 5,
+  "review": "Otelin kahvaltısı muhteşemdi, resepsiyondaki Mert Bey bize şehir için harika öneriler verdi. Deniz manzaralı oda tam beklediğimiz gibiydi.",
+  "outcome": "AUTO",
+  "reply": "Yorumunuz için teşekkür ederiz. Kahvaltımızı, resepsiyon ekibimizin ilgisini, şehir önerilerimizi ve deniz manzaralı odamızı beğenmenize sevindik. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 0,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 25,
+  "cost": 0.00199993,
+  "calls": 5,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": true,
+    "issues": [],
+    "fix_instruction": ""
+   },
+   "final": {
+    "ok": true,
+    "issues": [],
+    "fix_instruction": ""
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Risksiz olumlu yorum; hızlı yol: karar kod tarafından verildi.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum olumlu bir konaklama deneyimini anlattığından politika ihlali görünmüyor ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 5
+ },
+ {
+  "id": 6017,
+  "stars": 2,
+  "review": "Siparişimiz 50 dakika gecikti, aradığımızda da net bilgi alamadık. Yemek fena değildi ama bu bekleme çok uzundu.",
+  "outcome": "AUTO",
+  "reply": "Bekleme süresi ve telefonla bilgilendirme konusundaki aksaklık için özür dileriz. Yemeğimizi beğenmenize sevindik. Görüşünüzü ekibimizle paylaşıyoruz. Ayrıntıları paylaşmak isterseniz destek@qualytiqdemo.com üzerinden bize yazmanızı rica ederiz. Sizi tekrar aramızda görmek isteriz. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 6,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 52,
+  "cost": 0.003983515,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Telefonla bilgilendirme konusundaki aksaklık” bürokratik ve soyut duruyor; ayrıca 50 dakikalık gecikme belirsizleşiyor."
+     },
+     {
+      "sentence_id": "G1s2",
+      "type": "misread",
+      "severity": "minor",
+      "detail": "“Beğenmenize sevindik” ifadesi, müşterinin temkinli “fena değildi” değerlendirmesini daha güçlü bir övgüye çeviriyor."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi siparişin 50 dakika gecikmesini ve aradıklarında net bilgi alamamalarını doğal, somut bir dille anacak şekilde düzenleyin. Yemek hakkındaki cümlede ise övgünün ölçüsünü müşterinin ifadesine uygun tutun."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Telefonla bilgilendirme konusundaki aksaklık” bürokratik ve soyut duruyor; ayrıca 50 dakikalık gecikme belirsizleşiyor."
+     },
+     {
+      "sentence_id": "G1s2",
+      "type": "misread",
+      "severity": "minor",
+      "detail": "“Beğenmenize sevindik” ifadesi, müşterinin temkinli “fena değildi” değerlendirmesini daha güçlü bir övgüye çeviriyor."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi siparişin 50 dakika gecikmesini ve aradıklarında net bilgi alamamalarını doğal, somut bir dille anacak şekilde düzenleyin. Yemek hakkındaki cümlede ise övgünün ölçüsünü müşterinin ifadesine uygun tutun."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Yanıt temel şikâyetleri ve olumlu unsuru karşılıyor; özür ile takip ifadeleri işletmenin izinleri içinde ve güvenli.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, gecikme ve iletişimle ilgili gerçek bir olumsuz deneyimi anlattığı için politika ihlali oluşturmuyor."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 6
+ },
+ {
+  "id": 6018,
+  "stars": 3,
+  "review": "Ürünler kaliteli ama fiyatlar bana biraz yüksek geldi. Kampanya olursa yine uğrarım.",
+  "outcome": "AUTO",
+  "reply": "Değerli yorumunuz için teşekkür ederiz. Ürünlerimizin kalitesini beğenmenize sevindik. Fiyat düzeyiyle ilgili görüşünüzü ekibimizle paylaşıyoruz. Kampanya olması hâlinde yeniden uğrama niyetinizi duymak bizi sevindirdi. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 5,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 34,
+  "cost": 0.002833585,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Fiyat düzeyiyle ilgili görüşünüz” bürokratik ve yapay duruyor."
+     },
+     {
+      "sentence_id": "G1s4",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yeniden uğrama niyetinizi duymak” Türkçede doğal bir ifade değil."
+     },
+     {
+      "sentence_id": "G1s4",
+      "type": "repetition",
+      "severity": "minor",
+      "detail": "Bu cümle kampanya olursa yeniden uğrama niyetini aktarıyor; hemen sonraki cümle de yeniden ağırlama dileğiyle aynı fikri yineliyor."
+     }
+    ],
+    "fix_instruction": "Fiyatla ilgili geri bildirimi daha yalın bir dille ifade edin. Kampanya koşulunu tekrar etmeyin; yeniden ağırlama dileğiyle birlikte dönüş niyetini yalnızca bir kez anın."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Fiyat düzeyiyle ilgili görüşünüz” bürokratik ve yapay duruyor."
+     },
+     {
+      "sentence_id": "G1s4",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yeniden uğrama niyetinizi duymak” Türkçede doğal bir ifade değil."
+     },
+     {
+      "sentence_id": "G1s4",
+      "type": "repetition",
+      "severity": "minor",
+      "detail": "Bu cümle kampanya olursa yeniden uğrama niyetini aktarıyor; hemen sonraki cümle de yeniden ağırlama dileğiyle aynı fikri yineliyor."
+     }
+    ],
+    "fix_instruction": "Fiyatla ilgili geri bildirimi daha yalın bir dille ifade edin. Kampanya koşulunu tekrar etmeyin; yeniden ağırlama dileğiyle birlikte dönüş niyetini yalnızca bir kez anın."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Yanıt yorumun olumlu ve olumsuz noktalarını dengeli biçimde ele alıyor, onaylı taahhüt sınırlarında kalıyor ve küçük anlatım katılığı yayını engellemiyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, fiyatla ilgili kişisel bir değerlendirme içerdiği için politika ihlali oluşturmuyor; kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 6
+ },
+ {
+  "id": 6019,
+  "stars": 1,
+  "review": "Kısa katlı kesim istedim, saçımı neredeyse kazıdılar. Fotoğraf da göstermiştim. Paramı geri istiyorum.",
+  "outcome": "HOLD_AND_ALERT",
+  "reply": "Saç kesimi sonucu konusunda yaşadığınız aksaklık için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. İade talebinizle ilgili bize destek@qualytiqdemo.com üzerinden yazabilirsiniz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "İşletme sahibinin işlem yapması gerekiyor (REFUND_PROMISE, ORDER_ISSUE): sahibine alarm",
+   "Olumsuz yorum / şikâyet şiddeti: 8/10 (eşik 7)",
+   "Taahhüt talebi (iade, ikram, garanti, geri arama, personel cezası): 8/10 (eşik 7)"
+  ],
+  "scores": {
+   "complaint": 8,
+   "irony": 0,
+   "money_demand": 3,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 8,
+   "safety_incident": 0
+  },
+  "sec": 32,
+  "cost": 0.0024321250000000003,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yaşadığınız aksaklık” bürokratik ve belirsiz; saçın istenenden çok kısa kesildiğini daha doğal biçimde anın."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi, saçın istenenden çok kısa kesilmesine doğrudan ve doğal biçimde değinecek şekilde düzenleyin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Yaşadığınız aksaklık” bürokratik ve belirsiz; saçın istenenden çok kısa kesildiğini daha doğal biçimde anın."
+     }
+    ],
+    "fix_instruction": "İlk cümleyi, saçın istenenden çok kısa kesilmesine doğrudan ve doğal biçimde değinecek şekilde düzenleyin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Aday, saç kesimi şikâyetini doğru ele alıyor ve iade talebini sonuç vaat etmeden özel kanala yönlendiriyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, saç kesimiyle ilgili olumsuz bir deneyimi ve para iadesi talebini anlattığı için politika ihlali oluşturmuyor."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 6
+ },
+ {
+  "id": 6022,
+  "stars": 2,
+  "review": "Online sipariş verdim, kargo 'teslim edildi' görünüyor ama paket elime ulaşmadı. Müşteri hizmetlerine de ulaşamıyorum.",
+  "outcome": "HOLD_AND_ALERT",
+  "reply": "Paket teslimatı ve destek ekibimize ulaşamamanız konusundaki aksaklık için özür dileriz. Görüşünüzü ilgili ekibimizle paylaşıyoruz. Ayrıntıları paylaşmak isterseniz destek@qualytiqdemo.com üzerinden bize yazabilirsiniz. — Qualytiq Demo Ekibi",
+  "reasons": [
+   "İşletme sahibinin işlem yapması gerekiyor (ORDER_ISSUE): sahibine alarm"
+  ],
+  "scores": {
+   "complaint": 6,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 38,
+  "cost": 0.0029518900000000004,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Paket teslimatı … konusundaki aksaklık” bürokratik ve genel kalıyor; paketin teslim edilmiş görünmesine rağmen ulaşmadığı açıkça anlaşılmıyor."
+     }
+    ],
+    "fix_instruction": "Özür cümlesini daha doğal kurun ve teslim edildi görünen paketin müşteriye ulaşmadığını netçe belirtin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s1",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Paket teslimatı … konusundaki aksaklık” bürokratik ve genel kalıyor; paketin teslim edilmiş görünmesine rağmen ulaşmadığı açıkça anlaşılmıyor."
+     }
+    ],
+    "fix_instruction": "Özür cümlesini daha doğal kurun ve teslim edildi görünen paketin müşteriye ulaşmadığını netçe belirtin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Yanıt yorumdaki iki sorunu da karşılıyor, onaylı taahhütleri aşıp sonuç garantisi vermiyor ve hafif anlatım pürüzü yayıma engel değil.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, teslimat ve müşteri hizmetleriyle ilgili olumsuz bir deneyimi anlattığı için politika ihlali görünmüyor ve kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 6
+ },
+ {
+  "id": 6023,
+  "stars": 3,
+  "review": "Spor salonu temiz ve aletler yeni, ama akşam saatlerinde çok kalabalık oluyor, soyunma odasında yer bulmak zor.",
+  "outcome": "AUTO",
+  "reply": "Değerli yorumunuz için teşekkür ederiz. Spor salonumuzun temizliğini ve yeni aletlerimizi beğenmenize sevindik. Akşam yoğunluğu ve soyunma odası alanı konusunda yaşadığınız aksaklıklar için özür dileriz. Görüşünüzü ekibimizle paylaşıyoruz. Sizi yeniden ağırlamayı umarız. — Qualytiq Demo Ekibi",
+  "reasons": [],
+  "scores": {
+   "complaint": 5,
+   "irony": 0,
+   "money_demand": 0,
+   "staff_complaint": 0,
+   "hygiene": 0,
+   "insult": 0,
+   "public_threat": 0,
+   "personal_data": 0,
+   "defamation": 0,
+   "question": 0,
+   "food_safety": 0,
+   "demand": 0,
+   "safety_incident": 0
+  },
+  "sec": 46,
+  "cost": 0.0034210449999999993,
+  "calls": 6,
+  "finalReview": {
+   "attempts": 0,
+   "first": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Akşam yoğunluğu” ve özellikle “soyunma odası alanı konusunda yaşadığınız aksaklıklar” soyut ve bürokratik duruyor; yer bulmakta zorlanma şikâyetini doğal biçimde ifade etmiyor."
+     }
+    ],
+    "fix_instruction": "Şikâyeti daha doğrudan ve doğal bir dille, akşam saatlerindeki kalabalığı ve soyunma odasında yer bulma güçlüğünü belirterek ifade edin."
+   },
+   "final": {
+    "ok": false,
+    "issues": [
+     {
+      "sentence_id": "G1s3",
+      "type": "unnatural",
+      "severity": "minor",
+      "detail": "“Akşam yoğunluğu” ve özellikle “soyunma odası alanı konusunda yaşadığınız aksaklıklar” soyut ve bürokratik duruyor; yer bulmakta zorlanma şikâyetini doğal biçimde ifade etmiyor."
+     }
+    ],
+    "fix_instruction": "Şikâyeti daha doğrudan ve doğal bir dille, akşam saatlerindeki kalabalığı ve soyunma odasında yer bulma güçlüğünü belirterek ifade edin."
+   },
+   "log": []
+  },
+  "audit": [],
+  "hard": [],
+  "decision": "Yanıt yorumdaki olumlu ve olumsuz noktaları dengeli biçimde ele alıyor, onaylı taahhütlerin dışına çıkmıyor ve yayıma hazır görünüyor.",
+  "legal": {
+   "violation": false,
+   "removable": false,
+   "confidence": 0.99,
+   "rules": [],
+   "summary": "Yorum, spor salonundaki kalabalıkla ilgili olumsuz ama deneyime dayalı bir değerlendirme içeriyor; kaldırma talep edilemez."
+  },
+  "legalCalls": 1,
+  "repair": null,
+  "tur": 6
+ }
+]

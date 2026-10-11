@@ -2,6 +2,14 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
+    { v: '1.0.89', date: '11 Ekim 2026', title: '5×5 gerçek test sonrası düzeltmeler', items: [
+      '"İade talebinizle ilgili bize … yazabilirsiniz" gibi talebi yalnızca anıp özel kanala yönlendiren cümle artık vaat sayılmaz; gereksiz onarım kalktı. Gerçek vaatler ("değerlendireceğiz", "iade yapılacak") yine yakalanır.',
+      'Tekrar kilidi birden çok şikâyet konusunda eşiği büyütür; "akşam yoğunluğu ve soyunma odası" gibi iki konuyu adıyla anmak artık yeniden anlatım sayılmaz.',
+      '"Teslim edildi görünüyor ama ulaşmadı" gibi teslim edilmeyen siparişler kodla yakalanıp sahibine gider.',
+      'Kaldırılabilir yorumda tehdit, sağlık ya da hukuki risk de varsa işletme ayrıca uyarılır ("dükkanınızı yıkarım" artık tehdit sayılır).',
+      'Dış etkenler (çevre gürültüsü, trafik, hava) için özür dilenmez; "çalışan iletişimi", "fiyat algısı", "… bilgilendirmesi" gibi resmi adlar yasak; somut aksilikte "üzüldük" özrün yerini tutmaz.',
+      'Yorumsuz düşük puana "puanınız için" değil "değerlendirmeniz için" teşekkür edilir.',
+    ] },
     { v: '1.0.88', date: '11 Ekim 2026', title: 'Güvenlik ve doğruluk düzeltmeleri', items: [
       'Zehirlenme, acile gitme, ambulans, alerjik şok gibi akut sağlık olayları ve şiddet tehditleri artık Analist kaçırsa bile kodla engellenir (hukuki işlemle aynı yöntem).',
       'Hazır yanıtlar ayrı listede tutulur: Yazar\'ın yanıtlarını bellekten itmez, "teşekkür ederiz" gibi temel ifadeleri yıpranmış saydırmaz.',
