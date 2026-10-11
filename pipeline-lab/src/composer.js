@@ -389,7 +389,7 @@
   // ===========================================================================
   // Kalıp çeşitliliği: her yanıtta açılış/paylaşım/davet/kapanış için son yanıtlarda kullanılmamış bir ifade önerilir
   const PHRASES = {
-    opening: ['Değerli yorumunuz için teşekkür ederiz.', 'Zaman ayırıp yazdığınız için çok teşekkür ederiz.', 'Bizi tercih ettiğiniz ve düşüncelerinizi paylaştığınız için teşekkür ederiz.', 'Güzel sözleriniz için içtenlikle teşekkür ederiz.', 'Paylaştığınız düşünceler için teşekkürler.', '(teşekkür cümlesi yazma; doğrudan övgüyle başla)'],
+    opening: ['Değerli yorumunuz için teşekkür ederiz.', 'Zaman ayırıp yazdığınız için çok teşekkür ederiz.', 'Bizi tercih ettiğiniz ve düşüncelerinizi paylaştığınız için teşekkür ederiz.', 'Güzel sözleriniz için içtenlikle teşekkür ederiz.', 'Paylaştığınız düşünceler için teşekkürler.', 'Yorumunuz ve güzel sözleriniz için çok teşekkürler.'],
     praise: ['…beğenmenize çok sevindik', '…beğenmeniz bizi çok mutlu etti', '…keyif almanıza sevindik', '…hoşunuza gitmesi bizi sevindirdi', '…memnun kalmanız bizim için çok güzel'],
     share: ['Görüşünüzü ekibimizle paylaşıyoruz.', 'Bu notunuzu ilgili ekibimize iletiyoruz.', 'Önerinizi ekip arkadaşlarımızla paylaşıyoruz.', 'Yorumunuzu ekibimize aktarıyoruz.'],
     invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Ayrıntıları paylaşmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.'],
