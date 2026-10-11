@@ -609,7 +609,7 @@
     const owner = [];
     if ((d.money_demand || 0) > 7) { add('FINANCIAL_DISPUTE', 'MANAGER'); owner.push('FINANCIAL_DISPUTE'); }
     if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
-    if ((a.complaints || []).some((c) => c.category === 'order_error' && c.severity !== 'low') && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    if ((a.complaints || []).some((c) => (c.category === 'order_error' && c.severity !== 'low') || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
   }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
@@ -618,6 +618,7 @@
   const BOOSTS = [
     [/ters cevap|bağır|tehdit|azarla|bizim (hatamız|üzerimize)|üzerimize yık|beğenmediyseniz|yapacak bir şey yok|kaba(ydı| davran)/i, 'staff_complaint', 8],
     [/gerekli yerlere|cimer|tüketici hakem|şikayette bulunaca|şikâyette bulunaca/i, 'public_threat', 8],
+    [/kabul edilemez|rezalet|berbat|skandal|felaket|utanç verici/i, 'complaint', 8],
     [/güvende hissetme|bir daha (asla )?gel(mem|meyece|mek istemiyoru)|son olacak|bir daha denemeyiz|(bir|1) yıldız ver(dim|iyorum)|(iki|2) yıldız bile fazla/i, 'complaint', 8],
     [/beklediğimden (çok )?(daha )?yüksek|kampanya (bit|geçerli değil)|kampanya.*(kasada (öğren|söyle)|sadece belirli|geçerli olmadığını|bittiğini)/i, 'money_demand', 8],
     // İptal/satış/sözleşme/ücret koşulu itirazı → insan onayı (v28)
