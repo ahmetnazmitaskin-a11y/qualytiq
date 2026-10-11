@@ -458,6 +458,7 @@
     praise: ['…beğenmenize çok sevindik', '…beğenmeniz bizi çok mutlu etti', '…keyif almanıza sevindik', '…hoşunuza gitmesi bizi sevindirdi', '…memnun kalmanız bizim için çok güzel', '…sizi memnun etmesi ekibimizi çok mutlu etti', '…beğendiğinizi duymak bizi sevindirdi'],
     share: ['Görüşünüzü ekibimizle paylaşıyoruz.', 'Bu notunuzu ilgili ekibimize iletiyoruz.', 'Önerinizi ekip arkadaşlarımızla paylaşıyoruz.', 'Yorumunuzu ekibimize aktarıyoruz.', 'Değerlendirmenizi ekibimizle konuşuyoruz.', 'Yazdıklarınızı ilgili arkadaşlarımıza iletiyoruz.'],
     invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Yaşadıklarınızı ayrıntılı anlatmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.', 'Sizi dinlemek isteriz; [[CHANNEL]] adresinden bize ulaşabilirsiniz.', 'Uygun olduğunuzda [[CHANNEL]] üzerinden bize yazmanızdan memnuniyet duyarız.', 'Bu konuyu konuşmak için [[CHANNEL]] adresinden bize ulaşmanızı rica ederiz.', '[[CHANNEL]] üzerinden yazarsanız sizi dinlemekten memnuniyet duyarız.'],
+    empathy: ['Böyle bir deneyim yaşamanızı hiç istemezdik.', 'Bu durumun gününüzü olumsuz etkilediğini düşünmek bizi üzüyor.', 'Böyle bir deneyim yaşamanız bizi de üzdü.', 'Size daha iyi bir deneyim yaşatmak isterdik.', 'Sizin için özel olan bir anda bunu yaşamanız bizi de üzdü.'],
     closing: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuz yine düşerse sizi görmekten mutluluk duyarız.', 'Bir sonraki ziyaretinizde görüşmek dileğiyle.', 'Sizi tekrar aramızda görmek isteriz.', 'Tekrar bekleriz.', 'Sizi yeniden görmeyi dileriz.', 'Kapımız size her zaman açık.', 'En kısa zamanda yeniden görüşmek dileğiyle.'],
   };
   const keyOf = (p) => norm(p.replace(/\(.*\)|…|\[\[CHANNEL\]\]/g, ' ')).split(' ').slice(0, 3).join(' ');
@@ -720,7 +721,9 @@
     if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
     // Ürün kalitesi yalnızca kusur/yanlışlık varsa sahibine gider (kırık, bozuk, eksik, yanlış ürün); lezzet ve sıcaklık şikâyeti gitmez
     const defect = QPL.ftest(DEFECT, a._text || '');
-    if ((a.complaints || []).some((c) => (['order_error', 'treatment_outcome'].includes(c.category) && c.severity !== 'low') || (c.category === 'product_quality' && c.severity !== 'low' && defect) || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    // Sipariş hatası yalnızca yanlış/eksik/gelmeyen siparişte sahibine gider; "siparişimizi almadılar" bekleme şikâyetidir
+    const wrongOrder = QPL.ftest(/(yanlış|eksik|farklı|başka (bir )?(ürün|yemek|şey)|karıştır|unutul|gelmedi|ulaşmadı|teslim edilmedi)/i, a._text || '');
+    if ((a.complaints || []).some((c) => ((c.category === 'order_error' && wrongOrder) || c.category === 'treatment_outcome') && c.severity !== 'low' || (c.category === 'product_quality' && c.severity !== 'low' && defect) || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     // Kusur açıkça yazılmışsa (yanık izi, kırık, bozuk, yanlış ürün) 1–2★'da Analist'in kategorisinden bağımsız olarak sahibine gider
     else if (defect && (stars || 5) <= 2) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
