@@ -215,28 +215,42 @@
   // ---------------------------------------------------------------------------
   // Akış şeması — Kompozisyon Motoru belgesindeki çizimin aynısı, canlı durumlu
   // ---------------------------------------------------------------------------
-  // Akış: soldan sağa beş aşama; aynı anda çalışan adımlar yan yana, döngüler küçük etiketle
+  // Akış şeması: ana hat ortada yukarıdan aşağı; erken çıkışlar ve döngüler sağda, hiçbir ok kesişmez
   const NODES = [
-    { id: 'analyst', name: 'Analist', sub: 'yorumu anlar, riskleri puanlar', role: 'analyst' },
-    { id: 'legal', name: 'Yasal Denetçi', sub: 'platform politikasını kontrol eder', role: 'legal' },
-    { id: 'brief', name: 'Brif', sub: 'ne söyleneceğine kod karar verir' },
-    { id: 'writer', name: 'Yazar', sub: 'yanıtı yazar', role: 'writer' },
-    { id: 'locks', name: 'Kilitler', sub: 'vaat, tekrar, kalıp kontrolü' },
-    { id: 'repair', name: 'Onarım', sub: 'gerekirse bir kez', role: 'writer', loop: true },
-    { id: 'auditor', name: 'Kör Denetçi', sub: 'yalnızca cümleleri okur', role: 'auditor' },
-    { id: 'decider', name: 'Karar Verici', sub: 'puanlar ve karar önerir', role: 'decider' },
-    { id: 'select', name: 'Seçim', sub: 'en iyi temiz yanıt' },
-    { id: 'review', name: 'Son Kontrol', sub: 'ciddi sorunda en fazla 2 kez yeniden yazdırır', role: 'reviewer', loop: true },
-    { id: 'memory', name: 'Bellek', sub: 'yanıtlar birbirine benzemesin' },
+    { id: 'analyst', x: 64, y: 88, w: 192, h: 64, tone: 'ai', name: '1a · Analist (Luna 6)', body: ['yorumu anlar, riski puanlar'], role: 'analyst' },
+    { id: 'legal', x: 272, y: 88, w: 192, h: 64, tone: 'ai', name: '1b · Yasal Denetçi', body: ['platform politikasına bakar'], role: 'legal' },
+    { id: 'removal', x: 560, y: 92, w: 200, h: 56, tone: 'removal', name: 'Kaldırma talebi', body: ['yanıt yazılmaz'] },
+    { id: 'blocked', x: 560, y: 176, w: 200, h: 56, tone: 'dark', name: 'Engellenir (BLOCKED)', body: ['yanıt yok, uyarı gider'] },
+    { id: 'brief', x: 64, y: 192, w: 400, h: 56, tone: 'code', name: '2 · Brif Motoru (kod)', body: ['iskelet, izinli sözler, yasaklı ve yıpranmış ifadeler'] },
+    { id: 'writer', x: 64, y: 280, w: 400, h: 56, tone: 'ai', name: '3 · Yazar (Luna 6)', body: ['yanıt adaylarını yazar'], role: 'writer' },
+    { id: 'locks', x: 64, y: 368, w: 400, h: 56, tone: 'code', name: '4 · Kod kilitleri', body: ['vaat, tekrar, kalıp, soru, özür kontrolü'] },
+    { id: 'repair', x: 560, y: 368, w: 200, h: 56, tone: 'ai', name: 'Onarım (Luna 6)', body: ['ihlalli cümleler, bir kez'], role: 'writer' },
+    { id: 'auditor', x: 64, y: 456, w: 192, h: 64, tone: 'ai', name: '5a · Kör Denetçi', body: ['yalnızca cümleleri okur'], role: 'auditor' },
+    { id: 'decider', x: 272, y: 456, w: 192, h: 64, tone: 'ai', name: '5b · Karar Verici', body: ['puanlar, karar önerir'], role: 'decider' },
+    { id: 'select', x: 64, y: 552, w: 400, h: 56, tone: 'code', name: '6 · Seçim (kod)', body: ['en iyi temiz aday; karar kesin kurallarla birleşir'] },
+    { id: 'review', x: 64, y: 640, w: 400, h: 56, tone: 'ai', name: '7 · Son Kontrol (Luna 6)', body: ['ciddi sorunda yanıtı yeniden yazdırır'], role: 'reviewer' },
+    { id: 'auto', x: 64, y: 744, w: 124, h: 56, tone: 'good', name: 'Otomatik yayın', body: ['onay gerekmez'] },
+    { id: 'draft', x: 202, y: 744, w: 124, h: 56, tone: 'warn', name: 'Onay bekler', body: ['işletme onaylar'] },
+    { id: 'hold', x: 340, y: 744, w: 124, h: 56, tone: 'bad', name: 'Beklet ve uyar', body: ['sahibine alarm'] },
+    { id: 'memory', x: 64, y: 840, w: 400, h: 56, tone: 'code', name: 'Bellek (kod)', body: ['yanıtlar ve iskeletler; sonraki yanıtlar farklı olsun'] },
   ];
-  const STAGES = [
-    { title: '1 · Okuma', note: 'aynı anda', ids: ['analyst', 'legal'], exit: 'İhlal → kaldırma talebi · kesin risk → engel' },
-    { title: '2 · Plan', ids: ['brief'] },
-    { title: '3 · Yazım', ids: ['writer', 'locks', 'repair'] },
-    { title: '4 · Denetim', note: 'aynı anda', ids: ['auditor', 'decider'] },
-    { title: '5 · Son okuma', ids: ['select', 'review'] },
+  const OUTCOME_NODE = { auto: 'AUTO', draft: 'DRAFT_ONLY', hold: 'HOLD_AND_ALERT', removal: 'REMOVAL_REQUEST', blocked: 'BLOCKED' };
+  const EDGES = [
+    ['M160 152V172H264V192', 'analyst', 'brief'], ['M368 152V172H264V192', 'legal', 'brief'],
+    ['M464 120H560', 'legal', 'removal'], ['M368 172H512V204H560', 'analyst', 'blocked'],
+    ['M264 248V280', 'brief', 'writer'], ['M264 336V368', 'writer', 'locks'],
+    ['M464 386H560', 'locks', 'repair'], ['M560 406H464', 'repair', 'locks'],
+    ['M160 424V456', 'locks', 'auditor'], ['M368 424V456', 'locks', 'decider'],
+    ['M160 520V552', 'auditor', 'select'], ['M368 520V552', 'decider', 'select'],
+    ['M264 608V640', 'select', 'review'], ['M464 660H496V680H464', 'review', 'review'],
+    ['M264 696V720H126V744', 'review', 'auto'], ['M264 696V744', 'review', 'draft'], ['M264 696V720H402V744', 'review', 'hold'],
+    ['M126 800V820H264V840', 'auto', 'memory'], ['M264 800V840', 'draft', 'memory'], ['M402 800V820H264V840', 'hold', 'memory'],
+    ['M64 868H36V220H64', 'memory', 'brief'],
   ];
-  const OUTCOMES = [['AUTO', 'Otomatik yayın'], ['DRAFT_ONLY', 'Onay bekler'], ['HOLD_AND_ALERT', 'Beklet ve uyar'], ['REMOVAL_REQUEST', 'Kaldırma talebi'], ['BLOCKED', 'Yanıt yok']];
+  const EDGE_LABELS = [
+    [264, 80, 'middle', 'aynı anda'], [512, 112, 'middle', 'ihlal'], [520, 166, 'start', 'kesin risk'],
+    [512, 378, 'middle', 'ihlal varsa'], [512, 424, 'middle', 'yeniden kilit'], [504, 674, 'start', 'en fazla 2 kez yeniden yazım'],
+  ];
   const NODE_DESC = {
     analyst: 'Yorumu yapılandırılmış olgulara çevirir: şikâyetler, müşterinin kendi kelimeleri ve kökleri, nötr adlar, çapalar, talepler ve dokuz risk. Yanıt yazmaz.',
     brief: 'Kod; işletmenin son genomlarına en uzak üç iskeleti seçer, Söz Defteri\'ni, yankı bütçesini, yıpranmış ifadeleri ve son açılışları Yazım Brifi\'ne koyar.',
@@ -251,46 +265,68 @@
     auto: 'Yanıt insan onayı olmadan yayınlanır.',
     draft: 'Yanıt taslak olarak işletmeye gider; onaydan sonra yayınlanır.',
     blocked: 'Kesin riskte yazar hiç çağrılmaz; işletmeye yalnızca uyarı gider.',
+    hold: 'Yanıt hazırlanır ama yayınlanmaz; işletme sahibine alarm gider. Kritik riskte yalnızca kısa bir alındı yanıtı, iade, ücret itirazı, yanlış ürün gibi sahibinin işlem yapması gereken durumlarda tam yanıt hazırlanır.',
+    removal: 'Yasal Denetçi yorumun platform politikasını açıkça ihlal ettiğini bulursa yanıt yazılmaz; işletmeye “Kaldırma talep edilebilir” denir.',
     memory: 'Seçilen yanıt ve genomu belleğe yazılır; sonraki yanıtların iskeleti ve yasaklı ifadeleri buradan hesaplanır.',
   };
 
   function nodeState(id) {
     if (!S.ctx) return 'idle';
+    if (OUTCOME_NODE[id]) return S.ctx.outcome ? (S.ctx.outcome === OUTCOME_NODE[id] ? 'done' : 'skipped') : 'pending';
     return S.ctx.nodes[id] ? S.ctx.nodes[id].status : 'idle';
   }
 
+  function nodeName(n) {
+    if (!n.role) return n.name;
+    return n.name.replace('(Luna 6)', '(' + modelName(effSettings().roles[n.role].model) + ')');
+  }
 
   function diagram() {
+    const st = (id) => nodeState(id);
+    const reached = (id) => ['done', 'running', 'error'].includes(st(id));
+    const active = (from, to) => {
+      if (!S.ctx) return false;
+      if (from === 'memory') return reached('brief') && S.memory.replies.length > 0;
+      if (from === 'review' && to !== 'review') return reached(to) && (reached('review') || reached('select'));
+      if (from === 'review') return (S.ctx.finalReview && S.ctx.finalReview.attempts) > 0;
+      return reached(from) && reached(to);
+    };
+    const edge = (d, from, to) => s('path', { d, class: 'dg-edge' + (active(from, to) ? ' on' : ''), 'marker-end': active(from, to) ? 'url(#dg-arrow-on)' : 'url(#dg-arrow)' });
     const meta = (id) => {
       const n = S.ctx && S.ctx.nodes[id];
+      if (OUTCOME_NODE[id]) return st(id) === 'done' ? '✓' : '';
       if (!n) return '';
       if (n.status === 'running') return 'çalışıyor…';
       if (n.status === 'error') return 'hata';
-      if (n.status === 'skipped') return 'atlandı';
       if (n.status !== 'done') return '';
-      return n.calls.length ? `${usd(n.cost)} · ${dur(n.ms)}` : 'tamam';
+      return n.calls.length ? `${usd(n.cost)} · ${dur(n.ms)}` : '✓';
     };
-    const card = (id) => {
-      const n = NODES.find((x) => x.id === id);
-      const state = nodeState(id);
-      return h('button', { class: `fl-node ${n.role ? 'ai' : 'code'} st-${state}${n.loop ? ' loop' : ''}${S.sel === id ? ' sel' : ''}`, onclick: () => { S.sel = S.sel === id ? null : id; S.tab = 'summary'; render(); } },
-        h('div', { class: 'fl-top' }, h('span', { class: 'fl-name' }, (n.loop ? '↻ ' : '') + n.name), h('span', { class: 'fl-kind' }, n.role ? modelName(effSettings().roles[n.role].model).replace('GPT-6 ', '') : 'kod')),
-        h('div', { class: 'fl-sub' }, n.sub),
-        meta(id) ? h('div', { class: 'fl-meta' }, meta(id)) : null);
+    const box = (n) => {
+      const m = meta(n.id);
+      const cls = `dg-node tone-${n.tone} st-${st(n.id)}${S.sel === n.id ? ' sel' : ''}`;
+      return s('g', { class: cls, onclick: () => { S.sel = S.sel === n.id ? null : n.id; S.tab = 'summary'; render(); } },
+        s('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, class: 'dg-box' }),
+        s('text', { x: n.x + 14, y: n.y + 23, class: 'dg-name' }, nodeName(n)),
+        n.body.map((line, i) => s('text', { x: n.x + 14, y: n.y + 40 + 15 * i, class: 'dg-body' }, line)),
+        m && (n.w >= 300 || m.length <= 2) ? s('text', { x: n.x + n.w - 12, y: n.y + 23, class: 'dg-meta', 'text-anchor': 'end' }, m) : null,
+        m && n.w < 300 && m.length > 2 ? s('text', { x: n.x + 14, y: n.y + n.h - 9, class: 'dg-meta' }, m) : null);
     };
-    const out = S.ctx && S.ctx.outcome;
-    return h('div', { class: 'fl' + (S.ctx ? ' has-run' : '') },
-      h('div', { class: 'fl-legend' }, h('span', { class: 'fl-dot ai' }), 'Model', h('span', { class: 'fl-dot code' }, ''), 'Kod', h('span', { class: 'fl-hint' }, 'Bir adıma tıklayarak istemi ve yanıtı görün')),
-      h('div', { class: 'fl-stages' }, STAGES.map((st, i) => [
-        i ? h('div', { class: 'fl-arrow' }, '→') : null,
-        h('div', { class: 'fl-stage' },
-          h('div', { class: 'fl-title' }, st.title, st.note ? h('span', null, st.note) : null),
-          st.ids.map(card),
-          st.exit ? h('div', { class: 'fl-exit' }, st.exit) : null)])),
-      h('div', { class: 'fl-out' },
-        h('span', { class: 'fl-out-label' }, 'Sonuç'),
-        OUTCOMES.map(([k, l]) => h('span', { class: 'fl-pill o-' + k + (out === k ? ' on' : '') }, h('span', { class: 'dot' }), l)),
-        h('span', { class: 'fl-mem' }, card('memory'))));
+    const svg = s('svg', { viewBox: '0 0 780 912', class: 'dg', role: 'img', 'aria-label': 'Yanıt akışı' },
+      s('defs', null,
+        s('marker', { id: 'dg-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', class: 'dg-head' })),
+        s('marker', { id: 'dg-arrow-on', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', class: 'dg-head on' }))),
+      s('text', { x: 64, y: 30, class: 'dg-title' }, 'Yanıt, kilitlerden ve denetimden geçmeden yayına çıkamaz'),
+      s('g', null,
+        s('rect', { x: 64, y: 44, width: 14, height: 14, rx: 3, class: 'dg-legend tone-ai' }),
+        s('text', { x: 86, y: 55, class: 'dg-small' }, 'Model çağrısı'),
+        s('rect', { x: 200, y: 44, width: 14, height: 14, rx: 3, class: 'dg-legend tone-code' }),
+        s('text', { x: 222, y: 55, class: 'dg-small' }, 'Kod, deterministik'),
+        s('text', { x: 560, y: 55, class: 'dg-small' }, 'Erken çıkışlar ve döngüler')),
+      s('g', null, EDGES.map(([d, a, b]) => edge(d, a, b))),
+      NODES.map(box),
+      EDGE_LABELS.map(([x, y, anchor, t]) => s('text', { x, y, 'text-anchor': anchor, class: 'dg-small' }, t)),
+      s('text', { x: 30, y: 544, class: 'dg-small', 'text-anchor': 'middle', transform: 'rotate(-90 30 544)' }, 'bellek: yanıtlar birbirine benzemesin'));
+    return h('div', { class: 'dg-wrap' + (S.ctx ? ' has-run' : '') }, svg);
   }
 
   // ---------------------------------------------------------------------------
@@ -306,7 +342,7 @@
     return h('div', null,
       pageHead(profileLabel(curProfile()), ((S.settings.profiles || {})[curProfile()] || {}).desc + ' Aynı yorumu tekrar çalıştırdığınızda bellek sayesinde farklı bir yanıt çıkar.', S.running ? stop : run),
       group(null, [stackRow('Yorum', ta), row('Puan', stars), row('Örnek yorum', sample)]),
-      h('div', { class: 'group' }, h('div', { class: 'gh' }, 'Akış'), h('div', { class: 'gb' }, diagram())),
+      h('div', { class: 'group' }, h('div', { class: 'gh' }, 'Akış'), h('div', { class: 'gb' }, diagram()), h('div', { class: 'gf' }, 'Bir kutuya tıklayarak istemi, yanıtı ve raporu görün.')),
       S.sel ? nodeDetail(S.sel) : null,
       resultView());
   }
@@ -332,7 +368,7 @@
       body = h('div', null,
         group(null, [
           row('Ne yapar', null, NODE_DESC[id]),
-          row('Durum', h('span', { class: 'muted' }, st ? { pending: 'Bekliyor', running: 'Çalışıyor', done: 'Tamam', skipped: 'Bu yorumda çalışmadı', error: 'Hata' }[st.status] : 'Henüz çalışmadı')),
+          row('Durum', h('span', { class: 'muted' }, OUTCOME_NODE[id] && S.ctx ? (nodeState(id) === 'done' ? 'Bu yorumun sonucu' : 'Bu yorumda değil') : st ? { pending: 'Bekliyor', running: 'Çalışıyor', done: 'Tamam', skipped: 'Bu yorumda çalışmadı', error: 'Hata' }[st.status] : 'Henüz çalışmadı')),
           n.role ? row('Model', h('span', { class: 'muted' }, `${modelName(S.settings.roles[n.role].model)} · düşünme: ${S.settings.roles[n.role].effort}`)) : null,
           calls.length ? row('Token', h('span', { class: 'muted' }, calls.map((c) => `${num(c.usage.input)} girdi · ${num(c.usage.cached)} önbellek · ${num(c.usage.output)} çıktı (${num(c.usage.reasoning)} düşünme)`).join(' / '))) : null,
           calls.length ? row('Maliyet ve süre', h('span', { class: 'muted' }, `${usd(st.cost, 5)} · ${dur(st.ms)}`)) : null,
