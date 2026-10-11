@@ -195,7 +195,7 @@
     const sidebar = h('nav', { class: 'sidebar' },
       h('div', { class: 'app' }, 'Pipeline Lab'),
       NAV.map(([sec, items]) => [h('div', { class: 'sec' }, sec), items.map(([id, l]) => h('button', { class: 'item' + (S.view === id ? ' on' : ''), onclick: () => goView(id) }, l))]),
-      h('div', { class: 'bottom' }, S.settings.api.demoMode ? 'Demo modu' : providerName() + ' bağlı', h('br'), 'Bellekte ' + S.memory.replies.length + ' yanıt', h('br'), 'Harcanan: ' + usd(spent), h('br'),
+      h('div', { class: 'bottom' }, window.qplNative && window.qplNative.version ? h('span', null, 'Sürüm ' + window.qplNative.version, h('br')) : null, S.settings.api.demoMode ? 'Demo modu' : providerName() + ' bağlı', h('br'), 'Bellekte ' + S.memory.replies.length + ' yanıt', h('br'), 'Harcanan: ' + usd(spent), h('br'),
         h('button', { class: 'btn link', style: { padding: '2px 0' }, onclick: logout }, S.settings.api.demoMode ? 'Anahtar gir' : 'Çıkış yap')));
     const views = { 'test-hybrid': viewTest, 'test-luna': viewTest, bulk: viewBulk, lab: viewLab, memory: viewMemory, business: viewBusiness, prompts: viewPrompts, advanced: viewAdvanced, history: viewHistory };
     const content = h('main', { class: 'content' }, h('div', { class: 'page' }, (views[S.view] || viewTest)()));

@@ -18,6 +18,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      additionalArguments: ['--qpl-version=' + app.getVersion()],
     },
   });
   win.removeMenu();

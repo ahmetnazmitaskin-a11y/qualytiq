@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      # Her derleme yeni sürüm numarası alır: 1.0.<derleme no>; dosya adında ve uygulamada görünür
+      - run: npm version --no-git-tag-version --allow-same-version "1.0.${{ github.run_number }}"
       - run: npx electron-builder --win nsis --x64 --publish never
       # Actions depolama kotasına takılmamak için kurulum dosyası sabit bir sürüm sayfasına (Release) yüklenir;
       # her derlemede eski dosya değiştirilir, bağlantı aynı kalır.
@@ -33,6 +35,10 @@ jobs:
         run: |
           TAG=pipeline-lab-latest
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Pipeline Lab (son derleme)" --notes "Her derlemede güncellenir." --target "$GITHUB_SHA" --prerelease
-          gh release upload "$TAG" dist/*.exe --clobber
-          gh release edit "$TAG" --notes "Son derleme: $GITHUB_SHA ($(date -u +%Y-%m-%dT%H:%MZ))"
+          VER=$(node -p "require('./package.json').version")
+          # Eski sürüm dosyaları silinir; sürümlü dosya ve hep aynı adlı kopya yüklenir
+          for a in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do gh release delete-asset "$TAG" "$a" --yes; done
+          cp dist/*Setup*.exe "Qualytiq-Pipeline-Lab-Setup.exe"
+          gh release upload "$TAG" dist/*Setup*.exe "Qualytiq-Pipeline-Lab-Setup.exe" --clobber
+          gh release edit "$TAG" --title "Pipeline Lab $VER" --notes "Sürüm $VER · $GITHUB_SHA ($(date -u +%Y-%m-%dT%H:%MZ))"
 
