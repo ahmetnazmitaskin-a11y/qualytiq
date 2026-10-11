@@ -7,6 +7,9 @@ on:
       - 'pipeline-lab/**'
       - '.github/workflows/pipeline-lab-windows.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -21,7 +24,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx electron-builder --win nsis --x64 --publish never
-      - uses: actions/upload-artifact@v4
-        with:
-          name: QualytiqPipelineLab-windows
-          path: pipeline-lab/dist/*.exe
+      # Actions depolama kotasına takılmamak için kurulum dosyası sabit bir sürüm sayfasına (Release) yüklenir;
+      # her derlemede eski dosya değiştirilir, bağlantı aynı kalır.
+      - name: Publish to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=pipeline-lab-latest
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Pipeline Lab (son derleme)" --notes "Her derlemede güncellenir." --target "$GITHUB_SHA" --prerelease
+          gh release upload "$TAG" dist/*.exe --clobber
+          gh release edit "$TAG" --notes "Son derleme: $GITHUB_SHA ($(date -u +%Y-%m-%dT%H:%MZ))"
+
