@@ -128,7 +128,7 @@ select { padding-right: 24px; }
 .outcome .dot { width: 11px; height: 11px; }
 .o-AUTO .dot { background: var(--green); }
 .o-DRAFT_ONLY .dot { background: var(--orange); }
-.o-BLOCKED .dot { background: var(--red); }
+.o-BLOCKED .dot { background: #3a3a3c; }
 .o-HOLD_AND_ALERT .dot { background: var(--red); box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.25); }
 .o-REMOVAL_REQUEST .dot { background: #8e44ad; }
 .o-NO_ACTION .dot { background: var(--gray); }
@@ -181,3 +181,41 @@ table.list input, table.list select { width: 100%; }
 .lab-run { border-top: 0.5px solid var(--sep); padding-top: 8px; display: grid; gap: 6px; border-left: 3px solid transparent; padding-left: 8px; margin-left: -8px; }
 .lab-run.v-up { border-left-color: #34c759; }
 .lab-run.v-down { border-left-color: #ff3b30; }
+
+/* Akış (sade, soldan sağa beş aşama) */
+.fl { padding: 14px 14px 12px; display: grid; gap: 14px; }
+.fl-legend { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--label2); }
+.fl-legend .fl-hint { margin-left: auto; }
+.fl-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 8px; }
+.fl-dot:first-child { margin-left: 0; }
+.fl-dot.ai { background: rgba(0,122,255,.14); box-shadow: inset 0 0 0 1px var(--blue); }
+.fl-dot.code { background: var(--surface); box-shadow: inset 0 0 0 1px var(--label3); }
+.fl-stages { display: flex; align-items: stretch; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.fl-stage { flex: 1 1 0; min-width: 150px; display: flex; flex-direction: column; gap: 6px; }
+.fl-title { font-size: 11px; font-weight: 600; color: var(--label2); text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; gap: 6px; }
+.fl-title span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--label3); }
+.fl-arrow { align-self: center; color: var(--label3); font-size: 15px; padding-top: 14px; }
+.fl-node { text-align: left; border: 0; border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--sep); transition: box-shadow .15s, opacity .2s; }
+.fl-node.ai { background: rgba(0,122,255,.06); box-shadow: inset 0 0 0 1px rgba(0,122,255,.35); }
+.fl-node.loop { padding: 6px 10px; background: transparent; box-shadow: inset 0 0 0 1px var(--sep); border-style: dashed; }
+.fl-node:hover { box-shadow: inset 0 0 0 1.5px var(--label2); }
+.fl-node.sel { box-shadow: inset 0 0 0 2px var(--label); }
+.fl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.fl-name { font-weight: 600; font-size: 12.5px; }
+.fl-kind { font-size: 10.5px; color: var(--label2); white-space: nowrap; }
+.fl-sub { font-size: 11px; color: var(--label2); line-height: 1.35; }
+.fl-meta { font-size: 10.5px; color: var(--label); font-variant-numeric: tabular-nums; }
+.fl-exit { font-size: 10.5px; color: var(--label2); border-left: 2px solid var(--label3); padding-left: 6px; }
+.has-run .fl-node.st-pending, .has-run .fl-node.st-skipped, .has-run .fl-node.st-idle { opacity: .4; }
+.fl-node.st-running { box-shadow: inset 0 0 0 2px var(--blue); animation: pulse 1s ease-in-out infinite; }
+.fl-node.st-done .fl-meta::before { content: '✓ '; color: var(--green); }
+.fl-node.st-error { box-shadow: inset 0 0 0 2px var(--red); }
+.fl-out { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-top: 0.5px solid var(--sep); padding-top: 12px; }
+.fl-out-label { font-size: 11px; font-weight: 600; color: var(--label2); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+.fl-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--fill2); color: var(--label2); }
+.fl-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+.has-run .fl-pill:not(.on) { opacity: .45; }
+.fl-pill.on { background: var(--surface); color: var(--label); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--label); }
+.fl-mem { margin-left: auto; }
+.fl-mem .fl-node { padding: 4px 10px; }
+.fl-mem .fl-sub { display: none; }
