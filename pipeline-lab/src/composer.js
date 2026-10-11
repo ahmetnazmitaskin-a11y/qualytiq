@@ -153,7 +153,8 @@
     } else {
       order = { ack_apology: ['praise_return'], apology_ack: ['thanks'], ack_teamnote: ['praise_return', 'ledger:L1'], ack_only: ['thanks'] }[g.middle];
     }
-    if ((a.questions || []).length) order = order.concat('answer');
+    // Soru: bilgi bankasında bilgi varsa cevapla; yoksa soruyu kısa adıyla anıp özel kanaldan bilgi vermeyi öner
+    if ((a.questions || []).length) order = order.concat((biz.kb || []).length ? 'answer' : 'answer:[[CHANNEL]] üzerinden bilgi vermeyi öner (soruyu kısa adıyla an, cevap uydurma)');
     let closing = { invite: complaint ? (L2 ? 'ledger:L2' : null) : (biz.ledger.L5 && biz.ledger.L5.enabled ? 'hope' : null), hope: 'hope', last_content: null }[g.closing];
     if (complaint && L2 && closing !== 'ledger:L2') order = order.concat('ledger:L2');
     return { id: g.id, opening: OPEN[g.opening], order, closing, sentences: g.sentences, voice: g.voice, apology_style: g.apology_style, rhythm: g.rhythm, code: g };
@@ -256,7 +257,7 @@
       const words = text.replace(/\[\[channel\]\]/g, ' ').match(/[\p{L}\d]+/gu) || [];
       const echoed = words.filter((w) => !labelWords.has(w) && !labelStems.some((st) => w.startsWith(st)) && !safe.some((d) => w.startsWith(d)) && roots.some((r) => (/\d/.test(r) ? w === r : w.startsWith(r))));
       if (echoed.length) v.push({ id: s.id, lock: 'Yankı', rule: 'E1–E3 müşterinin kelimesi tekrarlandı', hits: [...new Set(echoed)] });
-      if (words.some((w) => /\d/.test(w)) && !(s.kb_ids || []).length) v.push({ id: s.id, lock: 'Yankı', rule: 'E2 sayı kullanıldı' });
+      if (words.some((w) => /^\d+([.,]\d+)?$/.test(w)) && !(s.kb_ids || []).length) v.push({ id: s.id, lock: 'Yankı', rule: 'E2 sayı kullanıldı' });
       const neg = (text.match(NEGATIVE) || []).length;
       if (neg && !s.acts.includes('acknowledge')) v.push({ id: s.id, lock: 'Yankı', rule: 'E6 sorun cümlesi dışında olumsuz kelime' });
       if (s.acts.includes('acknowledge')) acknowledge++;
@@ -368,7 +369,8 @@
     }
     cur.sentences = keep;
     let rep = run(cur);
-    const essential = (s) => complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'));
+    // Şikâyette konu ve kanal daveti, soruda kanaldan bilgi önerisi silinmez
+    const essential = (s) => (complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'))) || ((a.questions || []).length && s.text.includes('[[CHANNEL]]'));
     // P1 cümlesi silinmez (övgü kaybolur); onarımla yeniden yazılır
     const badIds = rep.violations.some((x) => /^(P1|S1)/.test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
