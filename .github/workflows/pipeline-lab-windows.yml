@@ -26,8 +26,10 @@ jobs:
       # Her derleme yeni sürüm numarası alır: 1.0.<derleme no>; dosya adında ve uygulamada görünür
       - run: npm version --no-git-tag-version --allow-same-version "1.0.${{ github.run_number }}"
       # Güncelleme geçmişindeki en yeni kayıt (v: 'auto') derlemenin sürüm numarasını alır
-      - run: sed -i "s/v: 'auto'/v: '1.0.${{ github.run_number }}'/" src/changelog.js
+      - name: Stamp changelog version
         shell: bash
+        run: |
+          sed -i "s/v: 'auto'/v: '1.0.${{ github.run_number }}'/" src/changelog.js
       - run: npx electron-builder --win nsis --x64 --publish never
       # Actions depolama kotasına takılmamak için kurulum dosyası sabit bir sürüm sayfasına (Release) yüklenir;
       # her derlemede eski dosya değiştirilir, bağlantı aynı kalır.
