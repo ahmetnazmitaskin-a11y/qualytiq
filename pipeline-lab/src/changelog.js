@@ -2,7 +2,7 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
-    { v: '1.0.92', date: '11 Ekim 2026', title: 'Tekrar temizliği, özür sınırı, gerileme testi', items: [
+    { v: '1.0.96', date: '11 Ekim 2026', title: 'Tekrar temizliği, özür sınırı, gerileme testi', items: [
       'Yanıtta ikinci kez geçen yeniden görüşme dileği ya da "ekibimizle paylaşıyoruz" cümlesi kodla silinir.',
       'Özür yalnızca işletmenin hatası olan somut aksilikte; kalabalık, öznel fiyat ve ortam beklentisinde "ekibimizle paylaşıyoruz" denir.',
       'Onarımdan sonra da kalan yeniden anlatım, zorunlu olmayan cümledeyse silinir; yanıt gereksiz yere taslağa düşmez.',
