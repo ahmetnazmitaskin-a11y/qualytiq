@@ -1,4 +1,6 @@
 // Güncelleme geçmişi: en yeni en üstte. Uygulama açılırken gösterilir.
+// En yeni kaydın sürümü v: 'auto' yazılır; Windows derlemesi bunu derleme numarasıyla değiştirir.
+// Yeni kayıt eklerken önceki 'auto' kaydına sürüm sayfasındaki son derleme numarası yazılır.
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [

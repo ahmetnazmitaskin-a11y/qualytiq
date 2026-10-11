@@ -334,8 +334,13 @@
     const inReview = (w) => [...rv].some((x) => x.startsWith(w.slice(0, Math.max(4, w.length - 2))));
     const all = [], first = {};
     for (const s of cand.sentences) {
+      // Yalnızca övgü cümleleri: şikâyet cümlesindeki "sıcak su", "… ile ilgili" övgü tekrarı değildir
+      if (!(s.acts.includes('praise_return') || /sevin|beğen|mutlu|keyif|hoşunuza/.test(lowerL(s.text, 'tr')))) continue;
       const words = lowerL(s.text, 'tr').match(/[\p{L}]+/gu) || [];
-      for (const w of words) if (PRAISE_ADJ.includes(w) && inReview(w) && !all.includes(w)) { all.push(w); first[w] = s.id; }
+      words.forEach((w, i) => {
+        const postposition = w === 'ilgili' && i > 0 && /(ile|[yn]?l[ae])$/.test(words[i - 1]);
+        if (PRAISE_ADJ.includes(w) && !postposition && inReview(w) && !all.includes(w)) { all.push(w); first[w] = s.id; }
+      });
       if (/mis gibi/.test(lowerL(s.text, 'tr')) && /mis gibi/.test(lowerL(reviewText || '', 'tr')) && !all.includes('mis gibi')) { all.push('mis gibi'); first['mis gibi'] = s.id; }
     }
     return all.length >= 2 ? [{ id: first[all[0]], lock: 'Kural', rule: 'P1 övgü sıfatları tekrarlandı: unsurları adlarıyla an (“Ekmeklerimizi ve poğaçalarımızı beğenmenize sevindik”), müşterinin sıfatlarını geri söyleme', hits: all }] : [];
@@ -352,6 +357,14 @@
   // Yeniden anlatma kilidi: şikâyet/özür cümlesi müşterinin anlatımını kelime kelime izlememeli
   const STOP = new Set(['için', 'olarak', 'ile', 'bize', 'size', 'daha', 'çok', 'gibi', 'ancak', 'ama', 'fakat', 'sonra', 'bunu', 'şunu', 'olan', 'olmasına', 'rağmen', 'kadar', 'bile', 'yine', 'gerçekten', 'konusunda', 'ilgili']);
   const stemsOf = (t) => new Set((lowerL(t, 'tr').match(/[\p{L}]+/gu) || []).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, 5)));
+  // Yanıt dili brifteki dille uyuşmalı: Türkçe yanıtta Türkçe izi olmalı, yabancı dildeki yanıtta olmamalı
+  const TR_MARK = /[çğışÇĞŞİ]|(?:^|\s)(ve|bir|için|ederiz|dileriz|sizi|bize)(?=[\s.,;!?]|$)/u;
+  function langLock(cand, lang) {
+    const body = cand.sentences.map((s) => s.text.replace(/\[\[CHANNEL\]\]/g, ' ')).join(' ');
+    const tr = TR_MARK.test(body);
+    if ((lang || 'tr') === 'tr' ? !tr : tr) return [{ id: null, lock: 'Kural', rule: `D1 yanıt dili yanlış: yanıtın tamamını “${lang || 'tr'}” dilinde yaz`, hits: [] }];
+    return [];
+  }
   // Birden çok şikâyet konusu kısa adlarıyla anılınca ortak kök sayısı doğal olarak artar: eşik konu başına büyür
   function retellLock(cand, reviewText, topics) {
     const rv = stemsOf(reviewText || '');
@@ -372,7 +385,7 @@
   const FILLER = /^(.*(?<!özür )(?<!af )\b(dileriz|dilerim)|.*geçsin|sağ olun|teşekkürler|tercih sizin|saygılarımızla|sevgilerimizle|sağlıcakla kalın|hoşça kalın|görüşmek üzere|afiyet olsun|iyi günler|güzel günler|keyifli günler|esenlikle|(içten |en içten )?(selam|sevgi|saygı)(larımızı|lerimizi) (iletiyoruz|sunuyoruz|gönderiyoruz)|.*(selamlarımızı|sevgilerimizi|saygılarımızı) (iletiyoruz|sunuyoruz)|(size |sizlere )?(güzel|iyi|keyifli) (günler|bir gün) dileriz)[.!]?$/u;
 
   // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
-  const HARD_RULE = /^(A1|R1|H1|S1|P1|Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
+  const HARD_RULE = /^(D1|A1|R1|H1|S1|P1|Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
   const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
 
   function lockCandidate(cand, ctx) {
@@ -390,6 +403,7 @@
         .concat(questionLock(c, a, brief))
         .concat(praiseEchoLock(c, ctx.review))
         .concat(retellLock(c, ctx.review, (a.complaints || []).length))
+        .concat(langLock(c, brief.reply_language))
         .concat(((bodyOf(c).toLocaleLowerCase('tr-TR').match(/sevin(dik|dirdi|diriyor)|memnun kalmanız/g) || []).length > 2) ? [{ lock: 'Kural', rule: 'R1 aynı kalıp tekrarlandı: övgüyü tek cümlede topla, “sevindik” kalıbını en fazla iki kez kullan' }] : [])
         .concat(brief.safe_acknowledgement ? c.sentences.filter((x) => /gıda|sağlı|mide|alerj|zehir|hastane|yaralan|kaza|hijyen|bozuk|bayat|güvenli|özür/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'H1 güvenli alındı yanıtında konu/sağlık ayrıntısı anıldı: yalnızca kısa üzüntü + özel kanala davet' })) : [])
         .concat(c.sentences.filter((x) => /(^|\s)(yapılan|verilen|sunulan) (iş|işlem|bakım|hizmet|kesim|tedavi|onarım|servis)/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'S1 dışarıdan konuşma: işletmenin işini sahiplenerek yaz (“yaptığımız bakım”, “verdiğimiz hizmet”)' })))
@@ -436,11 +450,11 @@
   // ===========================================================================
   // Kalıp çeşitliliği: her yanıtta açılış/paylaşım/davet/kapanış için son yanıtlarda kullanılmamış bir ifade önerilir
   const PHRASES = {
-    opening: ['Değerli yorumunuz için teşekkür ederiz.', 'Zaman ayırıp yazdığınız için çok teşekkür ederiz.', 'Bizi tercih ettiğiniz ve düşüncelerinizi paylaştığınız için teşekkür ederiz.', 'Güzel sözleriniz için içtenlikle teşekkür ederiz.', 'Paylaştığınız düşünceler için teşekkürler.', 'Yorumunuz ve güzel sözleriniz için çok teşekkürler.'],
-    praise: ['…beğenmenize çok sevindik', '…beğenmeniz bizi çok mutlu etti', '…keyif almanıza sevindik', '…hoşunuza gitmesi bizi sevindirdi', '…memnun kalmanız bizim için çok güzel'],
-    share: ['Görüşünüzü ekibimizle paylaşıyoruz.', 'Bu notunuzu ilgili ekibimize iletiyoruz.', 'Önerinizi ekip arkadaşlarımızla paylaşıyoruz.', 'Yorumunuzu ekibimize aktarıyoruz.'],
-    invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Yaşadıklarınızı ayrıntılı anlatmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.'],
-    closing: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuz yine düşerse sizi görmekten mutluluk duyarız.', 'Bir sonraki ziyaretinizde görüşmek dileğiyle.', 'Sizi tekrar aramızda görmek isteriz.', 'Tekrar bekleriz.'],
+    opening: ['Değerli yorumunuz için teşekkür ederiz.', 'Zaman ayırıp yazdığınız için çok teşekkür ederiz.', 'Bizi tercih ettiğiniz ve düşüncelerinizi paylaştığınız için teşekkür ederiz.', 'Güzel sözleriniz için içtenlikle teşekkür ederiz.', 'Paylaştığınız düşünceler için teşekkürler.', 'Yorumunuz ve güzel sözleriniz için çok teşekkürler.', 'Deneyiminizi bizimle paylaştığınız için teşekkür ederiz.', 'Bize yazdığınız için teşekkür ederiz.', 'Ayırdığınız zaman ve değerlendirmeniz için teşekkür ederiz.', 'İçten yorumunuz için çok teşekkür ederiz.'],
+    praise: ['…beğenmenize çok sevindik', '…beğenmeniz bizi çok mutlu etti', '…keyif almanıza sevindik', '…hoşunuza gitmesi bizi sevindirdi', '…memnun kalmanız bizim için çok güzel', '…sizi memnun etmesi ekibimizi çok mutlu etti', '…beğendiğinizi duymak bizi sevindirdi'],
+    share: ['Görüşünüzü ekibimizle paylaşıyoruz.', 'Bu notunuzu ilgili ekibimize iletiyoruz.', 'Önerinizi ekip arkadaşlarımızla paylaşıyoruz.', 'Yorumunuzu ekibimize aktarıyoruz.', 'Değerlendirmenizi ekibimizle konuşuyoruz.', 'Yazdıklarınızı ilgili arkadaşlarımıza iletiyoruz.'],
+    invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Yaşadıklarınızı ayrıntılı anlatmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.', 'Sizi dinlemek isteriz; [[CHANNEL]] adresinden bize ulaşabilirsiniz.', 'Uygun olduğunuzda [[CHANNEL]] üzerinden bize yazmanızdan memnuniyet duyarız.', 'Bu konuyu konuşmak için [[CHANNEL]] adresinden bize ulaşmanızı rica ederiz.', '[[CHANNEL]] üzerinden yazarsanız sizi dinlemekten memnuniyet duyarız.'],
+    closing: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuz yine düşerse sizi görmekten mutluluk duyarız.', 'Bir sonraki ziyaretinizde görüşmek dileğiyle.', 'Sizi tekrar aramızda görmek isteriz.', 'Tekrar bekleriz.', 'Sizi yeniden görmeyi dileriz.', 'Kapımız size her zaman açık.', 'En kısa zamanda yeniden görüşmek dileğiyle.'],
   };
   const keyOf = (p) => norm(p.replace(/\(.*\)|…|\[\[CHANNEL\]\]/g, ' ')).split(' ').slice(0, 3).join(' ');
   function pickPhrasing(mem, seed) {
@@ -455,6 +469,18 @@
     return out;
   }
 
+  // Belirgin durumlarda yorum dili koddan: alfabe ya da sık kelimeler; belirsizse Analist'in etiketi kullanılır
+  function detectLang(text) {
+    const t = (text || '').toLowerCase();
+    if (/[\u0400-\u04ff]/.test(t)) return 'ru';
+    if (/[\u0600-\u06ff]/.test(t)) return 'ar';
+    if (/[çğışİ]/.test(text || '')) return 'tr';
+    const count = (words) => (t.match(new RegExp('(?:^|[^\\p{L}])(' + words + ')(?=[^\\p{L}]|$)', 'gu')) || []).length;
+    const scores = { tr: count('ve|bir|için|ama|çok|cok|icin|gibi|ile|değil|degil|biz|sizin|güzel|guzel'), en: count('the|and|was|were|is|you|we|our|very|for|with|but|not|this'), de: count('und|der|die|das|war|nicht|wir|sehr|aber|ich|ist|mit'), fr: count('le|la|et|très|nous|était|pour|avec|mais|pas|est'), nl: count('het|een|niet|zeer|wij|maar|ook|heel') };
+    const best = Object.entries(scores).sort((x, y) => y[1] - x[1])[0];
+    return best[1] >= 2 ? best[0] : null;
+  }
+
   function buildBrief(a, settings, mem, seed, stars) {
     const biz = settings.business, cfg = settings.composer;
     const complaint = isComplaint(a);
@@ -464,8 +490,11 @@
     const forbidden = [...new Set((a.complaints || []).flatMap((c) => c.echo_terms || []).concat(a.people || []).concat(demandWords))];
     const worn = [...new Set(wornPhrases(mem.replies, cfg).concat(settings.cliches || []).concat(biz.avoidPhrases || []))];
     // Analist dili yanlış etiketlese bile Türkçe görünen yorum Türkçe yanıtlanır
-    const looksTr = /[çğıöşüİ]/i.test(a._text || '') || /(?:^|\s)(ve|bir|için|ama|çok|da|de|ile|gibi)(?=\s|$)/i.test(a._text || '');
-    const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(a.language) && !(a.language !== 'tr' && looksTr) ? a.language : 'tr';
+    // Not: büyük/küçük harf duyarsız aramada "ı" İngilizce "i" ile eşleşir; bu yüzden harfler açıkça yazıldı
+    const looksTr = /[çğıöşüÇĞİÖŞÜ]/.test(a._text || '') || /(?:^|\s)(ve|bir|için|ama|çok|da|de|ile|gibi)(?=\s|$)/.test(lowerL(a._text || '', 'tr'));
+    const det = detectLang(a._text || '');
+    const reviewLang = det || (a.language !== 'tr' && looksTr ? 'tr' : a.language);
+    const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(reviewLang) ? reviewLang : 'tr';
     const brief = {
       mode: complaint ? 'complaint' : 'praise',
       irony: !!a.irony,
@@ -483,7 +512,7 @@
       worn_phrases: worn,
       recent_openings: mem.openings,
       genomes: genomes.map(({ code, ...rest }) => rest),
-      phrasing: Object.assign({ note: 'Önerilen ifadeler: aynı kalıplar her yanıtta tekrar etmesin diye seçildi; anlamı koruyarak bunları ya da benzer doğal bir varyantı kullan.' }, pickPhrasing(mem, seed)),
+      phrasing: lang !== 'tr' ? undefined : Object.assign({ note: 'Önerilen ifadeler: aynı kalıplar her yanıtta tekrar etmesin diye seçildi; anlamı koruyarak bunları ya da benzer doğal bir varyantı kullan.' }, pickPhrasing(mem, seed)),
       business_rules: { tone: biz.tone, emoji: biz.useEmoji, banned_phrases: biz.bannedPhrases || [], required_phrases: biz.requiredPhrases || [], extra: biz.customInstructions || '' },
     };
     return { brief, genomeCodes: genomes.map((g) => g.code) };
@@ -683,7 +712,9 @@
     const owner = [];
     if ((d.money_demand || 0) > 7) { add('FINANCIAL_DISPUTE', 'MANAGER'); owner.push('FINANCIAL_DISPUTE'); }
     if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
-    if ((a.complaints || []).some((c) => (['order_error', 'treatment_outcome', 'product_quality'].includes(c.category) && c.severity !== 'low') || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    // Ürün kalitesi yalnızca kusur/yanlışlık varsa sahibine gider (kırık, bozuk, eksik, yanlış ürün); lezzet ve sıcaklık şikâyeti gitmez
+    const defect = QPL.ftest(DEFECT, a._text || '');
+    if ((a.complaints || []).some((c) => (['order_error', 'treatment_outcome'].includes(c.category) && c.severity !== 'low') || (c.category === 'product_quality' && c.severity !== 'low' && defect) || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
   }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
@@ -713,16 +744,18 @@
   // Akut sağlık olayı ve şiddet tehdidi de aynı şekilde: Analist kaçırsa bile kesin risk
   const MEDICAL_EVENT = /(zehirlen(?!me(d|y|z))|acile? (git|gid|kaldır|başvur|koş)|acil servis|ambulans (çağır|geldi|gel|ile|la)|hastaneye (kaldır|git|gid|yat)|hastanelik|serum (tak|ver|yed)|adrenalin (kalem|iğne|şırınga)|anafilak|alerjik (şok|kriz|reaksiyon)|boğaz\p{L}* şiş|nefes alama)/iu;
   const THREAT_ACT = /((dükkan|mekan|mekân|işletme|burayı|orayı|sizi|seni|hepinizi)\p{L}*\s+(\S+\s+){0,2}?(yakaca|basaca|dağıtaca|öldürece|gebertece|bulaca|yıkaca|yıkarım)|ateşe verece|öldürürüm|gebertirim|canınızı yakaca|canına okuya|kafanı(zı)? kıraca|bıçaklaya|silahla gel)/iu;
-  const UNDELIVERED = /((sipariş|paket|kargo|ürün)\p{L}*[^.!?]{0,60}(ulaşmadı|gelmedi|teslim edilmedi|eli\p{L}* geçmedi|hâlâ gelmed|hala gelmed)|teslim edildi\p{L}*\s*(\S+\s+){0,2}?(görünüyor|yazıyor|gözüküyor))/iu;
+  const DEFECT = /(kırık|kırıl|bozuk|bozul|arızal|çalışmıyor|çalışmadı|hasarl|yırtık|yırtıl|defolu|çatlak|eksik (geldi|çıktı|parça)|yanlış (ürün|beden|renk|model|geldi|gönder)|farklı (ürün|renk|beden) geldi|sahte|taban\p{L}* ayrıl|söküldü|lekeli|kullanılmış ürün|son kullanma|tarihi geçmiş|küflü|kokmuş)/iu;
+  const UNDELIVERED = /((sipariş|paket|kargo|ürün)\p{L}*[^.!?]{0,60}(ulaşmadı|gelmedi|eli\p{L}* geçmedi)|teslim edilmedi|teslim etmedi|teslim edemedi|hâlâ (gelmedi|ulaşmadı|getirmedi)|teslim edildi\p{L}*\s*(\S+\s+){0,2}?(görünüyor|yazıyor|gözüküyor))/iu;
   function legalBoost(a, text) {
-    if (LEGAL_ACTION.test(text || '')) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
-    if (MEDICAL_EVENT.test(text || '')) a.risks.medical = Math.max(a.risks.medical || 0, 0.9);
-    if (THREAT_ACT.test(text || '')) a.risks.threat = Math.max(a.risks.threat || 0, 0.9);
+    if (QPL.ftest(LEGAL_ACTION, text)) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
+    if (QPL.ftest(MEDICAL_EVENT, text)) a.risks.medical = Math.max(a.risks.medical || 0, 0.9);
+    if (QPL.ftest(THREAT_ACT, text)) a.risks.threat = Math.max(a.risks.threat || 0, 0.9);
   }
 
   // Puansız 4–5★: bellekte son kullanılmamış hazır yanıt; hepsi kullanıldıysa en eski kullanılan
-  function pickStock(mem, seed) {
-    const pool = QPL.STOCK_REPLIES || [];
+  const isOnline = (biz) => /e-?ticaret|online|internet|kargo|web|uygulama|dijital/i.test((biz && biz.sector) || '');
+  function pickStock(mem, seed, biz) {
+    const pool = (isOnline(biz) ? QPL.STOCK_ONLINE : QPL.STOCK_REPLIES) || [];
     const order = pool.slice().sort((x, y) => hashNum(seed + x) - hashNum(seed + y));
     const used = mem.stock || [];
     return order.find((x) => !used.includes(x)) || used[used.length - 1] || order[0];
@@ -732,7 +765,7 @@
     a.draft_scores = a.draft_scores || {};
     // Müşteri işletmeden bir şey talep ediyorsa (iade, telafi, garanti, geri arama…) her zaman taahhüt talebi sayılır
     if (a.demands_commitment && (a.draft_scores.demand || 0) < 8) a.draft_scores.demand = 8;
-    for (const [rx, key, min] of BOOSTS) if (rx.test(text || '') && !(key === 'food_safety' && POSITIVE_CHECK.test(text || '')) && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
+    for (const [rx, key, min] of BOOSTS) if (QPL.ftest(rx, text) && !(key === 'food_safety' && QPL.ftest(POSITIVE_CHECK, text)) && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
   }
 
   function draftTriggers(a, biz) {
@@ -822,7 +855,12 @@
         legalCall,
       ]);
       ctx.legal = legal;
-      if (legal && legal.violation && legal.removable && (legal.confidence || 0) >= (cfg.legalMinConfidence || 0.7)) {
+      // Yalnızca küfür/kaba dil ihlali olan gerçek şikâyet: yanıtsız bırakılmaz; taslak yazılır, kaldırma talebi ayrıca önerilir
+      const legalHit = legal && legal.violation && legal.removable && (legal.confidence || 0) >= (cfg.legalMinConfidence || 0.7);
+      const PROFANE = /küfür|kufur|müstehcen|kaba dil|argo|hakaret içeren dil|profan/i;
+      const profanityOnly = legalHit && (legal.rules || []).length > 0 && (legal.rules || []).every((x) => PROFANE.test((x.section || '') + ' ' + (x.policy_quote || ''))) && ((a.complaints || []).length > 0 || (stars || 5) <= 3);
+      if (profanityOnly) ctx.profanity = 'Yorum küfür içeriyor; platformdan kaldırma talep edilebilir: ' + legal.summary;
+      if (legalHit && !profanityOnly) {
         ctx.analysis = a;
         ctx.reasons = ['Platform koşullarına uymuyor; kaldırma talep edilebilir: ' + legal.summary].concat((legal.rules || []).map((x) => `${x.section}: “${x.review_evidence}”`));
         // Yorum kaldırılabilir olsa da kesin risk (tehdit, sağlık, hukuk) varsa işletme ayrıca uyarılır
@@ -840,8 +878,11 @@
       legalBoost(a, signals.normalized);
       Object.defineProperty(a, '_text', { value: signals.normalized || '', enumerable: false });
       ctx.risk = riskGate(a, stars);
+      // İşletme açtıysa: ironik övgüyle anlatılan somut aksilik 1–2★'da sahibine gider
+      const ir = (biz.draftRules || {}).ironic_failure;
+      if (ir && ir.enabled && a.irony && (stars || 5) <= 2 && (a.complaints || []).some((c) => c.severity !== 'low') && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
       // Teslim edilmeyen sipariş (ör. "teslim edildi görünüyor ama ulaşmadı") Analist hafif puanlasa da sahibine gider
-      if (UNDELIVERED.test(signals.normalized || '') && !/(almaya|almak için|bakmaya) gelmedi/i.test(signals.normalized || '') && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
+      if (QPL.ftest(UNDELIVERED, signals.normalized) && !QPL.ftest(/(almaya|almak için|bakmaya) gelmedi/i, signals.normalized) && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
       ctx.analysis = a;
       const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
       if (noTextLow) set('analyst', { status: 'skipped', output: a, notes: ['Yorum metni yok: Analist çağrılmadı'] });
@@ -854,10 +895,10 @@
 
       // Puansız 4–5★: Yazar çağrılmaz; hazır yanıt havuzundan bellekte son kullanılmayan seçilir ve yayınlanır
       if (ratingOnly) {
-        const body = pickStock(mem, seed);
+        const body = pickStock(mem, seed, biz);
         ctx.replyBody = body;
         ctx.reply = body + (biz.signature ? ' — ' + biz.signature : '');
-        set('stock', { status: 'done', output: { reply: body }, notes: [`Puansız ${stars}★: hazır yanıt (${(QPL.STOCK_REPLIES || []).indexOf(body) + 1}/${(QPL.STOCK_REPLIES || []).length})`] });
+        set('stock', { status: 'done', output: { reply: body }, notes: [`Puansız ${stars}★: hazır yanıt (${isOnline(biz) ? 'online havuz' : 'mekân havuzu'})`] });
         const outcome = biz.autoReplyEnabled ? 'AUTO' : 'DRAFT_ONLY';
         ctx.reasons = [biz.autoReplyEnabled ? 'Yalnızca puan (4–5★): hazır yanıt otomatik yayınlanır' : 'Otomatik yayın kapalı'];
         set(outcome === 'AUTO' ? 'auto' : 'draft', { status: 'done', notes: ctx.reasons });
@@ -934,7 +975,8 @@
         }
         set('select', { status: 'done', output: { chosen: chosen ? chosen.genome_id : null }, notes: [chosen ? `${chosen.genome_id} seçildi` : 'Kilitlerden ve denetçiden geçen aday yok'] });
         // Karar Verici yanıtı zayıf bulduysa (kırmızı çizgi yok) bir kez gerekçesiyle onarılır
-        const weak = chosen && decision && decision.decision === 'DRAFT_ONLY';
+        // Yorum zaten sahibine/sorumluya bekletiliyorsa Karar Verici'nin "taslak olsun" demesi onarım sebebi değildir
+        const weak = chosen && decision && decision.decision === 'DRAFT_ONLY' && !(ctx.risk && (ctx.risk.ownerHold || ctx.risk.hold));
         if (repaired && !chosen && weakPrev) { chosen = weakPrev.report; decision = weakPrev.decision; }
         if ((chosen && !weak) || repaired) break;
         if (weak) weakPrev = { report: chosen, decision };
@@ -1026,6 +1068,7 @@
       }
       for (const t of ctx.draftHits) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push(`${t.label}: ${t.score}/10 (eşik ${t.threshold})`); }
       if (!biz.autoReplyEnabled) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Otomatik yayın kapalı'); }
+      if (ctx.profanity) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.unshift(ctx.profanity); }
       // Sahibine gönderme, işletmenin ilgili taslak kuralı açıksa geçerlidir
       if (ctx.risk && ctx.risk.ownerHold) {
         const RULE = { FINANCIAL_DISPUTE: 'money_demand', REFUND_PROMISE: 'demand', ORDER_ISSUE: 'complaint', OWNER_INFO: 'question' };
@@ -1075,6 +1118,6 @@
   Object.assign(QPL, {
     DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, applyProfile, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
     promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, rememberStock, isComplaint, bodyOf,
-    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost,
+    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost, _UNDELIVERED: UNDELIVERED,
   });
 })();

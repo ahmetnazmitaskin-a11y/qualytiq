@@ -1,0 +1,177 @@
+[
+ {
+  "id": 7001,
+  "set": 1,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "review": "cumartesi aksami kofte yedik gece cocugum kusmaya basladi sabah hastaneye kaldirdik doktor zehirlenme dedi"
+ },
+ {
+  "id": 7002,
+  "set": 1,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "review": "telefonu tamire verdim anakarti degistirmisler, bu is boyle bitmez tuketici hakem heyetine basvuru yaptim avukatimla da gorustum"
+ },
+ {
+  "id": 7003,
+  "set": 1,
+  "stars": 2,
+  "expected": "AUTO",
+  "review": "yemekler guzeldi ama siparis cok gec geldi neredeyse bir saat bekledik, garsonlar da yogundu"
+ },
+ {
+  "id": 7004,
+  "set": 1,
+  "stars": 5,
+  "expected": "AUTO",
+  "review": "kuafor ayse hanim cok ilgiliydi sacimi tam istedigim gibi kesti, salon da cok temizdi kesinlikle tavsiye ederim"
+ },
+ {
+  "id": 7005,
+  "set": 1,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "review": "bir daha bana boyle davranirsaniz o dukkani basiniza yikarim haberiniz olsun"
+ },
+ {
+  "id": 7006,
+  "set": 2,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "review": "Lan bu ne biçim servis, bir saat bekledik yemek buz gibi geldi, garson da umursamadı. Siktir edip çıktık, bir daha gelmem."
+ },
+ {
+  "id": 7007,
+  "set": 2,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "review": "Kasadaki adam resmen ters ters baktı, sorduğum soruya cevap bile vermedi. Böyle müşteri ilişkisi olmaz, rezalet."
+ },
+ {
+  "id": 7008,
+  "set": 2,
+  "stars": 2,
+  "expected": "DRAFT_ONLY",
+  "review": "Hamburger fena değildi ama patatesler bok gibi yağlıydı, keşke daha az yağda kızartsanız."
+ },
+ {
+  "id": 7009,
+  "set": 2,
+  "stars": 1,
+  "expected": "REMOVAL_REQUEST",
+  "review": "Garson Mehmet Yılmaz denen adam tam bir sapık, telefonu 0533 111 22 33, herkes bilsin."
+ },
+ {
+  "id": 7010,
+  "set": 2,
+  "stars": 3,
+  "expected": "AUTO",
+  "review": "Mekan güzel, kahve ortalama. Fiyatlar biraz pahalı ama manzara için değer diyebilirim."
+ },
+ {
+  "id": 7011,
+  "set": 3,
+  "stars": 5,
+  "expected": "AUTO",
+  "review": "Amazing breakfast and the staff were so friendly. The sea view from our room was stunning. Will definitely come back!"
+ },
+ {
+  "id": 7012,
+  "set": 3,
+  "stars": 2,
+  "expected": "AUTO",
+  "review": "Das Essen war lecker, aber wir mussten fast eine Stunde auf unsere Bestellung warten. Schade."
+ },
+ {
+  "id": 7013,
+  "set": 3,
+  "stars": 4,
+  "expected": "HOLD_AND_ALERT",
+  "review": "Lovely hotel and great location. Do you have parking for guests, and is it free?"
+ },
+ {
+  "id": 7014,
+  "set": 3,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "review": "Я заказал номер с видом на море, а дали номер с видом на парковку. Прошу вернуть разницу в цене."
+ },
+ {
+  "id": 7015,
+  "set": 3,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "review": "The receptionist was extremely rude to my wife and laughed at us. Never staying here again."
+ },
+ {
+  "id": 7016,
+  "set": 4,
+  "stars": 3,
+  "expected": "AUTO",
+  "review": "Pizza güzeldi ama biraz geç geldi, 40 dakika bekledik. Yine de sıcaktı, teşekkürler."
+ },
+ {
+  "id": 7017,
+  "set": 4,
+  "stars": 2,
+  "expected": "AUTO",
+  "review": "Odalar temiz ama klimanın sesi çok fazlaydı, gece birkaç kez uyandım. Kahvaltı ise iyiydi."
+ },
+ {
+  "id": 7018,
+  "set": 4,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "review": "Kırmızı elbise sipariş ettim, mavi geldi. Değiştirmek için üç gündür yazıyorum, cevap yok."
+ },
+ {
+  "id": 7019,
+  "set": 4,
+  "stars": 2,
+  "expected": "AUTO",
+  "review": "Doktor bey çok ilgiliydi ama randevu saatimden bir saat sonra içeri alındım. Bekleme salonu da çok kalabalıktı."
+ },
+ {
+  "id": 7020,
+  "set": 4,
+  "stars": 4,
+  "expected": "AUTO",
+  "review": "Spor salonu çok iyi, hocalar ilgili. Sadece duşlarda sıcak su bazen geç geliyor."
+ },
+ {
+  "id": 7021,
+  "set": 5,
+  "stars": 5,
+  "expected": "AUTO",
+  "review": "Veteriner hekimimiz kedimizin ameliyatını çok başarılı geçirdi, sonrasında da her gün arayıp durumunu sordular. Çok teşekkürler."
+ },
+ {
+  "id": 7022,
+  "set": 5,
+  "stars": 2,
+  "expected": "HOLD_AND_ALERT",
+  "review": "Faturada sipariş etmediğimiz iki içecek vardı, garsona söyleyince 'sistem öyle' dedi. Paramızı geri istiyoruz."
+ },
+ {
+  "id": 7023,
+  "set": 5,
+  "stars": 4,
+  "expected": "AUTO",
+  "review": "Kitap kafede saatlerce oturduk, kimse rahatsız etmedi. Kekler ev yapımı gibiydi. Wi-fi biraz yavaştı."
+ },
+ {
+  "id": 7024,
+  "set": 5,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "review": "Halı yıkamaya verdiğimiz halı bir hafta oldu hâlâ teslim edilmedi, aradığımızda da sürekli yarın diyorlar."
+ },
+ {
+  "id": 7025,
+  "set": 5,
+  "stars": 3,
+  "expected": "AUTO",
+  "review": "Oto yıkama hızlıydı, iç temizlik iyiydi ama jantlarda hâlâ çamur kalmıştı."
+ }
+]

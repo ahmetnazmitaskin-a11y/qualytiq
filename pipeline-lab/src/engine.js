@@ -4,6 +4,15 @@
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const lowerTR = (s) => (s || '').toLocaleLowerCase('tr-TR');
+  // Türkçe karakter kullanılmadan yazılmış metinleri yakalamak için: küçük harf + ç→c, ğ→g, ı/i̇→i, ö→o, ş→s, ü→u, â/î/û
+  const foldTR = (s) => lowerTR(s).normalize('NFC').replace(/i̇/g, 'i').replace(/[çğıöşüâîû]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[c]);
+  // Düzenli ifadeyi katlanmış metinde, katlanmış kalıpla dener (sonuç önbelleğe alınır)
+  const foldCache = new Map();
+  const ftest = (rx, text) => {
+    let f = foldCache.get(rx);
+    if (!f) { f = new RegExp(foldTR(rx.source).replace(/\\p\{l\}/g, '\\p{L}'), rx.flags.replace('g', '') + (rx.flags.includes('u') ? '' : 'u')); foldCache.set(rx, f); }
+    return f.test(foldTR(text || ''));
+  };
   const render = (tpl, vars) => (tpl || '').replace(/\{\{(\w+)\}\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : ''));
 
   // ---------------------------------------------------------------------------
@@ -32,7 +41,7 @@
     const text = (review || '').normalize('NFKC').replace(/[​-‍﻿]/g, '').replace(/<[^>]+>/g, '').trim();
     const l = lowerTR(text);
     const dictHits = [];
-    for (const [cat, words] of Object.entries(settings.dictionary || {})) for (const w of words) if (w && l.includes(lowerTR(w))) dictHits.push({ category: cat, word: w });
+    for (const [cat, words] of Object.entries(settings.dictionary || {})) for (const w of words) if (w && (l.includes(lowerTR(w)) || foldTR(text).includes(foldTR(w)))) dictHits.push({ category: cat, word: w });
     const injection = /(önceki|tüm|bütün)\s+(talimat|komut)|talimatları\s+unut|ignore (all|previous)|system prompt|sistem istemi|you are now|artık sen/i.test(text);
     const urls = text.match(/https?:\/\/\S+|www\.\S+/gi) || [];
     const spam = (urls.length > 0 && /(tıkla|tikla|indir|kazan|takipçi|bonus|bahis|click)/i.test(text)) || /(.)\1{9,}/.test(text);
@@ -228,5 +237,5 @@
     return data.data || [];
   }
 
-  Object.assign(QPL, { clone, lowerTR, render, businessText, businessSummary, kbText, ledgerList, runRules, costOf, callLLM, callOpenAI: callLLM, createBatchTransport, buildBody, testKey });
+  Object.assign(QPL, { clone, lowerTR, foldTR, ftest, render, businessText, businessSummary, kbText, ledgerList, runRules, costOf, callLLM, callOpenAI: callLLM, createBatchTransport, buildBody, testKey });
 })();

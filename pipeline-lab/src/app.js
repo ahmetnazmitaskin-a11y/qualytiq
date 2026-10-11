@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -93,6 +93,8 @@
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.demand) cur.business.draftRules.demand = clone(D.business.draftRules.demand);
     if (cur.business && cur.business.draftRules && cur.business.draftRules.irony && LS.get('qpl.presetVersion', 0) < 33) cur.business.draftRules.irony.enabled = false;
     if (cur.business && cur.business.draftRules && !cur.business.draftRules.safety_incident) cur.business.draftRules.safety_incident = clone(D.business.draftRules.safety_incident);
+    if (cur.business && LS.get('qpl.presetVersion', 0) < 45 && Array.isArray(cur.business.languages)) cur.business.languages = [...new Set(cur.business.languages.concat(D.business.languages))];
+    if (cur.business && cur.business.draftRules && !cur.business.draftRules.ironic_failure) cur.business.draftRules.ironic_failure = clone(D.business.draftRules.ironic_failure);
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
@@ -1012,7 +1014,7 @@
     const ge = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return true; };
     const curV = ver ? (QPL.CHANGELOG.find((e) => ge(ver, e.v)) || {}).v : null;
     return h('div', { class: 'cl' }, QPL.CHANGELOG.map((e) => h('div', { class: 'cl-item' + (curV === e.v ? ' cur' : '') },
-      h('div', { class: 'cl-head' }, h('b', null, e.v), h('span', null, e.title), h('small', null, e.date + (curV === e.v ? ' · kullandığınız sürüm (' + ver + ')' : ''))),
+      h('div', { class: 'cl-head' }, h('b', null, e.v === 'auto' ? 'yeni' : e.v), h('span', null, e.title), h('small', null, e.date + (curV === e.v ? ' · kullandığınız sürüm (' + ver + ')' : ''))),
       h('ul', null, e.items.map((x) => h('li', null, x))))));
   }
   function viewUpdates() {
