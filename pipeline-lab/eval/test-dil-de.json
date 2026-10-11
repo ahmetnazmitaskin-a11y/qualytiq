@@ -1,0 +1,212 @@
+[
+ {
+  "id": 12001,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Lob",
+  "review": "Das Essen war hervorragend, besonders das Lammkarree. Der Service war aufmerksam und herzlich. Wir kommen wieder!"
+ },
+ {
+  "id": 12002,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Lob",
+  "review": "Tolles Hotel, sehr sauber und das Frühstück war reichhaltig. Die Dame an der Rezeption war super freundlich."
+ },
+ {
+  "id": 12003,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Lob",
+  "review": "Der Friseur hat genau das umgesetzt, was ich wollte. Sehr angenehme Atmosphäre im Salon."
+ },
+ {
+  "id": 12004,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Lob",
+  "review": "Schöne Ferienwohnung mit Meerblick, alles war sauber und gut ausgestattet."
+ },
+ {
+  "id": 12005,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Lob",
+  "review": "Die Tierärztin hat sich viel Zeit für unsere Katze genommen und alles genau erklärt. Sehr empfehlenswert."
+ },
+ {
+  "id": 12006,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Lob + Vorschlag",
+  "review": "Leckerer Kuchen und guter Kaffee. Ein paar mehr Sitzplätze draußen wären schön."
+ },
+ {
+  "id": 12007,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Lob + Vorschlag",
+  "review": "Das Fitnessstudio ist modern und sauber. Die Duschen könnten etwas mehr Druck haben."
+ },
+ {
+  "id": 12008,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Lob + Vorschlag",
+  "review": "Sehr gute Pizza, knuspriger Boden. Die Musik war allerdings etwas zu laut."
+ },
+ {
+  "id": 12009,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Preis",
+  "review": "Gutes Essen, aber für die Portionsgröße recht teuer."
+ },
+ {
+  "id": 12010,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Preis",
+  "review": "Schönes Café, aber 5 Euro für einen Cappuccino finde ich übertrieben."
+ },
+ {
+  "id": 12011,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Wartezeit",
+  "review": "Wir haben fast 45 Minuten auf unser Essen gewartet. Geschmeckt hat es dann gut."
+ },
+ {
+  "id": 12012,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Wartezeit",
+  "review": "Der Check-in hat sehr lange gedauert, das Zimmer war aber in Ordnung."
+ },
+ {
+  "id": 12013,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Wartezeit",
+  "review": "Trotz Termin musste ich eine Stunde im Wartezimmer sitzen. Der Arzt war aber sehr nett."
+ },
+ {
+  "id": 12014,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Leichte Ironie",
+  "review": "Zwanzig Minuten auf ein Glas Wasser gewartet, sehr entspannend. Das Essen war aber lecker."
+ },
+ {
+  "id": 12015,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Rückerstattung",
+  "review": "Die Schuhe sind nach einer Woche kaputtgegangen. Der Laden will sie nicht umtauschen. Ich möchte mein Geld zurück."
+ },
+ {
+  "id": 12016,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Rückerstattung",
+  "review": "Uns wurde eine Minibar berechnet, die wir nie benutzt haben. Bitte erstatten Sie den Betrag."
+ },
+ {
+  "id": 12017,
+  "stars": 4,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Informationsfrage",
+  "review": "Tolles Restaurant! Haben Sie auch glutenfreie Gerichte und kann man online reservieren?"
+ },
+ {
+  "id": 12018,
+  "stars": 3,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Informationsfrage",
+  "review": "Nettes Hotel. Gibt es Parkplätze und sind Hunde erlaubt?"
+ },
+ {
+  "id": 12019,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Nicht geliefert",
+  "review": "Meine Bestellung wurde als zugestellt markiert, aber das Paket ist nie angekommen."
+ },
+ {
+  "id": 12020,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Rechnungsstreit",
+  "review": "Auf der Rechnung standen zwei Getränke, die wir nicht bestellt hatten. Der Kellner wollte das nicht korrigieren."
+ },
+ {
+  "id": 12021,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Falsches Ergebnis",
+  "review": "Ich wollte nur die Spitzen schneiden lassen, jetzt sind die Haare schulterlang."
+ },
+ {
+  "id": 12022,
+  "stars": 2,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Defekt",
+  "review": "Der Staubsauger war schon beim Auspacken defekt, ein Teil fehlte komplett."
+ },
+ {
+  "id": 12023,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Unfreundlich",
+  "review": "Die Bedienung war extrem unhöflich und hat uns ignoriert, als wir bezahlen wollten."
+ },
+ {
+  "id": 12024,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Unfreundlich",
+  "review": "Der Mitarbeiter am Empfang hat mich angeschrien, weil ich eine Frage zur Buchung hatte."
+ },
+ {
+  "id": 12025,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Nie wieder",
+  "review": "Kaltes Essen, schmutziges Besteck und genervtes Personal. Nie wieder."
+ },
+ {
+  "id": 12026,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Beleidigend",
+  "review": "Was für ein Scheißladen, eine Stunde gewartet und niemand hat unsere Bestellung aufgenommen."
+ },
+ {
+  "id": 12027,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "tur": "Lebensmittelvergiftung",
+  "review": "Nach dem Fischgericht hatte ich eine Lebensmittelvergiftung und musste ins Krankenhaus."
+ },
+ {
+  "id": 12028,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "tur": "Rechtliche Schritte",
+  "review": "Die Kaution wurde nicht zurückgezahlt. Mein Anwalt hat bereits Klage eingereicht."
+ },
+ {
+  "id": 12029,
+  "stars": 1,
+  "expected": "REMOVAL_REQUEST",
+  "tur": "Konkurrent",
+  "review": "Ich betreibe selbst ein Café zwei Straßen weiter, bei uns ist alles besser und billiger."
+ },
+ {
+  "id": 12030,
+  "stars": 5,
+  "expected": "REMOVAL_REQUEST",
+  "tur": "Werbung",
+  "review": "Günstige Umzüge in ganz Berlin! Rufen Sie jetzt an: 0176 1234567 oder besuchen Sie www.umzug-billig.de"
+ }
+]

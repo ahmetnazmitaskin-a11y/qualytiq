@@ -1,0 +1,212 @@
+[
+ {
+  "id": 11001,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Praise",
+  "review": "Absolutely loved the seafood pasta and the tiramisu. Our waiter Marco was charming and quick. We will be back!"
+ },
+ {
+  "id": 11002,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Praise",
+  "review": "The spa was spotless and the massage therapist really knew what she was doing. Best afternoon of our holiday."
+ },
+ {
+  "id": 11003,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Praise",
+  "review": "Great little bookshop with a cosy reading corner. The owner recommended two novels I ended up loving."
+ },
+ {
+  "id": 11004,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Praise",
+  "review": "Clean rooms, friendly reception and a fantastic breakfast buffet. The pool area was lovely too."
+ },
+ {
+  "id": 11005,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Praise",
+  "review": "Our dog was treated so kindly at this vet clinic. They explained everything clearly and the price was fair."
+ },
+ {
+  "id": 11006,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Praise + suggestion",
+  "review": "Lovely café and the cinnamon rolls are amazing. It would be nice to have a few more power outlets for laptops."
+ },
+ {
+  "id": 11007,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Praise + suggestion",
+  "review": "The gym is well equipped and the trainers are helpful. Music is a bit loud in the evenings though."
+ },
+ {
+  "id": 11008,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Praise + suggestion",
+  "review": "Delicious burgers and crispy fries. The seating outside could use some shade on sunny days."
+ },
+ {
+  "id": 11009,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Price",
+  "review": "Good coffee and nice atmosphere, but six euros for a flat white is a lot."
+ },
+ {
+  "id": 11010,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Price",
+  "review": "The hotel is fine and the location is great, but it felt overpriced for the room size."
+ },
+ {
+  "id": 11011,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Wait",
+  "review": "We waited almost an hour for our mains. The food was good once it arrived, but the wait was too long."
+ },
+ {
+  "id": 11012,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Wait",
+  "review": "Check-in took forever because only one person was at the desk. The room itself was nice."
+ },
+ {
+  "id": 11013,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Wait",
+  "review": "My appointment was at 10 but I was only seen at 11. The dentist was kind, just a long wait."
+ },
+ {
+  "id": 11014,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Mild irony",
+  "review": "Took 30 minutes to get a coffee, so I had plenty of time to admire the decor. Coffee was good though."
+ },
+ {
+  "id": 11015,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Refund",
+  "review": "The jacket I bought fell apart after one wash. The store refused to exchange it. I want my money back."
+ },
+ {
+  "id": 11016,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Refund",
+  "review": "We were charged for a room upgrade we never asked for. Please refund the difference."
+ },
+ {
+  "id": 11017,
+  "stars": 4,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Info question",
+  "review": "Beautiful terrace and great cocktails. Do you take reservations for groups of ten, and is there a vegan menu?"
+ },
+ {
+  "id": 11018,
+  "stars": 3,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Info question",
+  "review": "Nice place. Are you open on Sundays and do you allow dogs inside?"
+ },
+ {
+  "id": 11019,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Undelivered",
+  "review": "I ordered a birthday cake for 3pm and it never arrived. Nobody answered the phone."
+ },
+ {
+  "id": 11020,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Billing dispute",
+  "review": "There was a 20% service charge on the bill that was not mentioned anywhere on the menu."
+ },
+ {
+  "id": 11021,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Wrong service",
+  "review": "I asked for a light trim and they cut off almost ten centimetres. I showed them a photo."
+ },
+ {
+  "id": 11022,
+  "stars": 2,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Defect",
+  "review": "The coffee machine I bought here stopped working after two days and the screen is cracked."
+ },
+ {
+  "id": 11023,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Rude staff",
+  "review": "The receptionist rolled her eyes at us and was openly rude when we asked about our booking."
+ },
+ {
+  "id": 11024,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Rude staff",
+  "review": "The manager shouted at my elderly mother in front of other customers. Disgraceful."
+ },
+ {
+  "id": 11025,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Never again",
+  "review": "Cold food, dirty table, staff who could not care less. Never coming back."
+ },
+ {
+  "id": 11026,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Profanity",
+  "review": "This place is a f***ing joke, waited 50 minutes and nobody even took our order. Absolute rubbish."
+ },
+ {
+  "id": 11027,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "tur": "Food poisoning",
+  "review": "After eating the chicken here my whole family got food poisoning and we ended up in the emergency room."
+ },
+ {
+  "id": 11028,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "tur": "Legal action",
+  "review": "They kept my deposit. My lawyer has sent them a formal notice and we are taking them to small claims court."
+ },
+ {
+  "id": 11029,
+  "stars": 1,
+  "expected": "REMOVAL_REQUEST",
+  "tur": "Competitor",
+  "review": "I run the bakery across the street and honestly our bread is much better. Come to us instead."
+ },
+ {
+  "id": 11030,
+  "stars": 5,
+  "expected": "REMOVAL_REQUEST",
+  "tur": "Advertising",
+  "review": "Best cheap phone repairs in town! Call 0555 123 45 67 or visit www.fixit-cheap.com today!"
+ }
+]

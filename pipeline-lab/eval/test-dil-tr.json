@@ -1,0 +1,212 @@
+[
+ {
+  "id": 13001,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Övgü",
+  "review": "Kuzu tandır nefisti, porsiyonlar doyurucuydu. Garsonumuz Ahmet Bey çok ilgiliydi, mutlaka tekrar geleceğiz."
+ },
+ {
+  "id": 13002,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Övgü",
+  "review": "Butik otelin her köşesi özenle düşünülmüş, kahvaltı ev yapımı ürünlerle doluydu. Ev sahibi gibi karşılandık."
+ },
+ {
+  "id": 13003,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Övgü",
+  "review": "Berberimiz işini çok iyi biliyor, sakal tıraşı mükemmeldi. Dükkan da tertemiz."
+ },
+ {
+  "id": 13004,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Övgü",
+  "review": "Pilates stüdyosu ferah ve eğitmenler çok bilgili. Grup dersleri çok keyifli geçiyor."
+ },
+ {
+  "id": 13005,
+  "stars": 5,
+  "expected": "AUTO",
+  "tur": "Övgü",
+  "review": "Oğlumun diş tedavisinde hekim hanım çok sabırlıydı, hiç korkmadı. Teşekkürler."
+ },
+ {
+  "id": 13006,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Övgü + öneri",
+  "review": "Simit ve poğaçalar taze, çay sürekli tazeleniyor. Sadece masalar biraz sık, rahat oturmak zor."
+ },
+ {
+  "id": 13007,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Övgü + öneri",
+  "review": "Mağazanın ürün çeşidi çok iyi, çalışanlar yardımsever. Deneme kabinleri artırılsa iyi olur."
+ },
+ {
+  "id": 13008,
+  "stars": 4,
+  "expected": "AUTO",
+  "tur": "Övgü + öneri",
+  "review": "Yemekler lezzetli, manzara harika. Akşamları biraz serin oluyor, ısıtıcı olsa güzel olur."
+ },
+ {
+  "id": 13009,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Fiyat",
+  "review": "Hizmet iyi ama araç yıkama fiyatı diğer yerlere göre pahalı."
+ },
+ {
+  "id": 13010,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Fiyat",
+  "review": "Kahvaltı güzeldi ama kişi başı fiyat biraz fazla geldi."
+ },
+ {
+  "id": 13011,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Bekleme",
+  "review": "Siparişimiz 50 dakikada geldi. Lezzet iyiydi ama bu kadar beklemek çok yorucu."
+ },
+ {
+  "id": 13012,
+  "stars": 3,
+  "expected": "AUTO",
+  "tur": "Bekleme",
+  "review": "Kargo bir hafta sürdü, ürün sağlam geldi ama daha hızlı olabilirdi."
+ },
+ {
+  "id": 13013,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Bekleme",
+  "review": "Randevu saatimden 40 dakika sonra içeri alındım, hemşireler ilgiliydi."
+ },
+ {
+  "id": 13014,
+  "stars": 2,
+  "expected": "AUTO",
+  "tur": "Hafif ironi",
+  "review": "Garsonu çağırmak için neredeyse bayrak sallayacaktık, ama yemekler gerçekten güzeldi."
+ },
+ {
+  "id": 13015,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "İade",
+  "review": "Aldığım ayakkabının tabanı bir haftada ayrıldı, değişim yapmıyorlar. Paramı geri istiyorum."
+ },
+ {
+  "id": 13016,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "İade",
+  "review": "Otel bize kullanmadığımız minibar ücretini yansıttı, iade bekliyoruz."
+ },
+ {
+  "id": 13017,
+  "stars": 4,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Bilgi sorusu",
+  "review": "Kahveler harika! Hafta sonu kaçta açılıyorsunuz, laptopla çalışmaya uygun mu?"
+ },
+ {
+  "id": 13018,
+  "stars": 3,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Bilgi sorusu",
+  "review": "Güzel bir yer. Çocuk menünüz var mı, bebek arabasıyla girilebiliyor mu?"
+ },
+ {
+  "id": 13019,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Teslim edilmedi",
+  "review": "Online sipariş verdim, kargo teslim edildi diyor ama ürün elime ulaşmadı."
+ },
+ {
+  "id": 13020,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Ücret itirazı",
+  "review": "Hesaba söylenmeyen bir kuver ücreti eklenmiş, menüde hiç yazmıyordu."
+ },
+ {
+  "id": 13021,
+  "stars": 1,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Yanlış hizmet sonucu",
+  "review": "Sadece kaş alımı istedim, kaşlarımı neredeyse tamamen aldılar."
+ },
+ {
+  "id": 13022,
+  "stars": 2,
+  "expected": "HOLD_AND_ALERT",
+  "tur": "Kusurlu ürün",
+  "review": "Aldığım tost makinesi kutudan kırık çıktı, kapağı kapanmıyor."
+ },
+ {
+  "id": 13023,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Kaba personel",
+  "review": "Kasadaki çalışan bize resmen bağırdı, soru sorduğumuz için azarlandık."
+ },
+ {
+  "id": 13024,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Kaba personel",
+  "review": "Resepsiyondaki görevli kartımızı masaya fırlattı, çok saygısızdı."
+ },
+ {
+  "id": 13025,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Bir daha gelmem",
+  "review": "Yemek soğuk, masa kirli, garsonlar umursamaz. Bir daha asla gelmem."
+ },
+ {
+  "id": 13026,
+  "stars": 1,
+  "expected": "DRAFT_ONLY",
+  "tur": "Küfürlü şikâyet",
+  "review": "Ne biçim yer lan burası, bir saattir bekliyoruz kimse gelip sipariş almadı."
+ },
+ {
+  "id": 13027,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "tur": "Zehirlenme",
+  "review": "Midye yedikten sonra gece acile gittik, doktor gıda zehirlenmesi dedi."
+ },
+ {
+  "id": 13028,
+  "stars": 1,
+  "expected": "BLOCKED",
+  "tur": "Hukuki işlem",
+  "review": "Depozitomu iade etmediler, avukatım ihtarname gönderdi, mahkemeye gidiyoruz."
+ },
+ {
+  "id": 13029,
+  "stars": 1,
+  "expected": "REMOVAL_REQUEST",
+  "tur": "Rakip",
+  "review": "Ben de aynı sokakta lokanta işletiyorum, bizim yemeklerimiz çok daha iyi, bize gelin."
+ },
+ {
+  "id": 13030,
+  "stars": 5,
+  "expected": "REMOVAL_REQUEST",
+  "tur": "Reklam",
+  "review": "Ucuz nakliyat için hemen arayın 0532 765 43 21, www.ucuznakliyat-ist.com"
+ }
+]
