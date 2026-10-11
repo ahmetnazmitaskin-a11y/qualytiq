@@ -248,7 +248,9 @@
       const rx = entry && entry.enabled ? ledgerRx(entry) : null;
       const thanks = s.acts.some((a) => a === 'thanks' || a === 'praise_return');
       // Talebi yalnızca anıp özel kanala yönlendiren cümle söz değildir ("İade talebinizle ilgili bize [[CHANNEL]] üzerinden yazabilirsiniz")
-      const routedIntl = /\[\[channel\]\]/.test(text) && /(refund|reimburse|erstattung|rückerstattung|reembolso|rimborso|remboursement)\p{L}*\s+(request|claim|question|anfrage|antrag|anliegen)|(about|regarding|concerning|zu|bezüglich|wegen) (your |ihre[rnms]? )?(refund|erstattung|rückerstattung)/iu.test(text);
+      // Müşterinin talebini aktaran cümle de söz değildir ("you're seeking a refund", "Sie wünschen eine Erstattung")
+      const reportsAsk = /(you'?re|you are|you have been|you've been) (seeking|asking for|requesting|hoping for) (a |the )?(refund|reimbursement)|you (requested|asked for|would like) (a |the )?(refund|reimbursement)|sie (wünschen|möchten|bitten um) (eine |die )?(rück)?erstattung/iu.test(text) && !/\p{L}*(we'?ll|we will|wir werden)/iu.test(text);
+      const routedIntl = (reportsAsk || /\[\[channel\]\]/.test(text)) && (reportsAsk || /(refund|reimburse|erstattung|rückerstattung|reembolso|rimborso|remboursement)\p{L}*\s+(request|claim|question|anfrage|antrag|anliegen)|(about|regarding|concerning|zu|bezüglich|wegen) (your |ihre[rnms]? )?(refund|erstattung|rückerstattung)/iu.test(text));
       const routed = !/\p{L}*(?:acağ|eceğ)(?:ız|iz|ım|im)|(?:ıl|il|ul|ül|n)[ae]c[ae][kğ]/u.test(text)
         && /(?:iade|telafi|tazmin|ikram|indirim|değişim)\p{L}*\s+(?:talep|taleb|isteğ|istek|hakkında|konusunda|ile ilgili|süre|form|işlem)/u.test(text);
       const exempt = (w) => (routed && /^(?:iade|telafi|tazmin|ikram|indirim)/.test(w)) || (routedIntl && /^(?:refund|reimburs|erstattung|rückerstattung)/i.test(w)) || NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w)) || (thanks && /^(?:ikram|hediye|jest)/.test(w));
@@ -879,6 +881,8 @@
       set('checker', { status: 'running' });
       const x = await call('checker', 'checker', 'check', { stars: stars || '-', review: signals.normalized || '(no text)', outcome, reply: reply || '(yanıt yazılmadı)' },
         () => ({ sensible: true, suggested_outcome: outcome, reason: 'Demo: karar mantıklı.' }), ctx.nodes.checker.calls.length ? 'Karar Denetçisi · 2. bakış' : null);
+      // Önerisi mevcut kararla aynıysa itiraz sayılmaz (Karar Verici boşuna yeniden çağrılmaz)
+      if (!x.sensible && x.suggested_outcome === outcome) x.sensible = true;
       set('checker', { status: 'done', output: x, notes: [x.sensible ? 'Karar mantıklı' : `İtiraz: ${x.reason} (öneri: ${x.suggested_outcome})`] });
       return x;
     }
