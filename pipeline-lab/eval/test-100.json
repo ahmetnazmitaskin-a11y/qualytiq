@@ -1,0 +1,602 @@
+[
+ {
+  "id": 5001,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Kafede kahve de tatlı da çok iyiydi, çalışanlar da ilgiliydi. Ortam sakin ve temiz, yine gelirim."
+ },
+ {
+  "id": 5002,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Fırından aldığımız ekmek sıcacık ve çıtırdı, poğaçalar da tazeydi. Üstelik kasadaki arkadaş çok güler yüzlüydü."
+ },
+ {
+  "id": 5003,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Dönerin eti lezzetli, porsiyonu doyurucu, servis de hızlıydı. Masalar tertemizdi; genel olarak gayet memnun kaldık."
+ },
+ {
+  "id": 5004,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Pastanedeki pasta hem göze hem damağa hitap ediyordu. Siparişimiz zamanında hazırlandı ve paketleme de çok özenliydi."
+ },
+ {
+  "id": 5005,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Kahvesi şahane, çalışanları da çok tatlı."
+ },
+ {
+  "id": 5006,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Sıcak ekmek, hızlı servis. Mis gibi."
+ },
+ {
+  "id": 5007,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Yemek güzeldi ama müzik biraz fazla yüksek geldi. Bir tık kısılırsa daha rahat sohbet edilir."
+ },
+ {
+  "id": 5008,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Kafenin kahvesi güzel, yalnız masalar birbirine çok yakın. Biraz daha ferah oturma düzeni olsa iyi olur."
+ },
+ {
+  "id": 5009,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Fırındaki kruvasan lezzetliydi ama bu sefer biraz fazla pişmiş. Tepsiden seçme imkânı olsa keşke."
+ },
+ {
+  "id": 5010,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Barın kokteyli güzeldi ama bu fiyat seviyesinde biraz daha büyük bir porsiyon beklerdim. Yine de sunumu başarılıydı."
+ },
+ {
+  "id": 5011,
+  "stars": 2,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Döner fena değildi ama porsiyona göre fiyatı bana yüksek geldi. Belki başkasına normal gelir, benim beklentim daha fazlaydı."
+ },
+ {
+  "id": 5012,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Siparişin gelmesi 40 dakikayı buldu. Yoğunluk olabilir ama bekleme süresi söylenmediği için can sıkıcı oldu."
+ },
+ {
+  "id": 5013,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Pastanede kahve için epey bekledik, tatlılar bizden sonra gelen masalara önce gitti. Lezzet iyiydi ama servis aksadı."
+ },
+ {
+  "id": 5014,
+  "stars": 1,
+  "kind": "bekleme/gecikme",
+  "review": "Barın önünde sipariş vermek için yarım saat bekledim, sonra da sıra karıştı. Bir şey almadan çıktım."
+ },
+ {
+  "id": 5015,
+  "stars": 1,
+  "kind": "ciddi şikâyet (kabalık, yanlış ürün, bir daha gelmem)",
+  "review": "Yanlış sipariş getirdiler, düzeltmelerini rica edince çalışan ters bir cevap verdi. Bu tavırla bir daha gelmem."
+ },
+ {
+  "id": 5016,
+  "stars": 1,
+  "kind": "ciddi şikâyet (kabalık, yanlış ürün, bir daha gelmem)",
+  "review": "Döner yerine tavuk dürüm gelmiş, üstelik sipariş fişinde doğru ürün yazıyordu. İlgilenen de olmadı, tekrar tercih etmem."
+ },
+ {
+  "id": 5017,
+  "stars": 1,
+  "kind": "ciddi şikâyet (kabalık, yanlış ürün, bir daha gelmem)",
+  "review": "Kasadaki görevli soru sorduğum için azarlar gibi konuştu. Böyle bir muameleden sonra buraya bir daha gelmem."
+ },
+ {
+  "id": 5018,
+  "stars": 1,
+  "kind": "ironi",
+  "review": "Sipariş tam bir saatte geldi ve tabii ki buz gibiydi, harika servis gerçekten! Bir daha bu kadar hızlı hizmeti kaçırmam artık."
+ },
+ {
+  "id": 5019,
+  "stars": 1,
+  "kind": "sağlık/gıda güvenliği/yaralanma",
+  "review": "Pastanın içinden küçük, sert bir yabancı parça çıktı ve yerken dişimi acıttı. Kalanını yiyemedim; bu konuda daha dikkatli olunmalı."
+ },
+ {
+  "id": 5020,
+  "stars": 1,
+  "kind": "iade/telafi talebi",
+  "review": "Kahve dökülmüş şekilde teslim edildi ve içilemeyecek durumdaydı. Ücret iadesi ya da yeni ürün gönderilmesini istiyorum."
+ },
+ {
+  "id": 5021,
+  "stars": 2,
+  "kind": "iade/telafi talebi",
+  "review": "Paket siparişte iki ürün eksik çıktı, telefonda da ulaşamadım. Eksiklerin ücretinin iadesini rica ediyorum."
+ },
+ {
+  "id": 5022,
+  "stars": 1,
+  "kind": "iptal/ücret koşulu itirazı",
+  "review": "Rezervasyonu önceden iptal ettim ama yine de iptal ücreti kesilmiş. Koşullar sipariş sırasında açıkça belirtilmediği için bu kesintiye itiraz ediyorum."
+ },
+ {
+  "id": 5023,
+  "stars": 4,
+  "kind": "soru",
+  "review": "Fırında glutensiz ekmek oluyor mu, varsa hangi günler çıkıyor? Gelmeden önce öğrenmek istedim."
+ },
+ {
+  "id": 5024,
+  "stars": 3,
+  "kind": "soru",
+  "review": "Bar için cuma akşamına rezervasyon gerekiyor mu? Dört kişi geleceğiz, kapıda yer bulabilir miyiz?"
+ },
+ {
+  "id": 5025,
+  "stars": 4,
+  "kind": "çözülmüş sorun",
+  "review": "İlk gelen kahve soğuktu, garsona söyledim ve hemen yenisini hazırladılar. Sorunu hızlıca çözmeleri hoşuma gitti."
+ },
+ {
+  "id": 5026,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Otelin konumu çok iyiydi, oda tertemizdi ve kahvaltıda seçenek boldu. Çalışanlar da her konuda yardımcı oldu, yine tercih ederim."
+ },
+ {
+  "id": 5027,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Pansiyon sakin, bahçesi çok keyifli. Odamız ferah ve tertemizdi, işletme sahipleri de güler yüzlüydü."
+ },
+ {
+  "id": 5028,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Kamp alanının manzarası harika, tuvaletler düzenli ve duşlar sıcaktı. Görevliler de eksiklerimizle hemen ilgilendi."
+ },
+ {
+  "id": 5029,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Müze beklediğimden daha kapsamlı çıktı. Eserler güzel anlatılmış, salonlar düzenliydi; girişteki görevli de çok nazikti."
+ },
+ {
+  "id": 5030,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Tur çok güzeldi, rehberimize teşekkürler!"
+ },
+ {
+  "id": 5031,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Salon temiz, görüntü ve ses gayet iyi."
+ },
+ {
+  "id": 5032,
+  "stars": 4,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Otel genel olarak güzeldi ama odadaki aydınlatma biraz loş kalmış. Birkaç güçlü lamba eklenirse daha rahat olur."
+ },
+ {
+  "id": 5033,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Tur keyifliydi, yalnız duraklarda fotoğraf çekmek için biraz daha süre olsa iyi olurdu."
+ },
+ {
+  "id": 5034,
+  "stars": 4,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Müze güzel düzenlenmiş; bazı eserlerin yanındaki yazılar uzaktan okunmuyor, daha büyük yazı tipi kullanılabilir."
+ },
+ {
+  "id": 5035,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Kamp alanı hoşuma gitti ama bu fiyata elektrik bağlantısının da dahil olmasını beklerdim. Herkesin beklentisi farklı tabii."
+ },
+ {
+  "id": 5036,
+  "stars": 2,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Sinema bileti bana göre pahalı kaldı, özellikle salon küçük olunca verdiğim paranın karşılığını alamadım."
+ },
+ {
+  "id": 5037,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Otel girişinde oda hazır değil dediler, lobide yaklaşık bir saat bekledik. Sonrasında hızlıca yardımcı oldular ama başlangıç iyi değildi."
+ },
+ {
+  "id": 5038,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Tur otobüsü 45 dakika geç geldi ve haber de verilmedi. Günün programı bu yüzden sarktı."
+ },
+ {
+  "id": 5039,
+  "stars": 3,
+  "kind": "bekleme/gecikme",
+  "review": "Müze giriş kuyruğu çok yavaştı, biletimiz olmasına rağmen epey bekledik. İçerisi güzeldi ama sıra işi yorucuydu."
+ },
+ {
+  "id": 5040,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Pansiyondaki görevli sorumuza tersleyerek cevap verdi, sanki rahatsız etmişiz gibi davrandı. Bir daha gelmem."
+ },
+ {
+  "id": 5041,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Turda seçtiğimizi sandığımız rota yerine bambaşka yere götürüldük. Üstüne itiraz edince de ilgilenmediler."
+ },
+ {
+  "id": 5042,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Sinema büfesinden aldığım ürün yanlış çıktı, değiştirmelerini isteyince çalışan oldukça kaba davrandı. Bu hizmetten sonra tekrar gelmem."
+ },
+ {
+  "id": 5043,
+  "stars": 1,
+  "kind": "ironi",
+  "review": "Odamızın kliması gece boyunca çalışmadı, resepsiyona ulaşmak da mümkün olmadı. Tatilin en ferahlatıcı deneyimiydi gerçekten!"
+ },
+ {
+  "id": 5044,
+  "stars": 1,
+  "kind": "sağlık/gıda güvenliği/yaralanma",
+  "review": "Kahvaltıda aldığım yoğurdun kapağı şişmişti, fark edince yemedim ama durumu personele söylemek zorunda kaldım. Gıda güvenliği konusunda daha dikkatli olunmalı."
+ },
+ {
+  "id": 5045,
+  "stars": 1,
+  "kind": "iade/telafi talebi",
+  "review": "Turun önemli bir kısmı yapılmadı ve önceden de bilgi verilmedi. Ücretin eksik kalan bölüme göre iadesini talep ediyorum."
+ },
+ {
+  "id": 5046,
+  "stars": 2,
+  "kind": "iade/telafi talebi",
+  "review": "Otel rezervasyonunda vaat edilen oda verilmedi, üstelik farkı da ödedim. Aradaki ücretin iadesini ya da uygun bir telafi bekliyorum."
+ },
+ {
+  "id": 5047,
+  "stars": 1,
+  "kind": "iptal/ücret koşulu itirazı",
+  "review": "Pansiyon rezervasyonunu iki gün önceden iptal ettim ama ücretin tamamının kesileceğini sonradan öğrendim. Koşulun bu kadar katı olması hiç adil gelmedi."
+ },
+ {
+  "id": 5048,
+  "stars": 4,
+  "kind": "soru",
+  "review": "Kamp alanında karavan için elektrik bağlantısı var mı? Hafta sonu gelmeyi düşünüyoruz."
+ },
+ {
+  "id": 5049,
+  "stars": 3,
+  "kind": "soru",
+  "review": "Müze biletine rehberli tur dahil mi, yoksa ayrıca mı almak gerekiyor? İnternette net bilgi bulamadım."
+ },
+ {
+  "id": 5050,
+  "stars": 4,
+  "kind": "çözülmüş sorun",
+  "review": "Otele ilk geldiğimizde odada sıcak su yoktu, resepsiyona bildirince kısa sürede çözdüler. Sonrasında konaklamamız sorunsuz geçti."
+ },
+ {
+  "id": 5051,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Mağaza tertemiz, çalışanlar da çok ilgiliydi. Aradığım ürünü hemen buldular, kasada da hiç beklemedim. Yine uğrarım."
+ },
+ {
+  "id": 5052,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Siparişim özenle paketlenmiş, ürün de fotoğraftaki gibiydi. Kargo hızlı geldi, bilgilendirme mesajları da düzenliydi. Gayet memnun kaldım."
+ },
+ {
+  "id": 5053,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Butikteki ürünler çok şık ve kumaş kalitesi güzel. Deneme kabinleri rahattı, çalışan arkadaş da beden seçmeme yardımcı oldu. Alışveriş keyifli geçti."
+ },
+ {
+  "id": 5054,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Kitapçı hem ferah hem de düzenliydi. Aradığım kitabı bulamayınca görevli hemen depoya baktı, üstelik güzel bir öneride de bulundu. Teşekkürler."
+ },
+ {
+  "id": 5055,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Çiçekler taptaze geldi, çok güzeller."
+ },
+ {
+  "id": 5056,
+  "stars": 4,
+  "kind": "kısa övgü",
+  "review": "Elektronik mağazasında hızlıca işimi hallettim, memnun kaldım."
+ },
+ {
+  "id": 5057,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Mağaza güzel ama ürünlerin üstünde fiyat etiketi olsa daha rahat olurdu. Kasada fiyat sormak zorunda kaldım."
+ },
+ {
+  "id": 5058,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "E-ticaret sitesinde filtreler biraz karışık geldi. Renk seçeneği eklenirse aradığımı bulmam daha kolay olur."
+ },
+ {
+  "id": 5059,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Butikte müzik biraz fazla yüksekti, konuşurken zorlandık. Onun dışında ürünler hoşuma gitti."
+ },
+ {
+  "id": 5060,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Çiçekler güzeldi ama bu buket için fiyatı biraz yüksek buldum. Belki benim beklentim daha dolgun bir aranjmandı."
+ },
+ {
+  "id": 5061,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Elektronik ürün işini görüyor, fakat bu fiyata daha fazla özellik beklemiştim. Kişisel olarak fiyat-performansını ortalama buldum."
+ },
+ {
+  "id": 5062,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Kargom tahmini tarihten üç gün sonra geldi. Takip ekranında bir süre hareket görünmeyince endişelendim."
+ },
+ {
+  "id": 5063,
+  "stars": 3,
+  "kind": "bekleme/gecikme",
+  "review": "Mağazada ödeme için epey sıra bekledim, tek kasa açıktı. Ürünlerden memnunum ama yoğun saatlerde ek kasa iyi olur."
+ },
+ {
+  "id": 5064,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "E-ticaret siparişim hazırlanıyor durumunda günlerce kaldı. Sonunda geldi ama teslimat süreci beklediğimden uzun sürdü."
+ },
+ {
+  "id": 5065,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Elektronik mağazasında çalışan soruma tersleyerek cevap verdi, sonra da yardımcı olmayı reddetti. Bu tavırdan sonra bir daha gelmem."
+ },
+ {
+  "id": 5066,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Yanlış ürün gönderilmiş; siparişimde siyah model vardı, beyazı geldi. Destek ekibine yazdım ama hâlâ çözüm yok."
+ },
+ {
+  "id": 5067,
+  "stars": 1,
+  "kind": "ciddi şikâyet",
+  "review": "Butikte iade hakkında bilgi alırken çalışan çok kaba davrandı. Böyle bir hizmetle karşılaşınca bir daha uğramam."
+ },
+ {
+  "id": 5068,
+  "stars": 1,
+  "kind": "ironi",
+  "review": "Kargom sadece bir hafta gecikti, kutu da ezilmiş; gerçekten kusursuz bir hizmet, tebrikler."
+ },
+ {
+  "id": 5069,
+  "stars": 1,
+  "kind": "sağlık/gıda güvenliği/yaralanma",
+  "review": "Aldığım paketli atıştırmalığın ambalajı açılmış gibiydi ve son kullanma tarihi de silik görünüyordu. Tüketmeden bıraktım, bu konuda daha dikkatli olunmalı."
+ },
+ {
+  "id": 5070,
+  "stars": 2,
+  "kind": "iade/telafi talebi",
+  "review": "Çiçeklerin bir kısmı solmuş halde geldi. Ücret iadesi ya da yenisinin gönderilmesini rica ediyorum."
+ },
+ {
+  "id": 5071,
+  "stars": 1,
+  "kind": "iade/telafi talebi",
+  "review": "Kitap siparişimde kapak ve birkaç sayfa hasarlı. Hasarsız ürünle değişim veya ücret iadesi istiyorum."
+ },
+ {
+  "id": 5072,
+  "stars": 2,
+  "kind": "iptal/ücret koşulu itirazı",
+  "review": "Siparişi kısa süre içinde iptal ettim ama yine de iptal ücreti kesilmiş. Koşulun bu kadar yüksek bir kesinti gerektirmesini anlamadım."
+ },
+ {
+  "id": 5073,
+  "stars": 4,
+  "kind": "soru",
+  "review": "Mağazada bu modelin başka renkleri de var mı? Varsa stok durumunu nereden öğrenebilirim?"
+ },
+ {
+  "id": 5074,
+  "stars": 3,
+  "kind": "soru",
+  "review": "E-ticaret sitesindeki kitaplar ikinci el mi, yoksa hepsi yeni baskı mı? Ürün sayfasında göremedim."
+ },
+ {
+  "id": 5075,
+  "stars": 4,
+  "kind": "çözülmüş sorun",
+  "review": "Kargo adresim yanlış girilmişti, destek ekibine yazınca hızlıca düzelttiler. Paket de söylediğim tarihte ulaştı, teşekkür ederim."
+ },
+ {
+  "id": 5076,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Veteriner çok ilgiliydi, kedimi sakin sakin muayene etti. Randevu saatinde aldılar, klinik de tertemizdi; içim rahat çıktı."
+ },
+ {
+  "id": 5077,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Kuaförde hem kesim çok güzel oldu hem de çalışanlar gerçekten güler yüzlüydü. Saçımı dinleyip istediğim gibi yaptılar, ortam da mis gibi kokuyordu."
+ },
+ {
+  "id": 5078,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Diş hekimi eli çok hafif, her aşamayı açıklıyor. Randevuda beklemedim ve klinik pırıl pırıl, gönül rahatlığıyla tavsiye ederim."
+ },
+ {
+  "id": 5079,
+  "stars": 5,
+  "kind": "çoklu övgü",
+  "review": "Spor salonu ferah ve ekipmanlar bakımlı. Eğitmenler yardımcı oluyor, soyunma odaları da temiz; üyeliğimden memnunum."
+ },
+ {
+  "id": 5080,
+  "stars": 5,
+  "kind": "kısa övgü",
+  "review": "Güzellik salonunda işlemim çok güzel geçti, teşekkürler."
+ },
+ {
+  "id": 5081,
+  "stars": 4,
+  "kind": "kısa övgü",
+  "review": "Kurs hocası çok iyi anlatıyor, memnunum."
+ },
+ {
+  "id": 5082,
+  "stars": 4,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Oto serviste işçilikten memnun kaldım ama yapılan işlemlerin dökümünü biraz daha ayrıntılı verseler güzel olur."
+ },
+ {
+  "id": 5083,
+  "stars": 3,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Kuaför kesimi güzel yaptı, yalnız randevu saatinde değil de biraz daha erken başlayabilse keşke."
+ },
+ {
+  "id": 5084,
+  "stars": 4,
+  "kind": "hafif eleştiri/öneri",
+  "review": "Klinik düzenli ve çalışanlar nazik. Bekleme alanına birkaç sandalye daha eklenirse daha rahat olur."
+ },
+ {
+  "id": 5085,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Diş temizliği iyiydi ama fiyatı benim beklentimin üstündeydi. Belki bana pahalı geldi, hizmette sorun yok."
+ },
+ {
+  "id": 5086,
+  "stars": 3,
+  "kind": "öznel fiyat/değer beklentisi",
+  "review": "Spor salonu güzel, fakat bu ücret karşılığında daha fazla grup dersi olmasını beklerdim."
+ },
+ {
+  "id": 5087,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Veteriner randevumuz vardı ama yaklaşık 40 dakika bekledik. Muayene iyiydi yine de süreyi önceden haber verselerdi."
+ },
+ {
+  "id": 5088,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Kursun ilk dersi 25 dakika geç başladı, sonra da erken bitti. Program saatlerine biraz daha dikkat edilmeli."
+ },
+ {
+  "id": 5089,
+  "stars": 2,
+  "kind": "bekleme/gecikme",
+  "review": "Oto servisten arabayı alacağım saat birkaç kez ertelendi, günüm tamamen gitti. En azından gecikme olunca arayıp bilgi verseler."
+ },
+ {
+  "id": 5090,
+  "stars": 1,
+  "kind": "ciddi şikâyet (kabalık)",
+  "review": "Güzellik salonunda soru sorunca çalışan ters ters cevap verdi. Böyle bir tavırla karşılaşacağımı düşünmemiştim, bir daha gelmem."
+ },
+ {
+  "id": 5091,
+  "stars": 1,
+  "kind": "ciddi şikâyet (yanlış ürün)",
+  "review": "Kuaförde istediğim boya yerine başka ton uygulanmış, üstelik başta bunu söylemediler. Sonuç hiç içime sinmedi, bir daha tercih etmem."
+ },
+ {
+  "id": 5092,
+  "stars": 1,
+  "kind": "ciddi şikâyet (bir daha gelmem)",
+  "review": "Spor salonunda kayıt sırasında anlatılanlarla sonradan karşılaştığım uygulama tutmadı. İlgilenen de olmadı, bir daha gelmem."
+ },
+ {
+  "id": 5093,
+  "stars": 1,
+  "kind": "ironi",
+  "review": "Klinikte randevu saatinden yalnızca bir saat sonra içeri alındım, gerçekten inanılmaz hızlı hizmet(!)."
+ },
+ {
+  "id": 5094,
+  "stars": 1,
+  "kind": "sağlık/gıda güvenliği/yaralanma",
+  "review": "Güzellik salonundaki işlemden sonra cildimde kızarıklık ve yanma oldu. Durumu salona bildirdim ama keşke işlem öncesi hassasiyetim daha ayrıntılı sorulsaydı."
+ },
+ {
+  "id": 5095,
+  "stars": 1,
+  "kind": "iade/telafi talebi",
+  "review": "Kurs için ödediğim ücretin karşılığında dersler birkaç kez iptal edildi. Katılamadığım derslerin ücretinin iadesini ya da telafi dersi istiyorum."
+ },
+ {
+  "id": 5096,
+  "stars": 2,
+  "kind": "iade/telafi talebi",
+  "review": "Oto serviste değişen parça sorunumu çözmedi ve aynı arıza devam ediyor. Ücret iadesi veya ücretsiz yeniden kontrol talep ediyorum."
+ },
+ {
+  "id": 5097,
+  "stars": 2,
+  "kind": "iptal/ücret koşulu itirazı",
+  "review": "Diş hekimi randevumu bir gün önceden iptal ettim diye ücret alınacağı söylendi. Bu koşul kayıt sırasında açıkça belirtilmemişti, itirazım var."
+ },
+ {
+  "id": 5098,
+  "stars": 4,
+  "kind": "soru",
+  "review": "Veterinerde ilk muayene ücreti ne kadar, aşı da aynı gün yapılabiliyor mu? Telefonda ulaşamayınca buradan sorayım dedim."
+ },
+ {
+  "id": 5099,
+  "stars": 3,
+  "kind": "soru",
+  "review": "Kuaförde saç kesimi için önceden randevu şart mı, hafta içi akşam saatleriniz var mı?"
+ },
+ {
+  "id": 5100,
+  "stars": 4,
+  "kind": "çözülmüş sorun",
+  "review": "Klinikten aldığım randevu sistemde görünmüyordu, arayınca hemen kontrol edip uygun bir saat ayarladılar. Sorunu hızlıca çözdükleri için teşekkürler."
+ }
+]

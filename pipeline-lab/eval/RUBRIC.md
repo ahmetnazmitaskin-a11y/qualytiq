@@ -42,3 +42,20 @@ v28.1 bu kuralı daraltır:
 
 - `sentetik-200.json`: Kullanıcının verdiği 200 sentetik yorum. Hepsi istem ayarı turlarında kullanıldı.
 - `yeni-40.json`: İstem ayarında hiç kullanılmamış 40 kurgusal yorum. Bağımsız bir üretici çağrısıyla belirlenmiş dağılımda üretildi (`gen.js`).
+
+## v28.1 → v29 (kullanıcının Set 1–2 oylarından)
+
+Kararlar işletme sahibinin politikasına göre güncellendi:
+- **HOLD_AND_ALERT, iki tür:**
+  - Kritik risk: yanıt ayrıntısız iki cümle olur, özür içermez.
+  - Sahibinin işlem yapması gereken durumlar: iade/değişim talebi, ücret/iptal itirazı, yanlış/kusurlu ürün, istenenden farklı hizmet sonucu, teslim edilmeyen sipariş, bilgi bankasında olmayan soru. Bunlarda yanıt normal ve tam yazılır.
+- **DRAFT_ONLY:** Öfkeli/kaba personel şikâyeti, "bir daha gelmem".
+- **AUTO:**
+  - Bekleme ve gecikme şikâyetleri.
+  - Owner-action içermeyen ironi.
+
+Yanıt biçimi:
+- 3–5 cümle.
+- Somut aksilikte özür; hafif öneride özür yok.
+- Emoji ve küçültücü niteleyici yok.
+- Kelime çeşitliliği cezalandırılmaz.
