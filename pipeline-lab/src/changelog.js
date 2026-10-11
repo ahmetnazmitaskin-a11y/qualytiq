@@ -7,6 +7,8 @@
       'Özür yalnızca işletmenin hatası olan somut aksilikte; kalabalık, öznel fiyat ve ortam beklentisinde "ekibimizle paylaşıyoruz" denir.',
       'Onarımdan sonra da kalan yeniden anlatım, zorunlu olmayan cümledeyse silinir; yanıt gereksiz yere taslağa düşmez.',
       'Karar Verici\'nin engel önerisini bekletmeye çeviren kural geri alındı: sizin Set 2 kararınıza göre masaj sonrası morluk gibi yaralanmalar engellenir.',
+      'İronik övgüyle anlatılan aksiliği sahibine gönderen kural geri alındı: sizin Set 2 kararınıza göre (araç yıkama) ironi, sahibinin işlem yapması gereken bir talep yoksa otomatik yayınlanır.',
+      'Kalıp kapanış temizliği yanıtı en az cümle sayısının (3) altına indirmez.',
       'Set 1+2 (30 yorum) gerileme testinin temel çizgisi kaydedildi; sonraki değişikliklerde bozulan eski doğrular otomatik listelenir.',
     ] },
     { v: '1.0.91', date: '11 Ekim 2026', title: '5×5 gerçek test sonrası düzeltmeler', items: [

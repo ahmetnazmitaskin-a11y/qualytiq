@@ -410,7 +410,8 @@
       const WISH = /(yeniden|tekrar|yine)\s(\S+\s){0,3}?(ağırla|görme|bekle|uğra|aramızda)|(ağırlamak|görmek)\p{L}*\s(\S+\s){0,2}?(mutluluk|memnun|isteriz|umarız)/u;
       const SHARE = /ekib\p{L}*\s(\S+\s){0,2}?paylaş/u;
       const again = !sn.acts.includes('ledger') && !sn.text.includes('[[CHANNEL]]') && ((WISH.test(t) && keep.some((k) => WISH.test(lowerL(k.text, 'tr')))) || (SHARE.test(t) && keep.some((k) => SHARE.test(lowerL(k.text, 'tr')))));
-      const floor = thanksAgain ? 1 : Math.min(2, biz.minSentences);
+      // Kalıp kapanış ve tekrar dilek silinirken yanıt en az cümle sayısının altına inmez
+      const floor = thanksAgain ? 1 : (filler || again) && !dup ? biz.minSentences : Math.min(2, biz.minSentences);
       if ((filler || dup || thanksAgain || again) && cur.sentences.length - deleted.length > floor) deleted.push(sn.text);
       else keep.push(sn);
     }
@@ -680,10 +681,7 @@
     const owner = [];
     if ((d.money_demand || 0) > 7) { add('FINANCIAL_DISPUTE', 'MANAGER'); owner.push('FINANCIAL_DISPUTE'); }
     if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
-    // İronik övgüyle anlatılan somut aksilik (bozuk klima, ezik kutu) 1–2★'da ciddi sayılır; ironi puanı düşürmesin
-    const ironicFailure = a.irony && (stars || 5) <= 2 && (a.complaints || []).some((c) => c.severity !== 'low');
     if ((a.complaints || []).some((c) => (['order_error', 'treatment_outcome', 'product_quality'].includes(c.category) && c.severity !== 'low') || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
-    else if (ironicFailure && (a.complaints || []).some((c) => ['order_error', 'treatment_outcome', 'product_quality', 'delivery', 'facilities', 'hygiene'].includes(c.category) || c.severity === 'high')) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
   }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
