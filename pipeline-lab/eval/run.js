@@ -23,7 +23,7 @@ let mem = Q.emptyMemory();
       if (c.memory) mem = c.memory;
       out.push({ id, stars: r.stars, review: r.review, outcome: c.outcome, reply: c.reply || '', reasons: c.reasons, scores: c.analysis && c.analysis.draft_scores, sec: Math.round((Date.now() - t0) / 1000), cost: c.totalCost, calls: c.calls,
         finalReview: c.finalReview ? { attempts: c.finalReview.attempts, first: c.finalReview.first, final: c.finalReview.final, log: c.finalReview.log } : null,
-        audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale, legal: c.legal });
+        audit: (c.reports || []).flatMap((x) => x.auditIssues || []), hard: (c.reports || []).flatMap((x) => x.violations.map((v) => v.rule)), decision: c.decision && c.decision.rationale, legal: c.legal, legalCalls: c.nodes.legal.calls.length, repair: c.repairLog || null });
     } catch (e) { out.push({ id, stars: r.stars, review: r.review, error: e.message }); }
   };
   await Promise.all(Array.from({ length: CONC }, async () => { while (queue.length) await one(queue.shift()); }));

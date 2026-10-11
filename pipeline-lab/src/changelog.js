@@ -2,16 +2,43 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
-    { v: '1.0.87', date: '11 Ekim 2026', title: 'Puansız yorumlar, hukuki risk, onarım kaydı', items: [
-      'Yalnızca puan verilen 4–5★ yorumlar ayrı yoldan gider: sadece Analist çalışır, 50 hazır yanıttan bellekte son kullanılmamış olan otomatik yayınlanır.',
-      'Yalnızca puan verilen 1–3★ yorumlara Yazar olay uydurmadan kısa bir yanıt yazar.',
-      'Tüketici hakem heyeti, avukat, ihtarname, dava gibi başlatılmış hukuki işlemler artık doğrudan engellenir.',
-      'Onarıma giden her yorum "Onarım kaydı" sayfasına kaydedilir; JSON olarak indirilebilir.',
-      'Açılışta güncelleme geçmişi gösterilir.',
+    { v: '1.0.88', date: '11 Ekim 2026', title: 'Güvenlik ve doğruluk düzeltmeleri', items: [
+      'Zehirlenme, acile gitme, ambulans, alerjik şok gibi akut sağlık olayları ve şiddet tehditleri artık Analist kaçırsa bile kodla engellenir (hukuki işlemle aynı yöntem).',
+      'Hazır yanıtlar ayrı listede tutulur: Yazar\'ın yanıtlarını bellekten itmez, "teşekkür ederiz" gibi temel ifadeleri yıpranmış saydırmaz.',
+      'İronik övgüyle anlatılan somut aksilik (bozuk klima, ezik kutu) 1–2★\'da sahibine alarmla bekletilir.',
+      'Kritik riskte Karar Verici\'nin engel önerisi artık yorumu tamamen engellemez; güvenli alındı yanıtıyla bekletilir.',
+      'İade hakkında bilgi sormak ve "arayıp bilgi verseler" gibi dilekler artık talep sayılmaz.',
+      'Yasal Denetçi önce kısa bir politika özetiyle ön eleme yapar; 26 bin karakterlik tam politika yalnızca şüpheli yorumlarda okunur.',
+      'Yalnızca puan verilen 1–3★ yorumlarda Analist ve Son Kontrol çalışmaz; Yazar kısa yanıtı yazar, Kör Denetçi kontrol eder.',
+      'Bellek işletme başına ayrıldı; farklı işletmelerin yanıtları birbirini etkilemez.',
+      'Puanlayıcı artık farklı model ailesinden (Claude Haiku 5.5); kendi yazdığını puanlama yanlılığı azalır.',
+      'Gerileme testi: istem değişikliğinden sonra Set 1+2 otomatik çalıştırılır, bozulan eski doğrular listelenir.',
     ] },
-    { v: '1.0.84', date: '11 Ekim 2026', title: 'Sürüm numarası', items: [
-      'Her derleme yeni sürüm numarası alır; dosya adında ve sol alt köşede görünür.',
-      'Akış şeması yeniden düzenlendi: oklar kesişmez, Yasal Denetçi ve tüm sonuçlar şemada.',
+    { v: '1.0.87', date: '11 Ekim 2026', title: 'Güncelleme ekranında sürüm işareti', items: [
+      'Güncelleme geçmişinde kullandığınız sürüm mavi çizgiyle işaretlenir ve tam sürüm numarası yazılır.',
+      'İşlevsel bir değişiklik yok; yalnızca bu ekranın düzeltmesi.',
+    ] },
+    { v: '1.0.86', date: '11 Ekim 2026', title: 'İstem güncellemesinin mevcut kurulumlara ulaşması', items: [
+      'Ayar sürümü 40\'tan 41\'e çıktı: daha önce kurulmuş uygulamalar Analist\'in hukuki işlem kuralını ve Yazar\'ın yorumsuz puan kuralını ilk açılışta otomatik alır.',
+      'Bu olmadan 1.0.85\'teki istem değişiklikleri yalnızca yeni kurulumlarda geçerli olurdu.',
+    ] },
+    { v: '1.0.85', date: '11 Ekim 2026', title: 'Puansız yorumlar, hukuki risk, onarım kaydı', items: [
+      'Yalnızca puan verilen 4–5★ yorumlar ayrı yoldan gider: sadece Analist çalışır, 50 hazır yanıttan son kullanılmamış olan otomatik yayınlanır. Şemada 1a\'dan çıkan ayrı ok.',
+      'Yalnızca puan verilen 1–3★ yorumlara Yazar olay uydurmadan kısa yanıt yazar; yorumsuzda Yasal Denetçi çalışmaz.',
+      'Tüketici hakem heyeti, avukat, ihtarname, dava gibi başlatılmış hukuki işlemler doğrudan engellenir ("Avukat arkadaşımla geldik" gibi masum cümleler tetiklemez).',
+      'Onarıma giden her yorum "Onarım kaydı" sayfasına kaydedilir: sebep, önce/sonra metni, sonuç; JSON indirilebilir.',
+      'Uygulama açılırken güncelleme geçmişi gösterilir; menüde "Güncellemeler" sayfası.',
+    ] },
+    { v: '1.0.84', date: '11 Ekim 2026', title: 'Sürüm numarası ve şema', items: [
+      'Her derleme otomatik yeni sürüm numarası alır (1.0.<derleme no>); dosya adında ve sol alt köşede görünür. 0.9.x\'ten 1.0.84\'e atlama bu yüzden: numara o güne kadarki derleme sayısından gelir, arada yayınlanmış başka sürüm yok.',
+      'Sürüm sayfasında yalnızca son kurulum dosyası ve her zaman en yenisini veren sabit adlı bir kopya tutulur.',
+      'Akış şeması yeniden SVG şema oldu: ana hat ortada yukarıdan aşağı, erken çıkışlar ve döngüler sağda, hiçbir ok kesişmez.',
+    ] },
+    { v: '0.9.10', date: '11 Ekim 2026', title: 'Akış şemasında mantık düzeltmeleri', items: [
+      'Yasal Denetçi şemada hiçbir yere bağlı değildi; Analist\'in yanına, aynı anda çalışan adım olarak bağlandı.',
+      'Eksik sonuçlar eklendi: "Beklet ve uyar" ve "Kaldırma talebi".',
+      'Sahibine giden yorumlarda (iade vb.) sonuç kartı yanlışlıkla "yalnızca kısa alındı taslağı" diyordu; artık "yanıt hazır, sahibi onaylayınca yayınlanır" diyor.',
+      '"Beklet ve uyar" ile "Yanıt yok" aynı kırmızıdaydı; "Yanıt yok" koyu gri, "Kaldırma talebi" mor oldu.',
     ] },
     { v: '0.9.9', date: '11 Ekim 2026', title: 'Yasal Denetçi', items: [
       'Analist ile aynı anda çalışır; yorumu Google içerik politikasına göre inceler.',

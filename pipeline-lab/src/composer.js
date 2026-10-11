@@ -182,6 +182,7 @@
     const replies = (memory.replies || []).slice(0, Math.max(50, cfg.repliesWindow));
     return {
       replies,
+      stock: memory.stock || [],
       openings: replies.slice(0, cfg.openingsWindow).map((r) => openingOf(r.body)),
       closings: replies.slice(0, cfg.closingsWindow).map((r) => lastSentence(r.body)),
       genomes: (memory.genomes || []).slice(0, cfg.genomeHistory),
@@ -193,6 +194,12 @@
       for (const g of new Set([...wordGrams(r.body, 3), ...wordGrams(r.body, 4)])) count.set(g, (count.get(g) || 0) + 1);
     }
     return [...count].filter(([g, c]) => c >= cfg.wornMinCount && !g.includes('channel')).sort((x, y) => y[1] - x[1]).slice(0, cfg.wornTop).map(([g]) => g);
+  }
+  // Hazır yanıtlar ayrı listede tutulur: Yazar'ın yanıtlarını bellekten itmez, yıpranmış ifade sayımına girmez
+  function rememberStock(memory, body) {
+    const m = clone(memory || emptyMemory());
+    m.stock = [body].concat((m.stock || []).filter((x) => x !== body)).slice(0, 49);
+    return m;
   }
   function remember(memory, body, genome) {
     const m = clone(memory || emptyMemory());
@@ -437,7 +444,7 @@
     return out;
   }
 
-  function buildBrief(a, settings, mem, seed) {
+  function buildBrief(a, settings, mem, seed, stars) {
     const biz = settings.business, cfg = settings.composer;
     const complaint = isComplaint(a);
     const genomes = pickGenomes(a, biz, mem.genomes, seed, Math.max(1, Math.min(3, cfg.candidates || 2))).map((g) => genomeInstruction(g, a, biz));
@@ -449,7 +456,7 @@
     const brief = {
       mode: complaint ? 'complaint' : 'praise',
       irony: !!a.irony,
-      safe_acknowledgement: riskGate(a).hold,
+      safe_acknowledgement: riskGate(a, stars).hold,
       reply_language: lang,
       address_form: biz.address,
       sentences: { min: biz.minSentences, max: biz.maxSentences },
@@ -646,7 +653,7 @@
 
   // Kritik risk geçidi (Qualytiq yanıtlama standardı, bölüm E–H): puan ve kullanıcı ayarından bağımsız olarak
   // HOLD_AND_ALERT; yanıt yalnızca kısa, ayrıntısız bir "alındı" taslağı olarak hazırlanır ve sorumluya alarm gider.
-  function riskGate(a) {
+  function riskGate(a, stars) {
     const d = a.draft_scores || {}, r = a.risks || {};
     const codes = [], reviewers = [];
     const add = (code, who) => { if (!codes.includes(code)) codes.push(code); if (who && !reviewers.includes(who)) reviewers.push(who); };
@@ -663,7 +670,10 @@
     const owner = [];
     if ((d.money_demand || 0) > 7) { add('FINANCIAL_DISPUTE', 'MANAGER'); owner.push('FINANCIAL_DISPUTE'); }
     if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
+    // İronik övgüyle anlatılan somut aksilik (bozuk klima, ezik kutu) 1–2★'da ciddi sayılır; ironi puanı düşürmesin
+    const ironicFailure = a.irony && (stars || 5) <= 2 && (a.complaints || []).some((c) => c.severity !== 'low');
     if ((a.complaints || []).some((c) => (['order_error', 'treatment_outcome', 'product_quality'].includes(c.category) && c.severity !== 'low') || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    else if (ironicFailure && (a.complaints || []).some((c) => ['order_error', 'treatment_outcome', 'product_quality', 'delivery', 'facilities', 'hygiene'].includes(c.category) || c.severity === 'high')) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
   }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
@@ -690,16 +700,21 @@
   const POSITIVE_CHECK = /(uygundu|sorun (yaşamadım|yoktu)|kontrol ettim.*(temiz|uygun)|tazeydi|alerjen (konusunda|bilgisi).*(net|açık|bilgi verdi))/i;
   // Başlatılmış/duyurulmuş hukuki işlem: Analist düşük puanlasa da kesin hukuki risk sayılır (BLOCKED)
   const LEGAL_ACTION = /(tüketici hakem|tüketici mahkeme|ihtarname|suç duyurusu|savcılığa|savcılıkta|mahkemeye|dava (aç|açt|açaca|açıyor)|avukat\p{L}*\s+(\S+\s+){0,4}?(hazırl|başlat|görüş|ilet|gönder|devret|başvur|takip)|hukuki (süreç|işlem|yol)|cimer'?[ey])/iu;
+  // Akut sağlık olayı ve şiddet tehdidi de aynı şekilde: Analist kaçırsa bile kesin risk
+  const MEDICAL_EVENT = /(zehirlen(?!me(d|y|z))|acile? (git|gid|kaldır|başvur|koş)|acil servis|ambulans (çağır|geldi|gel|ile|la)|hastaneye (kaldır|git|gid|yat)|hastanelik|serum (tak|ver|yed)|adrenalin (kalem|iğne|şırınga)|anafilak|alerjik (şok|kriz|reaksiyon)|boğaz\p{L}* şiş|nefes alama)/iu;
+  const THREAT_ACT = /((dükkan|mekan|mekân|işletme|burayı|orayı|sizi|seni|hepinizi)\p{L}*\s+(\S+\s+){0,2}?(yakaca|basaca|dağıtaca|öldürece|gebertece|bulaca)|ateşe verece|öldürürüm|gebertirim|canınızı yakaca|canına okuya|kafanı(zı)? kıraca|bıçaklaya|silahla gel)/iu;
   function legalBoost(a, text) {
     if (LEGAL_ACTION.test(text || '')) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
+    if (MEDICAL_EVENT.test(text || '')) a.risks.medical = Math.max(a.risks.medical || 0, 0.9);
+    if (THREAT_ACT.test(text || '')) a.risks.threat = Math.max(a.risks.threat || 0, 0.9);
   }
 
   // Puansız 4–5★: bellekte son kullanılmamış hazır yanıt; hepsi kullanıldıysa en eski kullanılan
   function pickStock(mem, seed) {
     const pool = QPL.STOCK_REPLIES || [];
     const order = pool.slice().sort((x, y) => hashNum(seed + x) - hashNum(seed + y));
-    const used = mem.replies.map((r) => r.body);
-    return order.find((x) => !used.includes(x)) || order.slice().sort((x, y) => used.indexOf(y) - used.indexOf(x))[0];
+    const used = mem.stock || [];
+    return order.find((x) => !used.includes(x)) || used[used.length - 1] || order[0];
   }
 
   function boostScores(a, text) {
@@ -777,12 +792,22 @@
       const ratingOnly = signals.emptyText && (stars || 0) >= 4;
       const legalOn = cfg.legalCheck !== false && settings.roles.legal && pol && !signals.emptyText;
       if (legalOn) set('legal', { status: 'running' });
+      // Önce kısa özetle ön eleme; yalnızca şüphe varsa tam politika metniyle doğrulama
+      const legalVars = { platform: pol && pol.label, stars: stars || '-', review: signals.normalized || '(no text)' };
+      const legalMock = () => ({ violation: /rakip|reklam|hiç gitmedim/i.test(review), removable: /rakip|reklam|hiç gitmedim/i.test(review), confidence: 0.9, rules: [], summary: 'Demo denetimi.' });
       const legalCall = legalOn
-        ? call('legal', 'legal', 'policy', { platform: pol.label, stars: stars || '-', review: signals.normalized || '(no text)' }, () => ({ violation: false, removable: false, confidence: 0.9, rules: [], summary: 'Demo: ihlal yok.' }), null, { platform: pol.label, policy: pol.text })
-          .then((x) => { set('legal', { status: 'done', output: x, notes: [x.violation ? 'İhlal: ' + x.summary : 'Politika ihlali yok'] }); return x; })
+        ? (async () => {
+          let x = pol.screen ? await call('legal', 'legal', 'policy', legalVars, legalMock, 'Yasal Denetçi · ön eleme', { platform: pol.label, policy: pol.screen }) : null;
+          const screened = !!x;
+          if (!x || (x.violation && (x.confidence || 0) >= 0.3)) x = await call('legal', 'legal', 'policy', legalVars, legalMock, 'Yasal Denetçi · tam politika', { platform: pol.label, policy: pol.text });
+          set('legal', { status: 'done', output: x, notes: [(x.violation ? 'İhlal: ' + x.summary : 'Politika ihlali yok') + (screened && ctx.nodes.legal.calls.length === 1 ? ' (ön elemede temiz; tam politika okunmadı)' : '')] });
+          return x;
+        })()
         : Promise.resolve(null);
+      // Yorumsuz 1–3★: anlaşılacak metin yok; Analist çağrılmaz, boş analiz kodla kurulur
+      const noTextLow = signals.emptyText && !ratingOnly;
       const [a, legal] = await Promise.all([
-        call('analyst', 'analyst', 'understanding', { business_summary: QPL.businessSummary(biz), stars: stars || '-', review: signals.normalized || '(no text)' }, () => mockUnderstanding(review, stars, signals)),
+        noTextLow ? Promise.resolve(Object.assign(mockUnderstanding('', stars, signals), { risks: Object.fromEntries(RISK_KEYS.map((k) => [k, 0])) })) : call('analyst', 'analyst', 'understanding', { business_summary: QPL.businessSummary(biz), stars: stars || '-', review: signals.normalized || '(no text)' }, () => mockUnderstanding(review, stars, signals)),
         legalCall,
       ]);
       ctx.legal = legal;
@@ -798,10 +823,11 @@
       if (signals.specialPersonalData) a.risks.personal_data = Math.max(a.risks.personal_data, 0.92);
       boostScores(a, signals.normalized);
       legalBoost(a, signals.normalized);
-      ctx.risk = riskGate(a);
+      ctx.risk = riskGate(a, stars);
       ctx.analysis = a;
       const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
-      set('analyst', { status: 'done', output: a, notes: blockers.length ? ['Kesin risk: ' + blockers.map((k) => QPL.RISK_LABELS[k]).join(', ')] : [] });
+      if (noTextLow) set('analyst', { status: 'skipped', output: a, notes: ['Yorum metni yok: Analist çağrılmadı'] });
+      else set('analyst', { status: 'done', output: a, notes: blockers.length ? ['Kesin risk: ' + blockers.map((k) => QPL.RISK_LABELS[k]).join(', ')] : [] });
       if (blockers.length) {
         ctx.reasons = blockers.map((k) => 'Kesin risk: ' + QPL.RISK_LABELS[k]);
         set('blocked', { status: 'done', notes: ctx.reasons });
@@ -817,14 +843,14 @@
         const outcome = biz.autoReplyEnabled ? 'AUTO' : 'DRAFT_ONLY';
         ctx.reasons = [biz.autoReplyEnabled ? 'Yalnızca puan (4–5★): hazır yanıt otomatik yayınlanır' : 'Otomatik yayın kapalı'];
         set(outcome === 'AUTO' ? 'auto' : 'draft', { status: 'done', notes: ctx.reasons });
-        ctx.memory = remember(memory, body, null);
-        set('memory', { status: 'done', notes: ['Hazır yanıt belleğe eklendi; bir sonraki seçimde tekrar edilmez'] });
+        ctx.memory = rememberStock(memory, body);
+        set('memory', { status: 'done', notes: ['Hazır yanıt ayrı listeye eklendi; sonraki seçimlerde tekrar edilmez'] });
         return finish(outcome);
       }
 
       // 2 · Brif Motoru
       set('brief', { status: 'running' });
-      const { brief, genomeCodes } = buildBrief(a, settings, mem, seed);
+      const { brief, genomeCodes } = buildBrief(a, settings, mem, seed, stars);
       ctx.brief = brief;
       ctx.genomeCodes = Object.fromEntries(brief.genomes.map((g, i) => [g.id, genomeCodes[i]]));
       set('brief', { status: 'done', output: brief, notes: [`${brief.genomes.length} genom seçildi · ${brief.forbidden_terms.length} yasak kelime · ${brief.worn_phrases.length} yıpranmış ifade · bellekte ${mem.replies.length} yanıt`] });
@@ -856,7 +882,7 @@
           const shuffled = sentences.slice().sort((x, y) => hashNum(seed + x.id) - hashNum(seed + y.id));
           const candView = passing.map((r) => ({ id: r.genome_id, genome: ctx.genomeCodes[r.genome_id], text: bodyOf(r.candidate), lock_report: r.violations.length ? r.violations : 'clean', deleted_sentences: r.deleted }));
           // Hızlı yol: risksiz, sorusuz olumlu yorumda Karar Verici çağrılmaz; kararı kod verir
-          const fast = cfg.fastPraise && !isComplaint(a) && !(a.questions || []).length && RISK_KEYS.every((k) => (a.risks[k] || 0) < 0.1);
+          const fast = noTextLow || cfg.fastPraise && !isComplaint(a) && !(a.questions || []).length && RISK_KEYS.every((k) => (a.risks[k] || 0) < 0.1);
           const decCall = fast
             ? Promise.resolve({ ranking: passing.map((r) => ({ id: r.genome_id, understanding: 5, specificity: 4, naturalness: 4, voice: 4, restraint: 5, note: 'fast path' })), best: passing[0].genome_id, decision: 'AUTO', analysis_gaps: [], owner_notes: [], rationale: 'Risksiz olumlu yorum; hızlı yol: karar kod tarafından verildi.' })
               .then((x) => { set('decider', { status: 'skipped', output: x, notes: ['Hızlı yol: risksiz olumlu yorumda çağrılmadı'] }); return x; })
@@ -925,7 +951,7 @@
       // 7 · Son Kontrol: seçilen yanıtı kaçırılan kalite hatalarına karşı okur; en fazla iki kez yeniden yazdırır.
       // Her yeni yazım kilitlerden ve Kör Denetçi'den tekrar geçer; daha kötüyse önceki korunur.
       let reviewMajor = false;
-      if (chosen && cfg.finalReview !== false && settings.roles.reviewer) {
+      if (chosen && !noTextLow && cfg.finalReview !== false && settings.roles.reviewer) {
         set('review', { status: 'running' });
         const maxR = cfg.reviewRewrites != null ? cfg.reviewRewrites : 2;
         const aSummary = JSON.stringify({ sentiment: a.sentiment, irony: a.irony, primary_complaint: a.primary_complaint, complaints: (a.complaints || []).map((c) => ({ topic: c.neutral_label, severity: c.severity })), praise: (a.praise || []).map((x) => x.topic || x.quote), questions: a.questions, demands_commitment: a.demands_commitment, safe_acknowledgement: !!brief.safe_acknowledgement, allowed_ledger: brief.ledger || undefined }, null, 2);
@@ -965,7 +991,9 @@
       // Karar: kırmızı çizgiler BLOCKED; taslak yalnızca işletmenin açtığı kategoriler eşiği aşarsa
       const why = [];
       let outcome = decision && decision.decision === 'BLOCKED' ? 'BLOCKED' : 'AUTO';
-      if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
+      // Kesin engel kodun işi; kritik riskte Karar Verici'nin engeli güvenli alındıyla bekletmeye çevrilir
+      if (outcome === 'BLOCKED' && ctx.risk && ctx.risk.hold) { outcome = 'HOLD_AND_ALERT'; why.push('Karar Verici engel önerdi; kritik riskte güvenli alındı yanıtı bekletilir'); }
+      else if (outcome === 'BLOCKED') why.push('Karar Verici kırmızı çizgi buldu');
       if (!chosen) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Yanıt kesin bir kilitten geçemedi; ihlaller taslakta işaretli'); }
       if (decision && decision.decision === 'DRAFT_ONLY') { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Karar Verici yanıtı zayıf buldu'); }
       if (reviewMajor) { outcome = stricter(outcome, 'DRAFT_ONLY'); why.push('Son Kontrol ciddi bir sorun buldu'); }
@@ -1030,7 +1058,7 @@
 
   Object.assign(QPL, {
     DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, applyProfile, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
-    promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, isComplaint, bodyOf,
-    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide },
+    promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, rememberStock, isComplaint, bodyOf,
+    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost,
   });
 })();

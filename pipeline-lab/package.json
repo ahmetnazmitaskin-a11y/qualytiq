@@ -10,7 +10,8 @@
     "dist": "electron-builder --dir",
     "dist:win": "electron-builder --win nsis",
     "dist:mac": "electron-builder --mac dmg",
-    "test": "node test/engine.test.js"
+    "test": "node test/engine.test.js",
+    "regress": "node eval/regress.js"
   },
   "devDependencies": {
     "electron": "^44.5.1",

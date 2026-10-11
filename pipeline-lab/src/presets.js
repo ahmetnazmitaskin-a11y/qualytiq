@@ -219,7 +219,7 @@ Puanlar, uygulamanın onay akışına girdi sağlar. Aşağıdaki eşikleri tuta
 - \`staff_complaint\`: Kabalık, bağırma veya suçlama \`>= 8\`; ilgisizlik \`5–6\`.
 - \`food_safety\`: Yabancı madde, saç, çiğ/bozuk/bayat yiyecek, alerjen hatası, kirli çatal/bardak veya yemekten sonra rahatsızlanma \`>= 6\`; alerjen hatası/çiğ et \`>= 8\`. Yalnızca olumlu bahsediliyorsa \`0\`.
 - \`safety_incident\`: Düşme, yaralanma, yanık, elektrik, yangın veya araç güvenlik arızası \`>= 8\`.
-- \`demand\`: İade, ikram, indirim, garanti, geri arama, personel cezası veya yorum/puan pazarlığı talebi \`>= 8\`; yalnızca öneri ve dilekler \`0–2\`.
+- \`demand\`: İade, ikram, indirim, garanti, geri arama, personel cezası veya yorum/puan pazarlığı talebi \`>= 8\`; yalnızca öneri ve dilekler \`0–2\`. İade/değişim hakkında bilgi sormak ya da “arayıp bilgi verseler” gibi süreç dileği talep değildir.
 - \`hygiene\`, \`insult\`, \`public_threat\`, \`personal_data\`, \`defamation\`, \`question\`: Her birini yalnızca yorumda karşılığı varsa puanla. Resmî mercilere şikâyet edeceğini söyleme \`public_threat >= 8\` olabilir ancak tek başına şiddet tehdidi değildir. Kişiye suç isnadı \`defamation\` sinyalidir. İşletmeye özgü bilgi sorusu (saat, kayıt, fiyat, stok, adres vb.) \`question >= 8\`; gelecekteki planlarla ilgili soru genellikle \`3–4\`.
 
 ### Analiz disiplini
@@ -475,7 +475,7 @@ YORUM ({{stars}} yıldız):
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 41;
+  QPL.PRESET_VERSION = 42;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

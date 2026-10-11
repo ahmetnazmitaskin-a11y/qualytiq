@@ -78,7 +78,7 @@
     LS.set('qpl.settings', cur);
     LS.set('qpl.presetVersion', QPL.PRESET_VERSION);
   }
-  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40].includes(LS.get('qpl.presetVersion', 0))) {
+  if ([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41].includes(LS.get('qpl.presetVersion', 0))) {
     // 0.9: Analist, Yazar ve Karar Verici istemleri güncellendi
     const cur = LS.get('qpl.settings', {});
     cur.roles = cur.roles || {};
@@ -123,7 +123,6 @@
   }
   const S = {
     settings: mergeDeep(clone(D), LS.get('qpl.settings', {})),
-    memory: LS.get('qpl.memory', null) || QPL.emptyMemory(),
     history: LS.get('qpl.history', []),
     repairs: LS.get('qpl.repairs', []),
     showUpdates: true,
@@ -134,7 +133,14 @@
     running: false, ctx: null, sel: null, tab: 'summary', advTab: 'models', roleTab: 'analyst', abort: null,
   };
   const saveSettings = () => LS.set('qpl.settings', S.settings);
-  const saveMemory = () => LS.set('qpl.memory', S.memory);
+  // Bellek işletme başına tutulur: farklı işletmelerin yanıtları birbirinin çeşitlilik kontrolünü etkilemez
+  const bizKey = (biz) => ((biz || S.settings.business).name || 'İşletme').trim();
+  S.memories = LS.get('qpl.memories', null) || { [bizKey()]: LS.get('qpl.memory', null) || QPL.emptyMemory() };
+  Object.defineProperty(S, 'memory', {
+    get() { const k = bizKey(); if (!S.memories[k]) S.memories[k] = QPL.emptyMemory(); return S.memories[k]; },
+    set(v) { S.memories[bizKey()] = v; },
+  });
+  const saveMemory = () => LS.set('qpl.memories', S.memories);
   // Onarıma giden yorumlar: kaynağı, sorunları, önce/sonra metni ve sonuç saklanır (en fazla 500)
   function logRepair(ctx, source, review, stars) {
     if (!ctx || !ctx.repairLog) return;
@@ -653,7 +659,7 @@
     L.items = L.items.concat(rows); saveLab();
     const queue = rows.slice();
     let done = 0;
-    let labMem = clone(S.memory);
+    let labMem = clone(S.memories[bizKey(st.business)] || QPL.emptyMemory());
     const worker = async () => {
       while (queue.length && !L.abort.signal.aborted) {
         const r = queue.shift();
@@ -810,7 +816,7 @@
     const mem = QPL.memoryView(S.memory, cfg);
     const worn = QPL.wornPhrases(mem.replies, cfg);
     return h('div', null,
-      pageHead('Bellek', 'Yayınlanan yanıtlar ve genomları. Yeni yanıtın iskeleti, yasaklı ifadeleri ve özgünlük ölçümü buradan hesaplanır.',
+      pageHead('Bellek · ' + bizKey(), 'Bu işletmenin yayınlanan yanıtları ve genomları. Her işletmenin belleği ayrıdır; yeni yanıtın iskeleti, yasaklı ifadeleri ve özgünlük ölçümü buradan hesaplanır.',
         S.memory.replies.length ? h('button', { class: 'btn destructive', onclick: () => { if (!confirm('Bellek temizlensin mi?')) return; S.memory = QPL.emptyMemory(); saveMemory(); render(); } }, 'Belleği temizle') : null),
       group(null, [
         row('Taslakları da yayınlanmış say', toggle(cfg.recordDrafts, (v) => { cfg.recordDrafts = v; saveSettings(); }), 'Açıkken onay bekleyen taslaklar da belleğe yazılır (test için).'),
@@ -967,7 +973,7 @@
           h('div', { class: 'hstack' },
             h('button', { class: 'btn', onclick: async () => { if (!S.apiKey) return toast('Anahtar yok'); try { await QPL.testKey(S.apiKey, S.settings); toast('Bağlantı çalışıyor'); } catch (e) { toast(e.message); } } }, 'Test et'),
             h('button', { class: 'btn', onclick: logout }, 'Değiştir')))]),
-        h('button', { class: 'btn destructive', onclick: () => { if (!confirm('Tüm ayarlar, bellek ve geçmiş silinsin mi?')) return; ['qpl.settings', 'qpl.memory', 'qpl.history'].forEach((k) => localStorage.removeItem(k)); location.reload(); } }, 'Her şeyi sıfırla'));
+        h('button', { class: 'btn destructive', onclick: () => { if (!confirm('Tüm ayarlar, bellek ve geçmiş silinsin mi?')) return; ['qpl.settings', 'qpl.memory', 'qpl.memories', 'qpl.history', 'qpl.repairs'].forEach((k) => localStorage.removeItem(k)); location.reload(); } }, 'Her şeyi sıfırla'));
     }
     return h('div', null, pageHead('Gelişmiş', 'Model fiyatları, kilit eşikleri ve bağlantı.', seg(tabs, S.advTab, (v) => { S.advTab = v; render(); })), body);
   }

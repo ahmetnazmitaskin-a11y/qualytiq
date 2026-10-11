@@ -209,6 +209,9 @@ global.fetch = async (url, opts) => {
   assert.strictEqual(c.outcome, 'REMOVAL_REQUEST');
   assert.ok(!c.reply, 'yanıt yazılmamalı');
   assert.ok(!requests.some((r) => r.body.response_format.json_schema.name === 'compose'), 'Yazar çağrılmamalı');
-  assert.ok(requests.find((r) => r.body.response_format.json_schema.name === 'policy').body.messages[0].content.toString().includes('Yasaklanmış ve kısıtlanmış içerik'), 'politika metni sistem isteminde');
+  const pol = requests.filter((r) => r.body.response_format.json_schema.name === 'policy');
+  assert.strictEqual(pol.length, 2, 'ön eleme şüphelendi, tam politika okundu');
+  assert.ok(pol[0].body.messages[0].content.toString().includes('(özet)'), 'ön eleme kısa özetle');
+  assert.ok(pol[1].body.messages[0].content.toString().includes('Yasaklanmış ve kısıtlanmış içerik'), 'tam politika metni sistem isteminde');
   console.log('Yasal Denetçi testi geçti.');
 })().catch((e) => { console.error('TEST BAŞARISIZ:', e.message); process.exit(1); });
