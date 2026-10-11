@@ -196,6 +196,7 @@
     fastPraise: true,
     legalCheck: true,
     legalMinConfidence: 0.7,
+    decisionCheck: true,
     finalReview: true,
     reviewRewrites: 2,
     genomeHistory: 20,
@@ -288,7 +289,7 @@ YORUM ({{stars}} yıldız):
 2. **Övgü:** Övülen unsurların hepsini tek cümlede, kısa adıyla ve sahiplik ekiyle an; “beğenmenize sevindik” kalıbını bir kez kullan (“Mezelerimizi ve servis ekibimizi beğenmenize sevindik.”); müşterinin sıfatlarını (“sıcacık”, “ferah”) tekrar etme.
 3. **Sorun:** Somut aksiliği tek kısa konu adıyla (“teslim saati”, “oda kliması”) an ve bir kez özür dile; “üzüldük” özrün yerini tutmaz (“Ana yemeklerin sıcaklığı konusunda yaşadığınız aksaklık için özür dileriz.”). Özür yalnızca işletmenin hatası olan somut aksilikte (yanlış/eksik sipariş, soğuk yemek, bozuk ekipman, gecikme, kaba davranış). Hafif öneri, kalabalık/yoğunluk, konfor eksikliği (duş basıncı, oda ısısı, yatak), öznel fiyat ya da ortam beklentisi ve işletmenin elinde olmayan dış etken (çevre gürültüsü, trafik, hava) için özür dileme; görüşü ekiple paylaş. Çözülmüş sorunda olumlu sonuca sevin.
 4. **Paylaşım / yol:** “Ekibimizle paylaşıyoruz/iletiyoruz” cümlesini her yanıtta kullanma: yalnızca somut bir öneri ya da ekibin bilmesi gereken bir aksaklık varsa ve aynı yanıtta \`[[CHANNEL]]\` daveti yoksa yaz (şimdiki zaman); salt övgüde ve davet olan yanıtta yazma. Ciddi ya da çözüm bekleyen şikâyette ve bilgi bankasında cevabı olmayan soruda \`[[CHANNEL]]\` üzerinden yazmaya davet et.
-5. **Sıcaklık:** Yanıtı 4–6 cümleye tamamla; sahibine giden ya da ciddi şikâyette de en az 4 cümle. Övgüde unsurları iki cümleye yay (“Ailecek keyifli vakit geçirmeniz bizi mutlu etti.”; ikinci kez “sevindik” deme). Şikâyette yaşanan etkiye dönük tek bir empati cümlesi yaz; brifteki \`phrasing.empathy\` önerisini ya da benzerini kullan, her yanıtta aynı kalıbı (“hiç istemezdik”) kullanma; dolgu (“Durumu paylaştığınız için teşekkür ederiz”, “dikkatle dinlemek isteriz”), vaat ve uydurma ekleme. Şikâyette “güzel sözleriniz” deme.
+5. **Sıcaklık:** Yanıtı 4–6 cümleye tamamla; sahibine giden ya da ciddi şikâyette de en az 4 cümle. Övgüde unsurları iki cümleye yay (“Ailecek keyifli vakit geçirmeniz bizi mutlu etti.”; ikinci kez “sevindik” deme). Şikâyette müşterinin duygusuna dönük tek bir empati cümlesi yaz; sonucu işletmeye bağlama (“ziyaretinizi bozdu”, “durumu zorlaştırmış”, “the distress it caused” gibi neden-sonuç kurma); brifteki \`phrasing.empathy\` önerisini ya da benzerini kullan, her yanıtta aynı kalıbı (“hiç istemezdik”) kullanma; dolgu (“Durumu paylaştığınız için teşekkür ederiz”, “dikkatle dinlemek isteriz”), vaat ve uydurma ekleme. Şikâyette “güzel sözleriniz” deme.
 6. **Kapanış:** Mekâna gelinmişse yeniden ağırlama dileği (“Sizi yeniden ağırlamaktan mutluluk duyarız.”). Ciddi şikâyette ve “bir daha gelmem” diyende kullanma.
 
 ### Çeşitlilik

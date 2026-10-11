@@ -248,9 +248,10 @@
       const rx = entry && entry.enabled ? ledgerRx(entry) : null;
       const thanks = s.acts.some((a) => a === 'thanks' || a === 'praise_return');
       // Talebi yalnızca anıp özel kanala yönlendiren cümle söz değildir ("İade talebinizle ilgili bize [[CHANNEL]] üzerinden yazabilirsiniz")
+      const routedIntl = /\[\[channel\]\]/.test(text) && /(refund|reimburse|erstattung|rückerstattung|reembolso|rimborso|remboursement)\p{L}*\s+(request|claim|question|anfrage|antrag|anliegen)|(about|regarding|concerning|zu|bezüglich|wegen) (your |ihre[rnms]? )?(refund|erstattung|rückerstattung)/iu.test(text);
       const routed = !/\p{L}*(?:acağ|eceğ)(?:ız|iz|ım|im)|(?:ıl|il|ul|ül|n)[ae]c[ae][kğ]/u.test(text)
         && /(?:iade|telafi|tazmin|ikram|indirim|değişim)\p{L}*\s+(?:talep|taleb|isteğ|istek|hakkında|konusunda|ile ilgili|süre|form|işlem)/u.test(text);
-      const exempt = (w) => (routed && /^(?:iade|telafi|tazmin|ikram|indirim)/.test(w)) || NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w)) || (thanks && /^(?:ikram|hediye|jest)/.test(w));
+      const exempt = (w) => (routed && /^(?:iade|telafi|tazmin|ikram|indirim)/.test(w)) || (routedIntl && /^(?:refund|reimburs|erstattung|rückerstattung)/i.test(w)) || NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w)) || (thanks && /^(?:ikram|hediye|jest)/.test(w));
       const hits = (list) => list.flatMap((r) => [...text.matchAll(r)].map((m) => m[0].trim())).filter((w) => !exempt(w));
       const strong = hits(STRONG[L]);
       if (strong.length) violations.push({ id: s.id, lock: 'Söz', rule: 'Onaysız taahhüt', hits: [...new Set(strong)] });
@@ -367,9 +368,10 @@
     return [];
   }
   // Birden çok şikâyet konusu kısa adlarıyla anılınca ortak kök sayısı doğal olarak artar: eşik konu başına büyür
-  function retellLock(cand, reviewText, topics) {
+  function retellLock(cand, reviewText, topics, lang) {
     const rv = stemsOf(reviewText || '');
-    const limit = 4 + 2 * Math.max(0, (topics || 1) - 1);
+    // Türkçe dışı dillerde sık geçen işlev kelimeleri (about, your, with…) kök listesinde olmadığı için eşik daha yüksek
+    const limit = 4 + 2 * Math.max(0, (topics || 1) - 1) + ((lang || 'tr') === 'tr' ? 0 : 3);
     const v = [];
     for (const x of cand.sentences) {
       if (!(x.acts.includes('acknowledge') || x.acts.includes('apology'))) continue;
@@ -403,7 +405,7 @@
         .concat(rulesLock(c, biz, complaint, complaint && serious(a)))
         .concat(questionLock(c, a, brief))
         .concat(praiseEchoLock(c, ctx.review))
-        .concat(retellLock(c, ctx.review, (a.complaints || []).length))
+        .concat(retellLock(c, ctx.review, (a.complaints || []).length, brief.reply_language))
         .concat(langLock(c, brief.reply_language))
         .concat(((bodyOf(c).toLocaleLowerCase('tr-TR').match(/sevin(dik|dirdi|diriyor)|memnun kalmanız/g) || []).length > 2) ? [{ lock: 'Kural', rule: 'R1 aynı kalıp tekrarlandı: övgüyü tek cümlede topla, “sevindik” kalıbını en fazla iki kez kullan' }] : [])
         .concat(brief.safe_acknowledgement ? c.sentences.filter((x) => /gıda|sağlı|mide|alerj|zehir|hastane|yaralan|kaza|hijyen|bozuk|bayat|güvenli|özür/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'H1 güvenli alındı yanıtında konu/sağlık ayrıntısı anıldı: yalnızca kısa üzüntü + özel kanala davet' })) : [])
@@ -458,7 +460,7 @@
     praise: ['…beğenmenize çok sevindik', '…beğenmeniz bizi çok mutlu etti', '…keyif almanıza sevindik', '…hoşunuza gitmesi bizi sevindirdi', '…memnun kalmanız bizim için çok güzel', '…sizi memnun etmesi ekibimizi çok mutlu etti', '…beğendiğinizi duymak bizi sevindirdi'],
     share: ['Görüşünüzü ekibimizle paylaşıyoruz.', 'Bu notunuzu ilgili ekibimize iletiyoruz.', 'Önerinizi ekip arkadaşlarımızla paylaşıyoruz.', 'Yorumunuzu ekibimize aktarıyoruz.', 'Değerlendirmenizi ekibimizle konuşuyoruz.', 'Yazdıklarınızı ilgili arkadaşlarımıza iletiyoruz.'],
     invite: ['Dilerseniz bize [[CHANNEL]] üzerinden yazabilirsiniz.', 'Konuyu sizinle birebir konuşabilmek için [[CHANNEL]] üzerinden bize ulaşabilirsiniz.', 'Yaşadıklarınızı ayrıntılı anlatmak isterseniz [[CHANNEL]] üzerinden bize yazmanızı rica ederiz.', '[[CHANNEL]] üzerinden bize yazarsanız sizinle görüşmek isteriz.', 'Sizi dinlemek isteriz; [[CHANNEL]] adresinden bize ulaşabilirsiniz.', 'Uygun olduğunuzda [[CHANNEL]] üzerinden bize yazmanızdan memnuniyet duyarız.', 'Bu konuyu konuşmak için [[CHANNEL]] adresinden bize ulaşmanızı rica ederiz.', '[[CHANNEL]] üzerinden yazarsanız sizi dinlemekten memnuniyet duyarız.'],
-    empathy: ['Böyle bir deneyim yaşamanızı hiç istemezdik.', 'Bu durumun gününüzü olumsuz etkilediğini düşünmek bizi üzüyor.', 'Böyle bir deneyim yaşamanız bizi de üzdü.', 'Size daha iyi bir deneyim yaşatmak isterdik.', 'Sizin için özel olan bir anda bunu yaşamanız bizi de üzdü.'],
+    empathy: ['Böyle bir deneyim yaşamanızı hiç istemezdik.', 'Böyle bir deneyim yaşamanız bizi de üzdü.', 'Size daha iyi bir deneyim yaşatmak isterdik.', 'Sizin için özel olan bir anda bunu yaşamanız bizi de üzdü.'],
     closing: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuz yine düşerse sizi görmekten mutluluk duyarız.', 'Bir sonraki ziyaretinizde görüşmek dileğiyle.', 'Sizi tekrar aramızda görmek isteriz.', 'Tekrar bekleriz.', 'Sizi yeniden görmeyi dileriz.', 'Kapımız size her zaman açık.', 'En kısa zamanda yeniden görüşmek dileğiyle.'],
   };
   const keyOf = (p) => norm(p.replace(/\(.*\)|…|\[\[CHANNEL\]\]/g, ' ')).split(' ').slice(0, 3).join(' ');

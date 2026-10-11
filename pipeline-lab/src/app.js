@@ -903,7 +903,7 @@
     const modelOpts = S.settings.models.map((m) => [m.id, m.label]);
     if (!modelOpts.find((m) => m[0] === r.model)) modelOpts.push([r.model, r.model]);
     return h('div', null,
-      pageHead('Modeller ve istemler', 'Beş rolün modeli, düşünme seviyesi ve istemleri. Onarım, Yazar\'ın onarım modudur. Haiku + Luna profili yalnızca aşağıdaki Profiller bölümündeki rolleri değiştirir.', seg(Object.entries(roles).map(([k, v]) => [k, v.label]), S.roleTab, (v) => { S.roleTab = v; render(); })),
+      pageHead('Modeller ve istemler', 'Bütün rollerin (Analist, Yasal Denetçi, Yazar, Kör Denetçi, Karar Verici, Son Kontrol, Karar Denetçisi) modeli, düşünme seviyesi ve istemleri. Onarım, Yazar\'ın onarım modudur. Haiku + Luna profili yalnızca aşağıdaki Profiller bölümündeki rolleri değiştirir.', seg(Object.entries(roles).map(([k, v]) => [k, v.label]), S.roleTab, (v) => { S.roleTab = v; render(); })),
       group(null, [
         row('Model', select(modelOpts, r.model, (v) => { r.model = v; saveSettings(); render(); })),
         row('Düşünme seviyesi', select(QPL.EFFORTS, r.effort, (v) => { r.effort = v; saveSettings(); render(); }), 'xhigh desteklenmezse otomatik olarak high ile yeniden denenir.'),
@@ -974,6 +974,9 @@
           row('Yapılandırılmış çıktı (strict JSON)', toggle(a.useStrictSchema, (v) => set('useStrictSchema', v))),
           row('Düşünme seviyesini gönder', toggle(a.useReasoningEffort, (v) => set('useReasoningEffort', v)), 'Desteklemeyen modellerde kapatın.'),
           row('Hızlı yol (risksiz olumlu yorumda Karar Verici atlanır)', toggle(S.settings.composer.fastPraise, (v) => { S.settings.composer.fastPraise = v; saveSettings(); })),
+          row('Yasal Denetçi', toggle(S.settings.composer.legalCheck !== false, (v) => { S.settings.composer.legalCheck = v; saveSettings(); }), 'Yorum platform politikasına göre incelenir; açık ihlalde yanıt yazılmaz, kaldırma talebi önerilir.'),
+          row('Son Kontrol', toggle(S.settings.composer.finalReview !== false, (v) => { S.settings.composer.finalReview = v; saveSettings(); }), 'Seçilen yanıt yayından önce bir kez daha okunur; ciddi sorunda en fazla 2 kez yeniden yazılır.'),
+          row('Karar Denetçisi', toggle(S.settings.composer.decisionCheck !== false, (v) => { S.settings.composer.decisionCheck = v; saveSettings(); }), 'Karar çıktıktan sonra yalnızca yorum, yanıt ve karara bakılır; itirazda Karar Verici yeniden karar verir.'),
           row('Anthropic önbelleği', toggle(a.promptCache !== false, (v) => set('promptCache', v)), 'Haiku\'ya giden sabit sistem istemi önbelleğe işaretlenir; tekrar eden girdi ~%90 ucuzlar. OpenAI modelleri otomatik önbellekler.'),
           row('Toplu testte batch varsayılan', toggle(!!a.batchMode, (v) => set('batchMode', v)), 'OpenRouter Batch API: yaklaşık yarı fiyat, sonuçlar dakikalar (en geç 24 saat) içinde gelir.'),
           row('Demo modu', toggle(a.demoMode, (v) => { set('demoMode', v); render(); }), 'Model çağrılmaz; yanıtlar simüle edilir, kilitler ve bellek gerçek çalışır.'),
