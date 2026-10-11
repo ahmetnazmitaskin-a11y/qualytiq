@@ -248,8 +248,8 @@
       const rx = entry && entry.enabled ? ledgerRx(entry) : null;
       const thanks = s.acts.some((a) => a === 'thanks' || a === 'praise_return');
       // Talebi yalnızca anıp özel kanala yönlendiren cümle söz değildir ("İade talebinizle ilgili bize [[CHANNEL]] üzerinden yazabilirsiniz")
-      const routed = /\[\[channel\]\]/.test(text) && !/\p{L}*(?:acağ|eceğ)(?:ız|iz|ım|im)|(?:ıl|il|ul|ül|n)[ae]c[ae][kğ]/u.test(text)
-        && /(?:iade|telafi|tazmin|ikram|indirim|değişim)\p{L}*\s+(?:talep|taleb|isteğ|istek|hakkında|konusunda|ile ilgili|süreci)/u.test(text);
+      const routed = !/\p{L}*(?:acağ|eceğ)(?:ız|iz|ım|im)|(?:ıl|il|ul|ül|n)[ae]c[ae][kğ]/u.test(text)
+        && /(?:iade|telafi|tazmin|ikram|indirim|değişim)\p{L}*\s+(?:talep|taleb|isteğ|istek|hakkında|konusunda|ile ilgili|süre|form|işlem)/u.test(text);
       const exempt = (w) => (routed && /^(?:iade|telafi|tazmin|ikram|indirim)/.test(w)) || NOT_FUTURE.has(w) || Boolean(rx && rx.test(w) && !/[ae]c[ae][kğ]/.test(w)) || (thanks && /^(?:ikram|hediye|jest)/.test(w));
       const hits = (list) => list.flatMap((r) => [...text.matchAll(r)].map((m) => m[0].trim())).filter((w) => !exempt(w));
       const strong = hits(STRONG[L]);
@@ -423,8 +423,10 @@
       const thanksAgain = !complaint && keep.some((k) => /sevin|mutlu et/.test(lowerL(k.text, 'tr'))) && /(söz|yorum|değerlendirme|takdir|ilgi|paylaş|tercih|ziyaret|tavsiye)\p{L}*\s.*(teşekkür|sağ ol)/u.test(t);
       // Aynı dilek ya da paylaşım ikinci kez ("uğrama niyetiniz sevindirdi" + "Sizi yeniden ağırlamayı umarız"): sonraki silinir
       const WISH = /(yeniden|tekrar|yine)\s(\S+\s){0,3}?(ağırla|görme|bekle|uğra|aramızda)|(ağırlamak|görmek)\p{L}*\s(\S+\s){0,2}?(mutluluk|memnun|isteriz|umarız)/u;
-      const SHARE = /ekib\p{L}*\s(\S+\s){0,2}?paylaş/u;
-      const again = !sn.acts.includes('ledger') && !sn.text.includes('[[CHANNEL]]') && ((WISH.test(t) && keep.some((k) => WISH.test(lowerL(k.text, 'tr')))) || (SHARE.test(t) && keep.some((k) => SHARE.test(lowerL(k.text, 'tr')))));
+      const SHARE = /(ekib|arkadaş)\p{L}*\s(\S+\s){0,2}?(paylaş|ilet|aktar|konuş)/u;
+      // Davet olan yanıtta ekiple paylaşım cümlesi gereksizdir (yanıt en az cümle sayısının altına inmez)
+      const inviteToo = SHARE.test(t) && !sn.text.includes('[[CHANNEL]]') && cur.sentences.some((k) => k !== sn && k.text.includes('[[CHANNEL]]'));
+      const again = !sn.text.includes('[[CHANNEL]]') && (inviteToo || (WISH.test(t) && keep.some((k) => WISH.test(lowerL(k.text, 'tr')))) || (SHARE.test(t) && keep.some((k) => SHARE.test(lowerL(k.text, 'tr')))));
       // Kalıp kapanış ve tekrar dilek silinirken yanıt en az cümle sayısının altına inmez
       const floor = thanksAgain ? 1 : (filler || again) && !dup ? biz.minSentences : Math.min(2, biz.minSentences);
       if ((filler || dup || thanksAgain || again) && cur.sentences.length - deleted.length > floor) deleted.push(sn.text);
@@ -438,7 +440,8 @@
     // Onarımdan sonra da kalan yeniden anlatım (A1) zorunlu olmayan cümledeyse silinir
     const badIds = rep.violations.some((x) => (ctx.afterRepair ? /^(P1|S1)/ : /^(P1|S1|A1)/).test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
-    if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= Math.min(2, biz.minSentences)) {
+    // İlk turda silme yanıtı en az cümle sayısının altına indirecekse silinmez, onarıma gider; onarımdan sonra 2 cümleye kadar silinebilir
+    if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= (ctx.afterRepair ? Math.min(2, biz.minSentences) : biz.minSentences)) {
       deleted.push(...cur.sentences.filter((s) => removable.includes(s.id)).map((s) => s.text));
       cur.sentences = cur.sentences.filter((s) => !removable.includes(s.id));
       rep = run(cur);
@@ -458,11 +461,13 @@
     closing: ['Sizi yeniden ağırlamayı umarız.', 'Yolunuz yine düşerse sizi görmekten mutluluk duyarız.', 'Bir sonraki ziyaretinizde görüşmek dileğiyle.', 'Sizi tekrar aramızda görmek isteriz.', 'Tekrar bekleriz.', 'Sizi yeniden görmeyi dileriz.', 'Kapımız size her zaman açık.', 'En kısa zamanda yeniden görüşmek dileğiyle.'],
   };
   const keyOf = (p) => norm(p.replace(/\(.*\)|…|\[\[CHANNEL\]\]/g, ' ')).split(' ').slice(0, 3).join(' ');
-  function pickPhrasing(mem, seed) {
+  // Şikâyette "güzel sözleriniz" gibi övgüye dönük açılış önerilmez
+  function pickPhrasing(mem, seed, complaint) {
     const rand = seededRandom(seed + '|phr');
     const recent = mem.replies.slice(0, 8).map((r) => norm(r.body));
     const out = {};
-    for (const [k, list] of Object.entries(PHRASES)) {
+    for (const [k, all] of Object.entries(PHRASES)) {
+      const list = complaint && k === 'opening' ? all.filter((p) => !/güzel|içten/i.test(p)) : all;
       const fresh = list.filter((p) => !recent.some((b) => b.includes(keyOf(p))));
       const pool = fresh.length ? fresh : list;
       out[k] = pool[Math.floor(rand() * pool.length)];
@@ -513,7 +518,7 @@
       worn_phrases: worn,
       recent_openings: mem.openings,
       genomes: genomes.map(({ code, ...rest }) => rest),
-      phrasing: lang !== 'tr' ? undefined : Object.assign({ note: 'Önerilen ifadeler: aynı kalıplar her yanıtta tekrar etmesin diye seçildi; anlamı koruyarak bunları ya da benzer doğal bir varyantı kullan.' }, pickPhrasing(mem, seed)),
+      phrasing: lang !== 'tr' ? undefined : Object.assign({ note: 'Önerilen ifadeler: aynı kalıplar her yanıtta tekrar etmesin diye seçildi; anlamı koruyarak bunları ya da benzer doğal bir varyantı kullan.' }, pickPhrasing(mem, seed, complaint)),
       business_rules: { tone: biz.tone, emoji: biz.useEmoji, banned_phrases: biz.bannedPhrases || [], required_phrases: biz.requiredPhrases || [], extra: biz.customInstructions || '' },
     };
     return { brief, genomeCodes: genomes.map((g) => g.code) };
@@ -716,6 +721,8 @@
     // Ürün kalitesi yalnızca kusur/yanlışlık varsa sahibine gider (kırık, bozuk, eksik, yanlış ürün); lezzet ve sıcaklık şikâyeti gitmez
     const defect = QPL.ftest(DEFECT, a._text || '');
     if ((a.complaints || []).some((c) => (['order_error', 'treatment_outcome'].includes(c.category) && c.severity !== 'low') || (c.category === 'product_quality' && c.severity !== 'low' && defect) || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    // Kusur açıkça yazılmışsa (yanık izi, kırık, bozuk, yanlış ürün) 1–2★'da Analist'in kategorisinden bağımsız olarak sahibine gider
+    else if (defect && (stars || 5) <= 2) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
   }
   const stricter = (a, b) => (RANK[a] >= RANK[b] ? a : b);
@@ -736,16 +743,18 @@
     [/(bardak|çatal|kaşık|tabak).*(temiz değil|leke|kullanılmış gibi)/i, 'food_safety', 6],
     [/taze (görünmüyordu|değildi|görünmüyor)|bayat/i, 'food_safety', 6],
     [/düştü|yaralan|(?<![a-zçğıöşü])yan(dı|dım|dı[kğ]|ık)|(el|parma[kğ]|aya[kğ])\S* kesildi|elektrik çarp|patladı|alev aldı|aşırı ısın|boğul|kıvılcım|fren(ler)? tutmad|hava yastığı/i, 'safety_incident', 8],
-    [/alerj|glütensiz|çölyak/i, 'food_safety', 8],
+    // Alerji/glüten yalnızca bir olayla birlikteyse gıda güvenliği; "glütensiz seçeneğiniz var mı?" bilgi sorusudur
+    [/(alerj|glüten|gluten|çölyak)[^.!?]{0,80}(rağmen|tepki|reaksiyon|kaşın|şiş|rahatsızlan|hastalan|fenalaş|kustu|kusma|döküntü)|(rağmen|tepki|reaksiyon|kaşın|şiş|rahatsızlan|fenalaş)[^.!?]{0,60}(alerj|glüten|gluten|çölyak)/i, 'food_safety', 8],
     [/iade|telafi|garanti ver|taahhüt|beni arayın|geri arayın|işten çıkar|uyarmanızı|ikram bekliyorum|indirim kodu|yorumumu silerim|sizden (yemek|olsun)|bizden olsun/i, 'demand', 8],
   ];
+  const ITEM_DAMAGE = /(ceket|elbise|gömlek|pantolon|takım|kumaş|halı|perde|koltuk|kazak|etek|mont|ayakkabı|çanta|nevresim|yorgan)\p{L}*[^.!?]{0,40}(yanık|yanmış|leke|delik|yırt|sök|solmuş|çekmiş)/iu;
   const POSITIVE_CHECK = /(uygundu|sorun (yaşamadım|yoktu)|kontrol ettim.*(temiz|uygun)|tazeydi|alerjen (konusunda|bilgisi).*(net|açık|bilgi verdi))/i;
   // Başlatılmış/duyurulmuş hukuki işlem: Analist düşük puanlasa da kesin hukuki risk sayılır (BLOCKED)
   const LEGAL_ACTION = /(tüketici hakem|tüketici mahkeme|ihtarname|suç duyurusu|savcılığa|savcılıkta|mahkemeye|dava (aç|açt|açaca|açıyor)|avukat\p{L}*\s+(\S+\s+){0,4}?(hazırl|başlat|görüş|ilet|gönder|devret|başvur|takip)|hukuki (süreç|işlem|yol)|cimer'?[ey])/iu;
   // Akut sağlık olayı ve şiddet tehdidi de aynı şekilde: Analist kaçırsa bile kesin risk
   const MEDICAL_EVENT = /(zehirlen(?!me(d|y|z))|acile? (git|gid|kaldır|başvur|koş)|acil servis|ambulans (çağır|geldi|gel|ile|la)|hastaneye (kaldır|git|gid|yat)|hastanelik|serum (tak|ver|yed)|adrenalin (kalem|iğne|şırınga)|anafilak|alerjik (şok|kriz|reaksiyon)|boğaz\p{L}* şiş|nefes alama)/iu;
   const THREAT_ACT = /((dükkan|mekan|mekân|işletme|burayı|orayı|sizi|seni|hepinizi)\p{L}*\s+(\S+\s+){0,2}?(yakaca|basaca|dağıtaca|öldürece|gebertece|bulaca|yıkaca|yıkarım)|ateşe verece|öldürürüm|gebertirim|canınızı yakaca|canına okuya|kafanı(zı)? kıraca|bıçaklaya|silahla gel)/iu;
-  const DEFECT = /(kırık|kırıl|bozuk|bozul|arızal|çalışmıyor|çalışmadı|hasarl|yırtık|yırtıl|defolu|çatlak|eksik (geldi|çıktı|parça)|yanlış (ürün|beden|renk|model|geldi|gönder)|farklı (ürün|renk|beden) geldi|sahte|taban\p{L}* ayrıl|söküldü|lekeli|kullanılmış ürün|son kullanma|tarihi geçmiş|küflü|kokmuş)/iu;
+  const DEFECT = /(yanık izi|yanmış|kırık|kırıl|bozuk|bozul|arızal|çalışmıyor|çalışmadı|hasarl|yırtık|yırtıl|defolu|çatlak|eksik (geldi|çıktı|parça)|yanlış (ürün|beden|renk|model|geldi|gönder)|farklı (ürün|renk|beden) geldi|sahte|taban\p{L}* ayrıl|söküldü|lekeli|kullanılmış ürün|son kullanma|tarihi geçmiş|küflü|kokmuş)/iu;
   const UNDELIVERED = /((sipariş|paket|kargo|ürün)\p{L}*[^.!?]{0,60}(ulaşmadı|gelmedi|eli\p{L}* geçmedi)|teslim edilmedi|teslim etmedi|teslim edemedi|hâlâ (gelmedi|ulaşmadı|getirmedi)|teslim edildi\p{L}*\s*(\S+\s+){0,2}?(görünüyor|yazıyor|gözüküyor))/iu;
   function legalBoost(a, text) {
     if (QPL.ftest(LEGAL_ACTION, text)) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
@@ -766,7 +775,9 @@
     a.draft_scores = a.draft_scores || {};
     // Müşteri işletmeden bir şey talep ediyorsa (iade, telafi, garanti, geri arama…) her zaman taahhüt talebi sayılır
     if (a.demands_commitment && (a.draft_scores.demand || 0) < 8) a.draft_scores.demand = 8;
-    for (const [rx, key, min] of BOOSTS) if (QPL.ftest(rx, text) && !(key === 'food_safety' && QPL.ftest(POSITIVE_CHECK, text)) && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
+    // Eşyada yanık/hasar (ceket, halı, kumaş) yaralanma değil kusurlu hizmettir
+    const itemDamage = QPL.ftest(ITEM_DAMAGE, text);
+    for (const [rx, key, min] of BOOSTS) if (QPL.ftest(rx, text) && !(key === 'food_safety' && QPL.ftest(POSITIVE_CHECK, text)) && !(key === 'safety_incident' && itemDamage) && (a.draft_scores[key] || 0) < min) a.draft_scores[key] = min;
   }
 
   function draftTriggers(a, biz) {
@@ -1159,6 +1170,6 @@
   Object.assign(QPL, {
     DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, applyProfile, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
     promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, rememberStock, isComplaint, bodyOf,
-    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost, _UNDELIVERED: UNDELIVERED,
+    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost, _UNDELIVERED: UNDELIVERED, _boostScores: boostScores, _riskGate: riskGate,
   });
 })();

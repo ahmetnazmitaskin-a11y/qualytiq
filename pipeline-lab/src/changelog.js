@@ -4,6 +4,20 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
+    { v: 'auto', date: '11 Ekim 2026', title: 'Karar Denetçisi, daha uzun yanıtlar, güvenlik ve dil düzeltmeleri', items: [
+      'Yeni son katman Karar Denetçisi (düşük düşünme seviyesinde Luna): yayın kararı çıktıktan sonra yalnızca yorumu, yanıtı ve kararı görür; mantıksız bulursa gerekçesiyle Karar Verici\'ye geri gönderir, Karar Verici bir kez daha karar verir. Kırmızı çizgiler ve sahibine giden durumlar gevşemez. Şemada 8 numara.',
+      'Yanıtlar 4–6 cümle; müşterinin deneyimine dönük sıcak bir cümle eklenir. "Ekibimizle paylaşıyoruz" yalnızca gerektiğinde ve davet yoksa yazılır; davet olan yanıtta kodla silinir.',
+      'Türkçe karakter kullanılmadan yazılmış yorumlarda ("hastaneye kaldirildik", "tuketici hakem", "dukkaninizi yakacagim") kırmızı çizgiler artık yakalanır.',
+      'Küfürlü ama gerçek şikâyet yanıtsız kalmaz: taslak yazılır, kaldırma talebi ayrıca önerilir.',
+      'Yorum dili koddan tespit edilir (İngilizce, Almanca, Rusça, Arapça…); yanıt dili yanlışsa kilit yakalar. Rusça, Arapça, Fransızca, Felemenkçe yanıt dillerine eklendi.',
+      'Ürün kalitesi şikâyeti yalnızca kusur varsa (kırık, bozuk, yanık izi, yanlış ürün) sahibine gider; lezzet ve sıcaklık şikâyeti gitmez. Teslim edilmeyen her türlü sipariş/eşya ("halı hâlâ teslim edilmedi") sahibine gider.',
+      'Yanlış alarmlar giderildi: "glutensiz seçeneğiniz var mı?" gıda güvenliği değil; eşyadaki yanık izi yaralanma değil; şikâyet cümlesindeki "sıcak su", "… ile ilgili" övgü tekrarı değil; "iade sürecinde yanıt alamamanız" vaat değil.',
+      'Kilit cümle silerken yanıt ilk turda en az cümle sayısının altına inmez; onarıma gider.',
+      'E-ticaret ve online işletmeler için mekân ifadesi içermeyen 50 hazır yanıt; açılış, davet ve kapanış kalıp havuzları genişletildi; şikâyette "güzel sözleriniz" açılışı önerilmez.',
+      '"Kabul edilemez", "farkındayız" gibi kusur kabulü ifadeleri yasak.',
+      'İşletme ayarlarında yeni kural: ironik anlatılan somut aksilik 1–2★ sahibine gitsin (varsayılan kapalı, sizin kararınız).',
+      'Güncelleme geçmişinin en yeni kaydı sürüm numarasını derleme sırasında otomatik alır.',
+    ] },
     { v: '1.0.96', date: '11 Ekim 2026', title: 'Tekrar temizliği, özür sınırı, gerileme testi', items: [
       'Yanıtta ikinci kez geçen yeniden görüşme dileği ya da "ekibimizle paylaşıyoruz" cümlesi kodla silinir.',
       'Özür yalnızca işletmenin hatası olan somut aksilikte; kalabalık, öznel fiyat ve ortam beklentisinde "ekibimizle paylaşıyoruz" denir.',
