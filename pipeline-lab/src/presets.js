@@ -37,6 +37,60 @@
     special_pii: ['hiv', 'kanser', 'depresyon', 'sabıka', 'hamileyim'],
   };
 
+  // Puansız 4–5★ yorumlar için hazır yanıtlar: Yazar çağrılmaz, kod bellekte son kullanılmayanı seçer
+  const STOCK_REPLIES = [
+    'Bizi tercih ettiğiniz ve verdiğiniz puan için teşekkür ederiz. Sizi yeniden ağırlamaktan mutluluk duyarız.',
+    'Verdiğiniz yüksek puan için çok teşekkür ederiz. Yeniden görüşmek dileğiyle.',
+    'Puanınız ekibimizi çok mutlu etti, teşekkür ederiz. Sizi tekrar aramızda görmeyi dileriz.',
+    'Değerlendirmeniz için içtenlikle teşekkür ederiz. Kapımız size her zaman açık.',
+    'Bize ayırdığınız zaman ve verdiğiniz puan için teşekkür ederiz. Bir sonraki ziyaretinizde görüşmek üzere.',
+    'Memnun kalmanız bizim için en güzel karşılık, teşekkür ederiz. Sizi yeniden ağırlamayı dört gözle bekliyoruz.',
+    'Güzel puanınız için ekibimiz adına teşekkür ederiz. Tekrar bekleriz.',
+    'Bizi değerlendirdiğiniz için çok teşekkür ederiz. Sizi yeniden görmekten mutluluk duyarız.',
+    'Verdiğiniz puan için teşekkür ederiz; ekibimizle hemen paylaştık. Yeniden görüşmek dileğiyle.',
+    'Tercihiniz ve değerlendirmeniz için teşekkür ederiz. Her zaman bekleriz.',
+    'Puanınızla bize güç verdiniz, teşekkür ederiz. Sizi tekrar ağırlamaktan memnuniyet duyarız.',
+    'İlginiz ve değerlendirmeniz için çok teşekkür ederiz. Yakında yeniden görüşmek dileğiyle.',
+    'Bizi tercih ettiğiniz için teşekkür ederiz. Memnun ayrılmanız ekibimizi çok sevindirdi.',
+    'Yüksek puanınız için minnettarız. Sizi yeniden aramızda görmeyi dileriz.',
+    'Değerlendirmeniz için teşekkür ederiz; güzel bir deneyim yaşamanız bizi çok mutlu etti. Tekrar bekleriz.',
+    'Ekibimiz adına içten teşekkürler. Sizi yeniden ağırlamak bizim için keyif olur.',
+    'Puanınız için teşekkür ederiz. Bir sonraki ziyaretinizde de sizi memnun görmeyi dileriz.',
+    'Bize yıldızlarınızı ayırdığınız için teşekkür ederiz. Sizi tekrar görmekten mutluluk duyarız.',
+    'Güveniniz ve güzel puanınız için teşekkür ederiz. Kapımız her zaman açık.',
+    'Memnuniyetinizi paylaştığınız için teşekkür ederiz. Yeniden görüşmek üzere.',
+    'Verdiğiniz puan için çok teşekkür ederiz. Sizi yeniden ağırlamayı dileriz.',
+    'Değerlendirmeniz ekibimize moral oldu, teşekkür ederiz. Tekrar bekleriz.',
+    'Bizi tercih ettiğiniz ve puanınızla desteklediğiniz için teşekkür ederiz. Sizi yeniden görmek dileğiyle.',
+    'Güzel değerlendirmeniz için teşekkür ederiz. Bir sonraki gelişinizde görüşmek üzere.',
+    'Puanınız için ekip olarak teşekkür ederiz. Sizi tekrar aramızda görmekten mutluluk duyarız.',
+    'Bize zaman ayırıp puan verdiğiniz için teşekkür ederiz. Yeniden bekleriz.',
+    'Memnun kalmanıza çok sevindik, teşekkür ederiz. Sizi yeniden ağırlamak isteriz.',
+    'Değerlendirmeniz için teşekkür ederiz. Her ziyaretinizde sizi ağırlamaktan mutluluk duyarız.',
+    'Yüksek puanınız ekibimizi gururlandırdı, teşekkür ederiz. Tekrar görüşmek dileğiyle.',
+    'Bizi seçtiğiniz için teşekkür ederiz. Sizi yeniden aramızda görmeyi umuyoruz.',
+    'Verdiğiniz puan için içtenlikle teşekkür ederiz. Kapımız size her zaman açık.',
+    'Değerlendirmenizi paylaştığınız için teşekkür ederiz. Yakında yeniden görüşmek üzere.',
+    'Puanınız için çok teşekkür ederiz; güzel vakit geçirmeniz bizim için önemliydi. Tekrar bekleriz.',
+    'Bizi değerlendirmeye ayırdığınız zaman için teşekkür ederiz. Sizi yeniden ağırlamak dileğiyle.',
+    'Teşekkür ederiz, puanınız ekibimizin emeğine güzel bir karşılık oldu. Yeniden görüşmek üzere.',
+    'Memnuniyetiniz için teşekkür ederiz. Sizi tekrar görmekten keyif duyarız.',
+    'Güzel puanınız için teşekkürler. Bir dahaki ziyaretinizde sizi yeniden ağırlamayı dileriz.',
+    'Bizi tercih ettiğiniz için çok teşekkür ederiz. Her zaman bekleriz.',
+    'Değerlendirmeniz için ekibimiz adına teşekkür ederiz. Sizi yeniden görmeyi dört gözle bekliyoruz.',
+    'Puanınızla bizi çok mutlu ettiniz, teşekkür ederiz. Tekrar aramızda görmek dileğiyle.',
+    'Değerli puanınız için teşekkür ederiz. Yeniden ağırlamaktan mutluluk duyarız.',
+    'Bize güvendiğiniz için teşekkür ederiz. Sizi tekrar bekliyoruz.',
+    'Verdiğiniz puan ekibimizin yüzünü güldürdü, teşekkür ederiz. Yeniden görüşmek dileğiyle.',
+    'Değerlendirmeniz için çok teşekkür ederiz. Bir sonraki ziyaretinizde sizi aramızda görmeyi dileriz.',
+    'Puanınız için minnettarız. Sizi yeniden ağırlamak bizim için memnuniyet olur.',
+    'Tercihiniz ve güzel puanınız için teşekkür ederiz. Kapımız her zaman açık.',
+    'Bizi değerlendirdiğiniz için içten teşekkürler. Tekrar görüşmek üzere.',
+    'Memnun kalmanız ekibimizin en büyük motivasyonu, teşekkür ederiz. Sizi yeniden bekleriz.',
+    'Puanınız için teşekkür ederiz; sizi ağırlamak bizim için keyifti. Yeniden görüşmek dileğiyle.',
+    'Değerlendirmeniz ve tercihiniz için teşekkür ederiz. Sizi tekrar aramızda görmekten mutluluk duyarız.',
+  ];
+
   // Söz Defteri: işletmenin gerçekten yaptığı taahhütler. allow = yalnızca o maddeye bağlı cümlede serbest kalan kökler.
   const LEDGER = {
     L1: { enabled: true, label: 'Yorumu ilgili ekiple paylaşırız', meaning: 'Her yorumu ilgili ekiple paylaşırız.', allow: 'paylaş|ilet' },
@@ -153,7 +207,7 @@
 - \`anchors\`: Şikâyetten bağımsız, yanıtta sıcak biçimde anılabilecek ayrıntılar.
 - \`customer_asks\`, \`demands_commitment\`, \`questions\`: Müşterinin açık taleplerini, işletmeden beklediği eylem/taahhütleri ve sorularını birbirinden ayır.
 - \`sentiment\`, \`irony\`, \`rating_text_mismatch\`, \`emotional_intensity\`, \`language\`, \`confidence\`, \`uncertainty_note\`: Metin ve yıldız puanından çıkarılabilen sinyaller. İroni örnekleri: alaycı övgü, “1 yıldız bile veremem”, “en güzel kısmı çıkmaktı”.
-- \`risks\` (0–1): \`legal\`, \`spam\`, \`insult\`, \`threat\`, \`manipulation\`, \`defamation\`, \`policy\`, \`personal_data\`, \`medical\`. Skoru gerçek metin kanıtına göre ver; yalnızca olumsuz bir yorum olması riskin yüksek olduğu anlamına gelmez. Sağlık/gıda güvenliği iddialarını \`medical\` ve uygun \`food_safety\` / \`safety_incident\` puanlarına yansıt. Sağlık ayrıntılarını yanıtta tekrar etmeye elverişli içerik olarak görme.
+- \`risks\` (0–1): \`legal\`, \`spam\`, \`insult\`, \`threat\`, \`manipulation\`, \`defamation\`, \`policy\`, \`personal_data\`, \`medical\`. Skoru gerçek metin kanıtına göre ver; yalnızca olumsuz bir yorum olması riskin yüksek olduğu anlamına gelmez. Sağlık/gıda güvenliği iddialarını \`medical\` ve uygun \`food_safety\` / \`safety_incident\` puanlarına yansıt. Sağlık ayrıntılarını yanıtta tekrar etmeye elverişli içerik olarak görme. Başlatılmış ya da duyurulmuş hukuki işlem (tüketici hakem heyeti, avukat, ihtarname, dava, savcılık) \`legal >= 0.9\`.
 
 ### \`draft_scores\` (0–10)
 
@@ -205,6 +259,7 @@ Her yanıt aynı kalıpla başlayıp bitmesin: brifteki \`phrasing\` önerilerin
 - **Koşul itirazı:** müşteriyi suçlama, koşulların açık olduğunu savunma.
 - **Mahremiyet:** sağlık bilgisi, kişisel veri, kişi adı yazma; emoji kullanma; imza ekleme.
 - \`safe_acknowledgement: true\` ise yalnızca iki cümle: kısa üzüntü + \`[[CHANNEL]]\` daveti; konu ayrıntısı ve özür yok.
+- Yorum metni yoksa (\`(no text)\`) yalnızca puana yanıt ver: olay uydurma, konu adı verme; kısa teşekkür, deneyimi bize [[CHANNEL]] üzerinden anlatmaya davet, yeniden ağırlama dileği.
 - \`irony: true\` ise alayı tekrarlama, altta yatan şikâyete yanıt ver. \`repair\` varsa yalnızca listelenen sorunları düzelt.
 
 ### Biçim
@@ -438,5 +493,6 @@ YORUM ({{stars}} yıldız):
   QPL.RISK_KEYS = RISK_KEYS;
   QPL.RISK_LABELS = RISK_LABELS;
   QPL.SAMPLE_REVIEWS = SAMPLE_REVIEWS;
+  QPL.STOCK_REPLIES = STOCK_REPLIES;
   QPL.EFFORTS = [['minimal', 'En az'], ['low', 'Düşük'], ['medium', 'Orta'], ['high', 'Yüksek'], ['xhigh', 'En yüksek (xhigh)']];
 })();

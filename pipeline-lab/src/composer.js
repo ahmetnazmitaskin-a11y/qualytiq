@@ -641,7 +641,7 @@
   // ===========================================================================
   // 6) Akış
   // ===========================================================================
-  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'legal', 'auto', 'draft', 'blocked', 'memory'];
+  const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'legal', 'stock', 'auto', 'draft', 'blocked', 'memory'];
   const RANK = { AUTO: 0, DRAFT_ONLY: 1, HOLD_AND_ALERT: 2, BLOCKED: 3 };
 
   // Kritik risk geçidi (Qualytiq yanıtlama standardı, bölüm E–H): puan ve kullanıcı ayarından bağımsız olarak
@@ -688,6 +688,20 @@
     [/iade|telafi|garanti ver|taahhüt|beni arayın|geri arayın|işten çıkar|uyarmanızı|ikram bekliyorum|indirim kodu|yorumumu silerim|sizden (yemek|olsun)|bizden olsun/i, 'demand', 8],
   ];
   const POSITIVE_CHECK = /(uygundu|sorun (yaşamadım|yoktu)|kontrol ettim.*(temiz|uygun)|tazeydi|alerjen (konusunda|bilgisi).*(net|açık|bilgi verdi))/i;
+  // Başlatılmış/duyurulmuş hukuki işlem: Analist düşük puanlasa da kesin hukuki risk sayılır (BLOCKED)
+  const LEGAL_ACTION = /(tüketici hakem|tüketici mahkeme|ihtarname|suç duyurusu|savcılığa|savcılıkta|mahkemeye|dava (aç|açt|açaca|açıyor)|avukat\p{L}*\s+(\S+\s+){0,4}?(hazırl|başlat|görüş|ilet|gönder|devret|başvur|takip)|hukuki (süreç|işlem|yol)|cimer'?[ey])/iu;
+  function legalBoost(a, text) {
+    if (LEGAL_ACTION.test(text || '')) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
+  }
+
+  // Puansız 4–5★: bellekte son kullanılmamış hazır yanıt; hepsi kullanıldıysa en eski kullanılan
+  function pickStock(mem, seed) {
+    const pool = QPL.STOCK_REPLIES || [];
+    const order = pool.slice().sort((x, y) => hashNum(seed + x) - hashNum(seed + y));
+    const used = mem.replies.map((r) => r.body);
+    return order.find((x) => !used.includes(x)) || order.slice().sort((x, y) => used.indexOf(y) - used.indexOf(x))[0];
+  }
+
   function boostScores(a, text) {
     a.draft_scores = a.draft_scores || {};
     // Müşteri işletmeden bir şey talep ediyorsa (iade, telafi, garanti, geri arama…) her zaman taahhüt talebi sayılır
@@ -760,7 +774,8 @@
       // 1 ∥ Yasal Denetçi: yorum platform politikasını ihlal ediyorsa yanıt yazılmaz, kaldırma talebi önerilir
       const platform = settings.platform || 'google';
       const pol = (QPL.POLICIES || {})[platform];
-      const legalOn = cfg.legalCheck !== false && settings.roles.legal && pol;
+      const ratingOnly = signals.emptyText && (stars || 0) >= 4;
+      const legalOn = cfg.legalCheck !== false && settings.roles.legal && pol && !signals.emptyText;
       if (legalOn) set('legal', { status: 'running' });
       const legalCall = legalOn
         ? call('legal', 'legal', 'policy', { platform: pol.label, stars: stars || '-', review: signals.normalized || '(no text)' }, () => ({ violation: false, removable: false, confidence: 0.9, rules: [], summary: 'Demo: ihlal yok.' }), null, { platform: pol.label, policy: pol.text })
@@ -782,6 +797,7 @@
       if (signals.spam) a.risks.spam = Math.max(a.risks.spam, 0.9);
       if (signals.specialPersonalData) a.risks.personal_data = Math.max(a.risks.personal_data, 0.92);
       boostScores(a, signals.normalized);
+      legalBoost(a, signals.normalized);
       ctx.risk = riskGate(a);
       ctx.analysis = a;
       const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
@@ -790,6 +806,20 @@
         ctx.reasons = blockers.map((k) => 'Kesin risk: ' + QPL.RISK_LABELS[k]);
         set('blocked', { status: 'done', notes: ctx.reasons });
         return finish('BLOCKED');
+      }
+
+      // Puansız 4–5★: Yazar çağrılmaz; hazır yanıt havuzundan bellekte son kullanılmayan seçilir ve yayınlanır
+      if (ratingOnly) {
+        const body = pickStock(mem, seed);
+        ctx.replyBody = body;
+        ctx.reply = body + (biz.signature ? ' — ' + biz.signature : '');
+        set('stock', { status: 'done', output: { reply: body }, notes: [`Puansız ${stars}★: hazır yanıt (${(QPL.STOCK_REPLIES || []).indexOf(body) + 1}/${(QPL.STOCK_REPLIES || []).length})`] });
+        const outcome = biz.autoReplyEnabled ? 'AUTO' : 'DRAFT_ONLY';
+        ctx.reasons = [biz.autoReplyEnabled ? 'Yalnızca puan (4–5★): hazır yanıt otomatik yayınlanır' : 'Otomatik yayın kapalı'];
+        set(outcome === 'AUTO' ? 'auto' : 'draft', { status: 'done', notes: ctx.reasons });
+        ctx.memory = remember(memory, body, null);
+        set('memory', { status: 'done', notes: ['Hazır yanıt belleğe eklendi; bir sonraki seçimde tekrar edilmez'] });
+        return finish(outcome);
       }
 
       // 2 · Brif Motoru
@@ -882,6 +912,7 @@
         if (!fc) { set('repair', { status: 'error', notes: ['Onarım aday döndürmedi'] }); break; }
         candidates = [{ genome_id: base.genome_id, sentences: fc.sentences.map((s, si) => Object.assign({ acts: [], anchor_ids: [], kb_ids: [], ledger_id: null }, s, { id: base.genome_id + 's' + (si + 1) })) }];
         verdicts = []; decision = decision || null;
+        ctx.repairLog = { genome: base.genome_id, weak: !!weak, problems, before: bodyOf(base.candidate), after: bodyOf(candidates[0]) };
         set('repair', { status: 'done', output: candidates[0], notes: [`${base.genome_id} için ${problems.length} ihlal düzeltilmeye gönderildi`] });
       }
 

@@ -125,6 +125,8 @@
     settings: mergeDeep(clone(D), LS.get('qpl.settings', {})),
     memory: LS.get('qpl.memory', null) || QPL.emptyMemory(),
     history: LS.get('qpl.history', []),
+    repairs: LS.get('qpl.repairs', []),
+    showUpdates: true,
     apiKey: '', loggedIn: false, view: 'test-luna', ctxBy: {},
     lab: { items: LS.get('qpl.lab', []), running: false, status: '', filter: 'all', count: 20, paste: '', confirmClear: false, abort: null, sel: null, bizMode: 'generic' },
     bulk: { text: '', profile: 'luna', batch: undefined, running: false, status: '', rows: [], done: 0, total: 0, abort: null },
@@ -133,6 +135,13 @@
   };
   const saveSettings = () => LS.set('qpl.settings', S.settings);
   const saveMemory = () => LS.set('qpl.memory', S.memory);
+  // Onarıma giden yorumlar: kaynağı, sorunları, önce/sonra metni ve sonuç saklanır (en fazla 500)
+  function logRepair(ctx, source, review, stars) {
+    if (!ctx || !ctx.repairLog) return;
+    S.repairs.unshift(Object.assign({ ts: new Date().toISOString(), source, review, stars, outcome: ctx.outcome, reply: ctx.reply || '', presetVersion: QPL.PRESET_VERSION }, ctx.repairLog));
+    S.repairs = S.repairs.slice(0, 500);
+    LS.set('qpl.repairs', S.repairs);
+  }
   const saveHistory = () => { S.history = S.history.slice(0, 40); LS.set('qpl.history', S.history); };
   const modelName = (id) => (S.settings.models.find((m) => m.id === id) || {}).label || id;
   const isOR = () => /openrouter\.ai/.test(S.settings.api.baseUrl || '');
@@ -187,7 +196,7 @@
   const NAV = [
     ['Test', [['test-luna', 'Test (Tam Luna)'], ['lab', 'Değerlendirme'], ['bulk', 'Toplu test'], ['memory', 'Bellek']]],
     ['Yapılandırma', [['business', 'İşletme'], ['prompts', 'Modeller ve istemler'], ['advanced', 'Gelişmiş']]],
-    ['Kayıtlar', [['history', 'Geçmiş']]],
+    ['Kayıtlar', [['history', 'Geçmiş'], ['repairs', 'Onarım kaydı'], ['updates', 'Güncellemeler']]],
   ];
   function render() {
     if (!S.loggedIn) return renderLogin();
@@ -197,11 +206,15 @@
       NAV.map(([sec, items]) => [h('div', { class: 'sec' }, sec), items.map(([id, l]) => h('button', { class: 'item' + (S.view === id ? ' on' : ''), onclick: () => goView(id) }, l))]),
       h('div', { class: 'bottom' }, window.qplNative && window.qplNative.version ? h('span', null, 'Sürüm ' + window.qplNative.version, h('br')) : null, S.settings.api.demoMode ? 'Demo modu' : providerName() + ' bağlı', h('br'), 'Bellekte ' + S.memory.replies.length + ' yanıt', h('br'), 'Harcanan: ' + usd(spent), h('br'),
         h('button', { class: 'btn link', style: { padding: '2px 0' }, onclick: logout }, S.settings.api.demoMode ? 'Anahtar gir' : 'Çıkış yap')));
-    const views = { 'test-hybrid': viewTest, 'test-luna': viewTest, bulk: viewBulk, lab: viewLab, memory: viewMemory, business: viewBusiness, prompts: viewPrompts, advanced: viewAdvanced, history: viewHistory };
+    const views = { 'test-hybrid': viewTest, 'test-luna': viewTest, bulk: viewBulk, lab: viewLab, memory: viewMemory, business: viewBusiness, prompts: viewPrompts, advanced: viewAdvanced, history: viewHistory, repairs: viewRepairs, updates: viewUpdates };
     const content = h('main', { class: 'content' }, h('div', { class: 'page' }, (views[S.view] || viewTest)()));
     const old = document.querySelector('.content');
     const prevScroll = old ? old.scrollTop : 0;
-    document.getElementById('app').replaceChildren(h('div', { class: 'window' }, sidebar, content));
+    const updates = S.showUpdates && QPL.CHANGELOG ? h('div', { class: 'sheet-bg', onclick: (e) => { if (e.target === e.currentTarget) { S.showUpdates = false; render(); } } },
+      h('div', { class: 'sheet' },
+        h('div', { class: 'hstack between' }, h('h1', { class: 'title', style: { fontSize: '20px' } }, 'Güncelleme geçmişi'), h('button', { class: 'btn primary', onclick: () => { S.showUpdates = false; render(); } }, 'Devam')),
+        changelogList())) : null;
+    document.getElementById('app').replaceChildren(h('div', { class: 'window' }, sidebar, content), updates || '');
     content.scrollTop = prevScroll;
   }
   function goView(id) {
@@ -217,10 +230,11 @@
   // ---------------------------------------------------------------------------
   // Akış şeması: ana hat ortada yukarıdan aşağı; erken çıkışlar ve döngüler sağda, hiçbir ok kesişmez
   const NODES = [
-    { id: 'analyst', x: 64, y: 88, w: 192, h: 64, tone: 'ai', name: '1a · Analist (Luna 6)', body: ['yorumu anlar, riski puanlar'], role: 'analyst' },
-    { id: 'legal', x: 272, y: 88, w: 192, h: 64, tone: 'ai', name: '1b · Yasal Denetçi', body: ['platform politikasına bakar'], role: 'legal' },
-    { id: 'removal', x: 560, y: 92, w: 200, h: 56, tone: 'removal', name: 'Kaldırma talebi', body: ['yanıt yazılmaz'] },
-    { id: 'blocked', x: 560, y: 176, w: 200, h: 56, tone: 'dark', name: 'Engellenir (BLOCKED)', body: ['yanıt yok, uyarı gider'] },
+    { id: 'analyst', x: 272, y: 88, w: 192, h: 64, tone: 'ai', name: '1a · Analist (Luna 6)', body: ['yorumu anlar, riski puanlar'], role: 'analyst' },
+    { id: 'legal', x: 64, y: 88, w: 192, h: 64, tone: 'ai', name: '1b · Yasal Denetçi', body: ['platform politikasına bakar'], role: 'legal' },
+    { id: 'stock', x: 560, y: 92, w: 200, h: 56, tone: 'code', name: 'Hazır yanıt (kod)', body: ['50 yanıttan, Yazar çalışmaz'] },
+    { id: 'removal', x: 560, y: 176, w: 200, h: 56, tone: 'removal', name: 'Kaldırma talebi', body: ['yanıt yazılmaz'] },
+    { id: 'blocked', x: 560, y: 256, w: 200, h: 56, tone: 'dark', name: 'Engellenir (BLOCKED)', body: ['yanıt yok, uyarı gider'] },
     { id: 'brief', x: 64, y: 192, w: 400, h: 56, tone: 'code', name: '2 · Brif Motoru (kod)', body: ['iskelet, izinli sözler, yasaklı ve yıpranmış ifadeler'] },
     { id: 'writer', x: 64, y: 280, w: 400, h: 56, tone: 'ai', name: '3 · Yazar (Luna 6)', body: ['yanıt adaylarını yazar'], role: 'writer' },
     { id: 'locks', x: 64, y: 368, w: 400, h: 56, tone: 'code', name: '4 · Kod kilitleri', body: ['vaat, tekrar, kalıp, soru, özür kontrolü'] },
@@ -229,26 +243,27 @@
     { id: 'decider', x: 272, y: 456, w: 192, h: 64, tone: 'ai', name: '5b · Karar Verici', body: ['puanlar, karar önerir'], role: 'decider' },
     { id: 'select', x: 64, y: 552, w: 400, h: 56, tone: 'code', name: '6 · Seçim (kod)', body: ['en iyi temiz aday; karar kesin kurallarla birleşir'] },
     { id: 'review', x: 64, y: 640, w: 400, h: 56, tone: 'ai', name: '7 · Son Kontrol (Luna 6)', body: ['ciddi sorunda yanıtı yeniden yazdırır'], role: 'reviewer' },
-    { id: 'auto', x: 64, y: 744, w: 124, h: 56, tone: 'good', name: 'Otomatik yayın', body: ['onay gerekmez'] },
+    { id: 'auto', x: 340, y: 744, w: 124, h: 56, tone: 'good', name: 'Otomatik yayın', body: ['onay gerekmez'] },
     { id: 'draft', x: 202, y: 744, w: 124, h: 56, tone: 'warn', name: 'Onay bekler', body: ['işletme onaylar'] },
-    { id: 'hold', x: 340, y: 744, w: 124, h: 56, tone: 'bad', name: 'Beklet ve uyar', body: ['sahibine alarm'] },
+    { id: 'hold', x: 64, y: 744, w: 124, h: 56, tone: 'bad', name: 'Beklet ve uyar', body: ['sahibine alarm'] },
     { id: 'memory', x: 64, y: 840, w: 400, h: 56, tone: 'code', name: 'Bellek (kod)', body: ['yanıtlar ve iskeletler; sonraki yanıtlar farklı olsun'] },
   ];
   const OUTCOME_NODE = { auto: 'AUTO', draft: 'DRAFT_ONLY', hold: 'HOLD_AND_ALERT', removal: 'REMOVAL_REQUEST', blocked: 'BLOCKED' };
   const EDGES = [
-    ['M160 152V172H264V192', 'analyst', 'brief'], ['M368 152V172H264V192', 'legal', 'brief'],
-    ['M464 120H560', 'legal', 'removal'], ['M368 172H512V204H560', 'analyst', 'blocked'],
+    ['M160 152V172H264V192', 'legal', 'brief'], ['M368 152V172H264V192', 'analyst', 'brief'],
+    ['M464 120H560', 'analyst', 'stock'], ['M760 120H772V772H464', 'stock', 'auto'],
+    ['M368 172H512V204H560', 'legal', 'removal'], ['M512 204V284H560', 'analyst', 'blocked'],
     ['M264 248V280', 'brief', 'writer'], ['M264 336V368', 'writer', 'locks'],
     ['M464 386H560', 'locks', 'repair'], ['M560 406H464', 'repair', 'locks'],
     ['M160 424V456', 'locks', 'auditor'], ['M368 424V456', 'locks', 'decider'],
     ['M160 520V552', 'auditor', 'select'], ['M368 520V552', 'decider', 'select'],
     ['M264 608V640', 'select', 'review'], ['M464 660H496V680H464', 'review', 'review'],
-    ['M264 696V720H126V744', 'review', 'auto'], ['M264 696V744', 'review', 'draft'], ['M264 696V720H402V744', 'review', 'hold'],
-    ['M126 800V820H264V840', 'auto', 'memory'], ['M264 800V840', 'draft', 'memory'], ['M402 800V820H264V840', 'hold', 'memory'],
+    ['M264 696V720H126V744', 'review', 'hold'], ['M264 696V744', 'review', 'draft'], ['M264 696V720H402V744', 'review', 'auto'],
+    ['M126 800V820H264V840', 'hold', 'memory'], ['M264 800V840', 'draft', 'memory'], ['M402 800V820H264V840', 'auto', 'memory'],
     ['M64 868H36V220H64', 'memory', 'brief'],
   ];
   const EDGE_LABELS = [
-    [264, 80, 'middle', 'aynı anda'], [512, 112, 'middle', 'ihlal'], [520, 166, 'start', 'kesin risk'],
+    [512, 112, 'middle', 'yalnız puan'], [512, 134, 'middle', '4–5★'], [520, 196, 'start', 'ihlal'], [506, 262, 'end', 'kesin risk'],
     [512, 378, 'middle', 'ihlal varsa'], [512, 424, 'middle', 'yeniden kilit'], [504, 674, 'start', 'en fazla 2 kez yeniden yazım'],
   ];
   const NODE_DESC = {
@@ -266,6 +281,7 @@
     draft: 'Yanıt taslak olarak işletmeye gider; onaydan sonra yayınlanır.',
     blocked: 'Kesin riskte yazar hiç çağrılmaz; işletmeye yalnızca uyarı gider.',
     hold: 'Yanıt hazırlanır ama yayınlanmaz; işletme sahibine alarm gider. Kritik riskte yalnızca kısa bir alındı yanıtı, iade, ücret itirazı, yanlış ürün gibi sahibinin işlem yapması gereken durumlarda tam yanıt hazırlanır.',
+    stock: 'Yorum metni olmayan 4–5★ puanlarda Yazar çağrılmaz: 50 hazır yanıttan bellekte son kullanılmamış olanı kod seçer ve otomatik yayınlanır.',
     removal: 'Yasal Denetçi yorumun platform politikasını açıkça ihlal ettiğini bulursa yanıt yazılmaz; işletmeye “Kaldırma talep edilebilir” denir.',
     memory: 'Seçilen yanıt ve genomu belleğe yazılır; sonraki yanıtların iskeleti ve yasaklı ifadeleri buradan hesaplanır.',
   };
@@ -294,7 +310,7 @@
     const edge = (d, from, to) => s('path', { d, class: 'dg-edge' + (active(from, to) ? ' on' : ''), 'marker-end': active(from, to) ? 'url(#dg-arrow-on)' : 'url(#dg-arrow)' });
     const meta = (id) => {
       const n = S.ctx && S.ctx.nodes[id];
-      if (OUTCOME_NODE[id]) return st(id) === 'done' ? '✓' : '';
+      if (OUTCOME_NODE[id]) return '';
       if (!n) return '';
       if (n.status === 'running') return 'çalışıyor…';
       if (n.status === 'error') return 'hata';
@@ -321,6 +337,7 @@
         s('text', { x: 86, y: 55, class: 'dg-small' }, 'Model çağrısı'),
         s('rect', { x: 200, y: 44, width: 14, height: 14, rx: 3, class: 'dg-legend tone-code' }),
         s('text', { x: 222, y: 55, class: 'dg-small' }, 'Kod, deterministik'),
+        s('text', { x: 360, y: 55, class: 'dg-small' }, '1a ve 1b aynı anda'),
         s('text', { x: 560, y: 55, class: 'dg-small' }, 'Erken çıkışlar ve döngüler')),
       s('g', null, EDGES.map(([d, a, b]) => edge(d, a, b))),
       NODES.map(box),
@@ -471,6 +488,7 @@
       S.ctxBy[profile] = ctx;
       if (curProfile() === profile) S.ctx = ctx;
       if (ctx.memory) { S.memory = ctx.memory; saveMemory(); }
+      logRepair(ctx, 'Test', S.review, S.stars);
       const slim = clone(ctx);
       delete slim.memory;
       for (const n of Object.values(slim.nodes)) for (const c of n.calls) delete c.system;
@@ -529,6 +547,7 @@
         r.state = useBatch ? 'batch kuyruğunda' : 'çalışıyor'; bulkRender();
         try {
           const c = await QPL.runComposer({ review: r.review, stars: r.stars, settings: S.settings, memory: mem[r.profile], apiKey: S.apiKey, profile: r.profile, transport, signal: B.abort.signal });
+          logRepair(c, 'Toplu test', r.review, r.stars);
           if (B.runId !== run) return;
           if (c.error) throw new Error(c.error);
           Object.assign(r, { state: 'bitti', outcome: c.outcome, reply: c.reply || '', cost: c.totalCost, calls: c.calls, viaBatch: Object.values(c.nodes).some((n) => n.calls.some((k) => k.viaBatch)), reasons: c.reasons });
@@ -641,6 +660,7 @@
         r.state = 'çalışıyor'; labRender();
         try {
           const c = await QPL.runComposer({ review: r.review, stars: r.stars, settings: st, memory: labMem, apiKey: S.apiKey, profile: 'luna', signal: L.abort.signal });
+          logRepair(c, 'Değerlendirme', r.review, r.stars);
           if (c.memory) labMem = c.memory;
           if (c.error) throw new Error(c.error);
           const a = c.analysis || {};
@@ -977,6 +997,30 @@
               h('td', null, r.outcome ? h('div', { class: 'outcome o-' + r.outcome, style: { fontSize: '13px' } }, h('span', { class: 'dot' }), OUT[r.outcome][0]) : '—'),
               h('td', null, usd(r.cost, 5)))))])
         : group(null, [h('div', { class: 'empty' }, 'Henüz çalıştırma yok.')]));
+  }
+
+  function changelogList() {
+    const cur = window.qplNative && window.qplNative.version;
+    return h('div', { class: 'cl' }, QPL.CHANGELOG.map((e) => h('div', { class: 'cl-item' + (cur === e.v ? ' cur' : '') },
+      h('div', { class: 'cl-head' }, h('b', null, e.v), h('span', null, e.title), h('small', null, e.date + (cur === e.v ? ' · kullandığınız sürüm' : ''))),
+      h('ul', null, e.items.map((x) => h('li', null, x))))));
+  }
+  function viewUpdates() {
+    return h('div', null, pageHead('Güncellemeler', 'Uygulamanın baştan sona değişiklik geçmişi; en yeni en üstte. Açılışta da gösterilir.'), h('div', { class: 'group' }, h('div', { class: 'gb' }, changelogList())));
+  }
+  function viewRepairs() {
+    const R = S.repairs;
+    const dl = () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify({ exported: new Date().toISOString(), presetVersion: QPL.PRESET_VERSION, items: R }, null, 1)], { type: 'application/json' })), download: 'onarim-kaydi-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.json' }); a.click(); };
+    return h('div', null,
+      pageHead('Onarım kaydı', 'Onarıma giden her yorum burada saklanır (Test, Toplu test, Değerlendirme). İndirip gönderin; onarıma düşme sebeplerini azaltalım.',
+        R.length ? h('div', { class: 'hstack' }, h('button', { class: 'btn', onclick: () => { if (!confirm('Onarım kaydı silinsin mi?')) return; S.repairs = []; LS.set('qpl.repairs', []); render(); } }, 'Temizle'), h('button', { class: 'btn primary', onclick: dl }, 'JSON indir')) : null),
+      R.length
+        ? group(R.length + ' kayıt', R.map((r) => stackRow(`${r.stars || '-'}★ · ${r.source} · ${r.ts.slice(0, 16).replace('T', ' ')} · ${OUT[r.outcome] ? OUT[r.outcome][0] : r.outcome || '—'}`, h('div', { class: 'small' },
+            h('div', null, r.review || '(yorumsuz)'),
+            h('div', { class: 'muted', style: { marginTop: '6px' } }, 'Sebep: ' + (r.problems || []).map((p) => p.rule + (p.hits && p.hits.length ? ' [' + p.hits.join(', ') + ']' : '')).join(' · ')),
+            h('div', { class: 'muted', style: { marginTop: '6px' } }, 'Önce: ' + r.before),
+            h('div', { style: { marginTop: '4px' } }, 'Sonra: ' + r.after)))))
+        : group(null, [h('div', { class: 'empty' }, 'Henüz onarıma giden yorum yok.')]));
   }
 
   // ---------------------------------------------------------------------------
