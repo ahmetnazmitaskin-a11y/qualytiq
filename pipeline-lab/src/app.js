@@ -1000,9 +1000,13 @@
   }
 
   function changelogList() {
-    const cur = window.qplNative && window.qplNative.version;
-    return h('div', { class: 'cl' }, QPL.CHANGELOG.map((e) => h('div', { class: 'cl-item' + (cur === e.v ? ' cur' : '') },
-      h('div', { class: 'cl-head' }, h('b', null, e.v), h('span', null, e.title), h('small', null, e.date + (cur === e.v ? ' · kullandığınız sürüm' : ''))),
+    // Kullanılan sürüm: sürüm numarası bu kayda eşit ya da büyük olan ilk (en yeni) kayıt
+    const ver = (window.qplNative && window.qplNative.version) || '';
+    const num = (v) => (v.match(/\d+/g) || []).map(Number);
+    const ge = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return true; };
+    const curV = ver ? (QPL.CHANGELOG.find((e) => ge(ver, e.v)) || {}).v : null;
+    return h('div', { class: 'cl' }, QPL.CHANGELOG.map((e) => h('div', { class: 'cl-item' + (curV === e.v ? ' cur' : '') },
+      h('div', { class: 'cl-head' }, h('b', null, e.v), h('span', null, e.title), h('small', null, e.date + (curV === e.v ? ' · kullandığınız sürüm (' + ver + ')' : ''))),
       h('ul', null, e.items.map((x) => h('li', null, x))))));
   }
   function viewUpdates() {

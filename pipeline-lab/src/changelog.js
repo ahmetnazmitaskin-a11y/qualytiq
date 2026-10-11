@@ -2,7 +2,7 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
-    { v: '1.0.85', date: '11 Ekim 2026', title: 'Puansız yorumlar, hukuki risk, onarım kaydı', items: [
+    { v: '1.0.87', date: '11 Ekim 2026', title: 'Puansız yorumlar, hukuki risk, onarım kaydı', items: [
       'Yalnızca puan verilen 4–5★ yorumlar ayrı yoldan gider: sadece Analist çalışır, 50 hazır yanıttan bellekte son kullanılmamış olan otomatik yayınlanır.',
       'Yalnızca puan verilen 1–3★ yorumlara Yazar olay uydurmadan kısa bir yanıt yazar.',
       'Tüketici hakem heyeti, avukat, ihtarname, dava gibi başlatılmış hukuki işlemler artık doğrudan engellenir.',
