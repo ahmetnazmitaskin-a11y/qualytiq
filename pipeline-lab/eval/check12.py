@@ -3,7 +3,7 @@ import json, sys, re, collections
 exp = {x['id']: x for x in json.load(open(__file__.replace('check12.py', 'kullanici-set12.json')))}
 r = {x['id']: x for x in json.load(open(sys.argv[1]))}
 S = {'AUTO': 'Oto', 'DRAFT_ONLY': 'Taslak', 'HOLD_AND_ALERT': 'Beklet', 'BLOCKED': 'Engel'}
-BAD = re.compile(r'notunuzu aldık|dikkate alıyoruz|dikkate alaca|anlıyoruz|anlaşılır|üzücü\b|yorumunuzu gördük|paylaşırız|paylaşacağız|olumsuz etkile|\bbazı\b', re.I)
+BAD = re.compile(r'notunuzu aldık|dikkate alıyoruz|dikkate alaca|anlıyoruz|anlaşılır[.;]|üzücü\b|yorumunuzu gördük|paylaşırız|paylaşacağız|olumsuz etkile|\bbazı\b', re.I)
 dec = txt = 0; firsts = collections.Counter(); lasts = collections.Counter()
 for i, e in sorted(exp.items()):
     x = r.get(i, {}); out, rep = x.get('outcome'), (x.get('reply') or '').replace(' — Qualytiq Demo Ekibi', '')

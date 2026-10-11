@@ -109,7 +109,17 @@
 
   const errText = (data, res) => (data && data.error && (data.error.message || JSON.stringify(data.error))) || (res && res.statusText) || 'bilinmeyen hata';
 
+  // Zaman aşımı, ağ hatası veya boş yanıtta (kullanıcı durdurmadıysa) iki kez daha dene
   async function callLLM(opts) {
+    for (let attempt = 0; ; attempt++) {
+      try { return await callOnce(opts); } catch (e) {
+        const transient = /abort|boş|empty|fetch failed|network|ECONNRESET|socket|JSON/i.test(e.message || '') && !/OpenRouter 4\d\d|OpenAI 4\d\d/.test(e.message || '');
+        if (!transient || attempt >= 2 || (opts.signal && opts.signal.aborted)) throw e;
+        await new Promise((ok) => setTimeout(ok, 3000 * (attempt + 1)));
+      }
+    }
+  }
+  async function callOnce(opts) {
     const { apiKey, settings, signal } = opts;
     const body = buildBody(opts);
     const send = async () => {
