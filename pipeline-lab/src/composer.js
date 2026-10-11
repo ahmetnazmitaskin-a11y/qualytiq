@@ -331,7 +331,7 @@
   const FILLER = /^(.*(?<!özür )(?<!af )\b(dileriz|dilerim)|.*geçsin|sağ olun|teşekkürler|tercih sizin|saygılarımızla|sevgilerimizle|sağlıcakla kalın|hoşça kalın|görüşmek üzere|afiyet olsun|iyi günler|güzel günler|keyifli günler|esenlikle|(içten |en içten )?(selam|sevgi|saygı)(larımızı|lerimizi) (iletiyoruz|sunuyoruz|gönderiyoruz)|.*(selamlarımızı|sevgilerimizi|saygılarımızı) (iletiyoruz|sunuyoruz)|(size |sizlere )?(güzel|iyi|keyifli) (günler|bir gün) dileriz)[.!]?$/u;
 
   // Kesin ihlal yanıtı durdurur; uyarı yalnızca raporda görünür
-  const HARD_RULE = /^(P1|Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
+  const HARD_RULE = /^(S1|P1|Q1|L2 zorunlu|Onaysız taahhüt|Kapalı veya tanımsız defter|E1|E2|Yasaklı ifade|Zorunlu ifade eksik|İletişim bilgisi)/;
   const isHard = (v) => v.lock === 'Söz' || HARD_RULE.test(v.rule);
 
   function lockCandidate(cand, ctx) {
@@ -348,6 +348,7 @@
         .concat(rulesLock(c, biz, complaint, complaint && serious(a)))
         .concat(questionLock(c, a, brief))
         .concat(praiseEchoLock(c, ctx.review))
+        .concat(c.sentences.filter((x) => /(^|\s)(yapılan|verilen|sunulan) (iş|işlem|bakım|hizmet|kesim|tedavi|onarım|servis)/i.test(lowerL(x.text, 'tr'))).map((x) => ({ id: x.id, lock: 'Kural', rule: 'S1 dışarıdan konuşma: işletmenin işini sahiplenerek yaz (“yaptığımız bakım”, “verdiğimiz hizmet”)' })))
         .concat(strongL2 && !bodyOf(c).includes('[[CHANNEL]]') ? [{ lock: 'Kural', rule: 'L2 zorunlu: ciddi ya da çözüm bekleyen şikâyette [[CHANNEL]] daveti eksik' }] : []);
       return { violations: list.filter(isHard), warnings: list.filter((v) => !isHard(v)), flags: p.flags };
     };
@@ -369,7 +370,7 @@
     let rep = run(cur);
     const essential = (s) => complaint && (s.acts.includes('acknowledge') || (s.acts.includes('ledger') && s.ledger_id === 'L2'));
     // P1 cümlesi silinmez (övgü kaybolur); onarımla yeniden yazılır
-    const badIds = rep.violations.some((x) => /^P1/.test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
+    const badIds = rep.violations.some((x) => /^(P1|S1)/.test(x.rule)) ? [] : [...new Set(rep.violations.filter((x) => x.id).map((x) => x.id))];
     const removable = badIds.filter((id) => { const s = cur.sentences.find((x) => x.id === id); return s && !essential(s); });
     if (removable.length && removable.length === badIds.length && cur.sentences.length - removable.length >= Math.min(2, biz.minSentences)) {
       deleted.push(...cur.sentences.filter((s) => removable.includes(s.id)).map((s) => s.text));
