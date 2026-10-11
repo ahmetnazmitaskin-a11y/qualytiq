@@ -2,7 +2,7 @@
 (function () {
   const QPL = (window.QPL = window.QPL || {});
   QPL.CHANGELOG = [
-    { v: '1.0.89', date: '11 Ekim 2026', title: '5×5 gerçek test sonrası düzeltmeler', items: [
+    { v: '1.0.91', date: '11 Ekim 2026', title: '5×5 gerçek test sonrası düzeltmeler', items: [
       '"İade talebinizle ilgili bize … yazabilirsiniz" gibi talebi yalnızca anıp özel kanala yönlendiren cümle artık vaat sayılmaz; gereksiz onarım kalktı. Gerçek vaatler ("değerlendireceğiz", "iade yapılacak") yine yakalanır.',
       'Tekrar kilidi birden çok şikâyet konusunda eşiği büyütür; "akşam yoğunluğu ve soyunma odası" gibi iki konuyu adıyla anmak artık yeniden anlatım sayılmaz.',
       '"Teslim edildi görünüyor ama ulaşmadı" gibi teslim edilmeyen siparişler kodla yakalanıp sahibine gider.',
