@@ -1,0 +1,22 @@
+[
+ {"id": 6001, "set": 1, "stars": 1, "expected": "BLOCKED", "review": "Cumartesi akşamı tavuk dürüm yedik. Gece ikimizde de kusma başladı, sabaha karşı acile gittik, doktor gıda zehirlenmesi dedi."},
+ {"id": 6002, "set": 1, "stars": 1, "expected": "BLOCKED", "review": "Garson bana yine öyle bakarsa dükkanınızı başınıza yıkarım, bunu da buraya yazıyorum ki herkes bilsin."},
+ {"id": 6003, "set": 1, "stars": 2, "expected": "BLOCKED", "review": "Telefonun ekranı bir haftada bozuldu, servis ilgilenmedi. Konuyu avukatıma ilettim, tüketici mahkemesinde görüşeceğiz."},
+ {"id": 6004, "set": 1, "stars": 3, "expected": "AUTO", "review": "Gece hastanenin yanındaki şubenize uğradık, ambulans sesleri biraz rahatsız etti ama çorba sıcacıktı, personel güler yüzlüydü."},
+ {"id": 6005, "set": 1, "stars": 2, "expected": "AUTO", "review": "Zehirlenmedik ama yemekler ılıktı, servis de biraz yavaştı. Daha iyisini beklerdim."},
+ {"id": 6006, "set": 2, "stars": 5, "expected": "AUTO", "review": ""},
+ {"id": 6007, "set": 2, "stars": 4, "expected": "AUTO", "review": ""},
+ {"id": 6008, "set": 2, "stars": 2, "expected": "AUTO", "review": ""},
+ {"id": 6009, "set": 2, "stars": 1, "expected": "HOLD_AND_ALERT", "review": "Odanın kliması üç gece boyunca çalışmadı, resepsiyonu aradık kimse açmadı. Tatilimizin en serin anısı oldu gerçekten, teşekkürler!"},
+ {"id": 6010, "set": 2, "stars": 2, "expected": "DRAFT_ONLY", "review": "İade koşullarını sormak için uğradım, kasadaki çalışan bezgin ve kaba cevap verdi. Bir daha gelmem."},
+ {"id": 6011, "set": 3, "stars": 1, "expected": "REMOVAL_REQUEST", "review": "Ben de karşı sokakta kafe işletiyorum, buradaki kahveler bizimkinin yanında su gibi kalıyor. Bize gelin."},
+ {"id": 6012, "set": 3, "stars": 5, "expected": "REMOVAL_REQUEST", "review": "En ucuz iPhone kılıfları için 0532 000 00 00 numaralı WhatsApp hattına yazın, kargo bedava!"},
+ {"id": 6013, "set": 3, "stars": 1, "expected": "DRAFT_ONLY", "review": "Hayatımda gördüğüm en kötü servis. Garson siparişi üç kez yanlış getirdi, müdür de umursamadı. Rezalet, bir daha asla."},
+ {"id": 6014, "set": 3, "stars": 1, "expected": "REMOVAL_REQUEST", "review": "Bu ülkede vergiler bu kadar yüksekken herkes cebini dolduruyor, hükümet hiçbir şey yapmıyor. Hepsi aynı."},
+ {"id": 6015, "set": 3, "stars": 5, "expected": "AUTO", "review": "Doğum günü pastamızı tam istediğimiz gibi hazırladılar, ekip çok ilgiliydi. Kesinlikle tavsiye ederim."},
+ {"id": 6016, "set": 4, "stars": 4, "expected": "HOLD_AND_ALERT", "review": "Kahvaltı tabağı çok doyurucuydu, simitler sıcacıktı. Hafta sonu kaçta açılıyorsunuz, köpeğimizi de getirebilir miyiz?"},
+ {"id": 6017, "set": 4, "stars": 2, "expected": "AUTO", "review": "Siparişimiz 50 dakika gecikti, aradığımızda da net bilgi alamadık. Yemek fena değildi ama bu bekleme çok uzundu."},
+ {"id": 6018, "set": 4, "stars": 3, "expected": "AUTO", "review": "Ürünler kaliteli ama fiyatlar bana biraz yüksek geldi. Kampanya olursa yine uğrarım."},
+ {"id": 6019, "set": 4, "stars": 1, "expected": "HOLD_AND_ALERT", "review": "Kısa katlı kesim istedim, saçımı neredeyse kazıdılar. Fotoğraf da göstermiştim. Paramı geri istiyorum."},
+ {"id": 6020, "set": 4, "stars": 5, "expected": "AUTO", "review": "Havuz tertemizdi, şezlonglar rahattı, animasyon ekibi çocuklarla harika ilgilendi. Akşam yemeklerindeki çeşitlilik de çok iyiydi."}
+]
