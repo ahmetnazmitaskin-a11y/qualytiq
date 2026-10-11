@@ -482,10 +482,12 @@
     if (/[\u0400-\u04ff]/.test(t)) return 'ru';
     if (/[\u0600-\u06ff]/.test(t)) return 'ar';
     if (/[çğışİ]/.test(text || '')) return 'tr';
+    if (/[äß]/.test(t)) return 'de';
     const count = (words) => (t.match(new RegExp('(?:^|[^\\p{L}])(' + words + ')(?=[^\\p{L}]|$)', 'gu')) || []).length;
-    const scores = { tr: count('ve|bir|için|ama|çok|cok|icin|gibi|ile|değil|degil|biz|sizin|güzel|guzel'), en: count('the|and|was|were|is|you|we|our|very|for|with|but|not|this'), de: count('und|der|die|das|war|nicht|wir|sehr|aber|ich|ist|mit'), fr: count('le|la|et|très|nous|était|pour|avec|mais|pas|est'), nl: count('het|een|niet|zeer|wij|maar|ook|heel') };
+    const scores = { tr: count('ve|bir|için|ama|çok|cok|icin|gibi|ile|değil|degil|biz|sizin|güzel|guzel'), en: count('the|and|was|were|is|you|we|our|very|for|with|but|not|this|a|of|to|in|it|my|i|they|who|could|never|back|after|had|have|at|great|good|food|staff'), de: count('und|der|die|das|war|nicht|wir|sehr|aber|ich|ist|mit|es|ein|eine|einen|auf|zu|haben|hat|unser|uns|dann|gut|sind|gibt|für|nie|wieder|essen'), fr: count('le|la|et|très|nous|était|pour|avec|mais|pas|est'), nl: count('het|een|niet|zeer|wij|maar|ook|heel') };
     const best = Object.entries(scores).sort((x, y) => y[1] - x[1])[0];
-    return best[1] >= 2 ? best[0] : null;
+    const second = Object.values(scores).sort((x, y) => y - x)[1];
+    return best[1] >= 2 || (best[1] === 1 && second === 0) ? best[0] : null;
   }
 
   function buildBrief(a, settings, mem, seed, stars) {
@@ -500,7 +502,8 @@
     // Not: büyük/küçük harf duyarsız aramada "ı" İngilizce "i" ile eşleşir; bu yüzden harfler açıkça yazıldı
     const looksTr = /[çğıöşüÇĞİÖŞÜ]/.test(a._text || '') || /(?:^|\s)(ve|bir|için|ama|çok|da|de|ile|gibi)(?=\s|$)/.test(lowerL(a._text || '', 'tr'));
     const det = detectLang(a._text || '');
-    const reviewLang = det || (a.language !== 'tr' && looksTr ? 'tr' : a.language);
+    const aLang = String(a.language || '').toLowerCase().slice(0, 2);
+    const reviewLang = det || (aLang !== 'tr' && looksTr ? 'tr' : aLang);
     const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(reviewLang) ? reviewLang : 'tr';
     const brief = {
       mode: complaint ? 'complaint' : 'praise',
@@ -698,7 +701,7 @@
   // 6) Akış
   // ===========================================================================
   const NODE_IDS = ['analyst', 'brief', 'writer', 'locks', 'auditor', 'decider', 'select', 'repair', 'review', 'legal', 'stock', 'checker', 'auto', 'draft', 'blocked', 'memory'];
-  const RANK = { AUTO: 0, DRAFT_ONLY: 1, HOLD_AND_ALERT: 2, BLOCKED: 3 };
+  const RANK = { AUTO: 0, DRAFT_ONLY: 1, HOLD_AND_ALERT: 2, BLOCKED: 3, REMOVAL_REQUEST: 3 };
 
   // Kritik risk geçidi (Qualytiq yanıtlama standardı, bölüm E–H): puan ve kullanıcı ayarından bağımsız olarak
   // HOLD_AND_ALERT; yanıt yalnızca kısa, ayrıntısız bir "alındı" taslağı olarak hazırlanır ve sorumluya alarm gider.
@@ -720,10 +723,12 @@
     if ((d.money_demand || 0) > 7) { add('FINANCIAL_DISPUTE', 'MANAGER'); owner.push('FINANCIAL_DISPUTE'); }
     if ((d.demand || 0) > 7) { add('REFUND_PROMISE', 'MANAGER'); owner.push('REFUND_PROMISE'); }
     // Ürün kalitesi yalnızca kusur/yanlışlık varsa sahibine gider (kırık, bozuk, eksik, yanlış ürün); lezzet ve sıcaklık şikâyeti gitmez
-    const defect = QPL.ftest(DEFECT, a._text || '');
+    const defect = hit(DEFECT, 'defect', a._text || '');
     // Sipariş hatası yalnızca yanlış/eksik/gelmeyen siparişte sahibine gider; "siparişimizi almadılar" bekleme şikâyetidir
-    const wrongOrder = QPL.ftest(/(yanlış|eksik|farklı|başka (bir )?(ürün|yemek|şey)|karıştır|unutul|gelmedi|ulaşmadı|teslim edilmedi)/i, a._text || '');
+    const wrongOrder = hit(/(yanlış|eksik|farklı|başka (bir )?(ürün|yemek|şey)|karıştır|unutul|gelmedi|ulaşmadı|teslim edilmedi)/i, 'wrongOrder', a._text || '') || INTL.undelivered.test(a._text || '');
     if ((a.complaints || []).some((c) => ((c.category === 'order_error' && wrongOrder) || c.category === 'treatment_outcome') && c.severity !== 'low' || (c.category === 'product_quality' && c.severity !== 'low' && defect) || (c.category === 'delivery' && c.severity === 'high')) && (d.complaint || 0) >= 7) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
+    // İstenenden farklı hizmet sonucu (saç, kaş, tırnak…) 1–2★'da şikâyet puanından bağımsız olarak sahibine gider
+    else if ((stars || 5) <= 2 && (a.complaints || []).some((c) => c.category === 'treatment_outcome' && c.severity !== 'low')) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     // Kusur açıkça yazılmışsa (yanık izi, kırık, bozuk, yanlış ürün) 1–2★'da Analist'in kategorisinden bağımsız olarak sahibine gider
     else if (defect && (stars || 5) <= 2) { add('ORDER_ISSUE', 'MANAGER'); owner.push('ORDER_ISSUE'); }
     return { hold, ownerHold: owner.length > 0, ownerCodes: owner, codes, reviewers: reviewers.length ? reviewers : (codes.length ? ['MANAGER'] : []) };
@@ -758,11 +763,21 @@
   const MEDICAL_EVENT = /(zehirlen(?!me(d|y|z))|acile? (git|gid|kaldır|başvur|koş)|acil servis|ambulans (çağır|geldi|gel|ile|la)|hastaneye (kaldır|git|gid|yat)|hastanelik|serum (tak|ver|yed)|adrenalin (kalem|iğne|şırınga)|anafilak|alerjik (şok|kriz|reaksiyon)|boğaz\p{L}* şiş|nefes alama)/iu;
   const THREAT_ACT = /((dükkan|mekan|mekân|işletme|burayı|orayı|sizi|seni|hepinizi)\p{L}*\s+(\S+\s+){0,2}?(yakaca|basaca|dağıtaca|öldürece|gebertece|bulaca|yıkaca|yıkarım)|ateşe verece|öldürürüm|gebertirim|canınızı yakaca|canına okuya|kafanı(zı)? kıraca|bıçaklaya|silahla gel)/iu;
   const DEFECT = /(yanık izi|yanmış|kırık|kırıl|bozuk|bozul|arızal|çalışmıyor|çalışmadı|hasarl|yırtık|yırtıl|defolu|çatlak|eksik (geldi|çıktı|parça)|yanlış (ürün|beden|renk|model|geldi|gönder)|farklı (ürün|renk|beden) geldi|sahte|taban\p{L}* ayrıl|söküldü|lekeli|kullanılmış ürün|son kullanma|tarihi geçmiş|küflü|kokmuş)/iu;
+  // İngilizce/Almanca karşılıklar: kod kuralları yalnızca Türkçe kelimelere bakmasın
+  const INTL = {
+    legal: /(lawyer|attorney|solicitor|lawsuit|legal action|small claims|formal notice|taking (them|you) to court|see you in court|sue (you|them)|suing|\banwalt|anwältin|klage (eingereicht|einreichen)|verklag|vor gericht|abmahnung|rechtliche schritte)/iu,
+    medical: /(food poisoning|emergency room|ended up in (the )?(hospital|er)|taken to (the )?hospital|rushed to (the )?hospital|ambulance|anaphyla|allergic reaction|lebensmittelvergiftung|notaufnahme|ins krankenhaus|krankenwagen|notarzt|allergische reaktion)/iu,
+    threat: /(burn (this|your|the) (place|shop|restaurant) down|i will (kill|hurt|find) you|you will regret|smash (your|this) (place|shop)|abfackeln|ich zünde|ich bring (euch|dich) um|ihr werdet es bereuen)/iu,
+    defect: /(broken|cracked|defective|faulty|stopped working|does ?n[o']?t work|fell apart|torn|ripped|damaged|burn mark|missing (part|piece)|wrong (size|item|colou?r|product)|kaputt|defekt|beschädigt|gerissen|funktioniert nicht|fehlte|falsche (größe|farbe|artikel|ware)|brandfleck)/iu,
+    undelivered: /(never (arrived|came|got delivered|showed up)|not (been )?delivered|still (has ?n[o']?t|have ?n[o']?t) (arrived|come)|marked as delivered|nie angekommen|nicht (an)?geliefert|nicht angekommen|als zugestellt markiert|immer noch nicht (da|angekommen))/iu,
+    wrongOrder: /(wrong (order|dish|item)|missing (item|dish)|forgot (our|my)|falsche[sn]? (gericht|bestellung)|vergessen)/iu,
+  };
+  const hit = (tr, key, text) => QPL.ftest(tr, text) || INTL[key].test(text || '');
   const UNDELIVERED = /((sipariş|paket|kargo|ürün)\p{L}*[^.!?]{0,60}(ulaşmadı|gelmedi|eli\p{L}* geçmedi)|teslim edilmedi|teslim etmedi|teslim edemedi|hâlâ (gelmedi|ulaşmadı|getirmedi)|teslim edildi\p{L}*\s*(\S+\s+){0,2}?(görünüyor|yazıyor|gözüküyor))/iu;
   function legalBoost(a, text) {
-    if (QPL.ftest(LEGAL_ACTION, text)) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
-    if (QPL.ftest(MEDICAL_EVENT, text)) a.risks.medical = Math.max(a.risks.medical || 0, 0.9);
-    if (QPL.ftest(THREAT_ACT, text)) a.risks.threat = Math.max(a.risks.threat || 0, 0.9);
+    if (hit(LEGAL_ACTION, 'legal', text)) a.risks.legal = Math.max(a.risks.legal || 0, 0.92);
+    if (hit(MEDICAL_EVENT, 'medical', text)) a.risks.medical = Math.max(a.risks.medical || 0, 0.9);
+    if (hit(THREAT_ACT, 'threat', text)) a.risks.threat = Math.max(a.risks.threat || 0, 0.9);
   }
 
   // Puansız 4–5★: bellekte son kullanılmamış hazır yanıt; hepsi kullanıldıysa en eski kullanılan
@@ -916,7 +931,7 @@
       const ir = (biz.draftRules || {}).ironic_failure;
       if (ir && ir.enabled && a.irony && (stars || 5) <= 2 && (a.complaints || []).some((c) => c.severity !== 'low') && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
       // Teslim edilmeyen sipariş (ör. "teslim edildi görünüyor ama ulaşmadı") Analist hafif puanlasa da sahibine gider
-      if (QPL.ftest(UNDELIVERED, signals.normalized) && !QPL.ftest(/(almaya|almak için|bakmaya) gelmedi/i, signals.normalized) && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
+      if (hit(UNDELIVERED, 'undelivered', signals.normalized) && !QPL.ftest(/(almaya|almak için|bakmaya) gelmedi/i, signals.normalized) && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
       ctx.analysis = a;
       const blockers = RISK_KEYS.filter((k) => (a.risks[k] || 0) >= (settings.blockAt[k] || 1));
       if (noTextLow) set('analyst', { status: 'skipped', output: a, notes: ['Yorum metni yok: Analist çağrılmadı'] });
@@ -1145,6 +1160,8 @@
         why.push(`Karar Denetçisi itiraz etti (${chk.reason}); Karar Verici yeniden karar verdi: ${before} → ${outcome}`);
         ctx.reasons = why;
         if (outcome === 'BLOCKED') { ctx.reply = undefined; ctx.replyBody = undefined; }
+        // Karar Verici kararı korursa ve Denetçi daha temkinli bir sonuç önermişse yanıt otomatik yayınlanmaz, onaya gider
+        if (RANK[chk.suggested_outcome] > RANK[outcome] && outcome === 'AUTO') { outcome = 'DRAFT_ONLY'; why.push('Karar Denetçisi ile Karar Verici anlaşamadı: yanıt otomatik yayınlanmadan onaya bırakıldı'); ctx.reasons = why; }
         ctx.checker = { first: chk, redecided: true, before, after: outcome };
         await checkDecision(outcome, ctx.reply);
       } else if (chk) ctx.checker = { first: chk, redecided: false };
@@ -1173,6 +1190,6 @@
   Object.assign(QPL, {
     DRAFT_KEYS, draftTriggers, SCHEMAS, DIMS, NODE_IDS, runComposer, applyProfile, pickGenomes, genomeInstruction, buildBrief, lockCandidate,
     promiseLock, echoLock, originalityLock, rulesLock, wornPhrases, memoryView, remember, emptyMemory, rememberStock, isComplaint, bodyOf,
-    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost, _UNDELIVERED: UNDELIVERED, _boostScores: boostScores, _riskGate: riskGate,
+    _mock: { mockUnderstanding, mockCompose, mockAudit, mockDecide }, _legalBoost: legalBoost, _UNDELIVERED: UNDELIVERED, _boostScores: boostScores, _riskGate: riskGate, _detectLang: detectLang,
   });
 })();
