@@ -463,7 +463,9 @@
     const demandWords = [];
     const forbidden = [...new Set((a.complaints || []).flatMap((c) => c.echo_terms || []).concat(a.people || []).concat(demandWords))];
     const worn = [...new Set(wornPhrases(mem.replies, cfg).concat(settings.cliches || []).concat(biz.avoidPhrases || []))];
-    const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(a.language) ? a.language : 'tr';
+    // Analist dili yanlış etiketlese bile Türkçe görünen yorum Türkçe yanıtlanır
+    const looksTr = /[çğıöşüİ]/i.test(a._text || '') || /(?:^|\s)(ve|bir|için|ama|çok|da|de|ile|gibi)(?=\s|$)/i.test(a._text || '');
+    const lang = biz.replyInReviewLanguage && (biz.languages || []).includes(a.language) && !(a.language !== 'tr' && looksTr) ? a.language : 'tr';
     const brief = {
       mode: complaint ? 'complaint' : 'praise',
       irony: !!a.irony,
@@ -836,6 +838,7 @@
       if (signals.specialPersonalData) a.risks.personal_data = Math.max(a.risks.personal_data, 0.92);
       boostScores(a, signals.normalized);
       legalBoost(a, signals.normalized);
+      Object.defineProperty(a, '_text', { value: signals.normalized || '', enumerable: false });
       ctx.risk = riskGate(a, stars);
       // Teslim edilmeyen sipariş (ör. "teslim edildi görünüyor ama ulaşmadı") Analist hafif puanlasa da sahibine gider
       if (UNDELIVERED.test(signals.normalized || '') && !/(almaya|almak için|bakmaya) gelmedi/i.test(signals.normalized || '') && !ctx.risk.ownerCodes.includes('ORDER_ISSUE')) { ctx.risk.ownerHold = true; ctx.risk.ownerCodes.push('ORDER_ISSUE'); ctx.risk.codes.push('ORDER_ISSUE'); if (!ctx.risk.reviewers.includes('MANAGER')) ctx.risk.reviewers.push('MANAGER'); }
