@@ -1,0 +1,13 @@
+{
+  "businessId": "b-1024",
+  "review": "We were charged for a room upgrade we never asked for. Please refund the difference.",
+  "stars": 1,
+  "business": {
+    "name": "Qualytiq Demo",
+    "sector": "otel",
+    "city": "İstanbul",
+    "channel": "destek@qualytiqdemo.com",
+    "signature": "Qualytiq Demo Ekibi",
+    "kb": []
+  }
+}

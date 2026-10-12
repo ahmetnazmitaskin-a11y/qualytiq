@@ -1,0 +1,14 @@
+{
+  "name": "qualytiq-yanit-motoru",
+  "version": "1.0.0",
+  "description": "Qualytiq yorum yanıtlama motoru — ana sisteme entegrasyon paketi",
+  "main": "entegrasyon/index.js",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node test/engine.test.js",
+    "demo": "node entegrasyon/ornek-kullanim.js",
+    "serve": "node entegrasyon/ornek-sunucu.js",
+    "regress": "node eval/regress.js"
+  }
+}

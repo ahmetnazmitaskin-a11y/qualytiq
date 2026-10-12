@@ -1,0 +1,43 @@
+{
+  "outcome": "HOLD_AND_ALERT",
+  "outcomeText": "Yayınlanmaz; sahibine/sorumluya alarm",
+  "reply": "We’re sorry about the room upgrade charge. We can appreciate how frustrating this must be. Please contact us through destek@qualytiqdemo.com regarding your refund request. Thank you for bringing this to our attention. — Qualytiq Demo Ekibi",
+  "replyBody": "We’re sorry about the room upgrade charge. We can appreciate how frustrating this must be. Please contact us through [[CHANNEL]] regarding your refund request. Thank you for bringing this to our attention.",
+  "reasons": [
+    "İşletme sahibinin işlem yapması gerekiyor (FINANCIAL_DISPUTE, REFUND_PROMISE): sahibine alarm",
+    "Olumsuz yorum / şikâyet şiddeti: 8/10 (eşik 7)",
+    "Para, iade veya tazminat talebi: 8/10 (eşik 7)",
+    "Taahhüt talebi (iade, ikram, garanti, geri arama, personel cezası): 8/10 (eşik 7)"
+  ],
+  "riskCodes": [
+    "FINANCIAL_DISPUTE",
+    "REFUND_PROMISE"
+  ],
+  "reviewers": [
+    "MANAGER"
+  ],
+  "ownerAction": true,
+  "safeAcknowledgement": false,
+  "legal": {
+    "violation": false,
+    "removable": false,
+    "confidence": 0.99,
+    "summary": "Yorum, istenmeyen oda yükseltmesi için ücret alınmasına ilişkin olumsuz bir deneyim şikâyeti içeriyor ve politika ihlali göstermiyor.",
+    "rules": []
+  },
+  "language": "en",
+  "sentiment": "negative",
+  "checker": {
+    "first": {
+      "sensible": true,
+      "suggested_outcome": "HOLD_AND_ALERT",
+      "reason": "İstenmeyen oda yükseltmesi ücreti ve iade talebi sahibinin işlem yapmasını gerektirir; yanıt özel kanala yönlendiriyor."
+    },
+    "redecided": false
+  },
+  "repaired": false,
+  "cost": 0.003987,
+  "calls": 7,
+  "ms": 51000,
+  "error": null
+}

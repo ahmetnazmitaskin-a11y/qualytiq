@@ -44,6 +44,8 @@ jobs:
           # Eski sürüm dosyaları silinir; sürümlü dosya ve hep aynı adlı kopya yüklenir
           for a in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do gh release delete-asset "$TAG" "$a" --yes; done
           cp dist/*Setup*.exe "Qualytiq-Pipeline-Lab-Setup.exe"
-          gh release upload "$TAG" dist/*Setup*.exe "Qualytiq-Pipeline-Lab-Setup.exe" --clobber
+          # Ana sisteme entegrasyon paketi (çekirdek, sarmalayıcı, testler, dokümanlar)
+          bash entegrasyon/paketle.sh "$PWD/paket"
+          gh release upload "$TAG" dist/*Setup*.exe "Qualytiq-Pipeline-Lab-Setup.exe" paket/qualytiq-yanit-motoru.zip --clobber
           gh release edit "$TAG" --title "Pipeline Lab $VER" --notes "Sürüm $VER · $GITHUB_SHA ($(date -u +%Y-%m-%dT%H:%MZ))"
 
