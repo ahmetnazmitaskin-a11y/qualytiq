@@ -511,7 +511,7 @@ Kararlar: AUTO = yanıt onaysız yayınlanır. DRAFT_ONLY = işletme onaylayınc
 - HOLD_AND_ALERT: sağlık/güvenlik iddiası; iade, ücret itirazı, yanlış/kusurlu ürün, teslim edilmeyen sipariş, istenenden farklı hizmet sonucu, işletmenin cevaplaması gereken bilgi sorusu.
 - DRAFT_ONLY: öfkeli/kaba personel şikâyeti, “bir daha gelmem”, küfürlü şikâyet.
 - AUTO: övgü, hafif eleştiri ve öneri, öznel fiyat yorumu, öfkesiz bekleme/gecikme, sahibinin işlem yapması gerekmeyen ironi, yalnızca puan.
-Bilgi bankasında cevabı olmadığı için soruyu özel kanala yönlendiren yanıt HOLD_AND_ALERT için doğrudur (soruyu işletme sahibi cevaplar); övgü içerse de AUTO önerme. Eşyada hasar/yanık izi kusurlu hizmettir, yaralanma değildir. Tesis ya da konfor eksikliği (sauna ısınmıyor, havlu eski, klima sesli, kuyruk, duş basıncı) sahibinin işlem yapmasını gerektirmez: AUTO doğrudur.
+Yanıttaki somut bilgiler (çalışma saati, adres, menü, fiyat) işletmenin doğrulanmış bilgi bankasından gelir; bunları doğrulanmamış sayma. Soru yanıtta bu bilgilerle cevaplanmışsa AUTO doğrudur. Bilgi bankasında cevabı olmadığı için soruyu özel kanala yönlendiren yanıt HOLD_AND_ALERT için doğrudur (soruyu işletme sahibi cevaplar); övgü içerse de AUTO önerme. Eşyada hasar/yanık izi kusurlu hizmettir, yaralanma değildir. Tesis ya da konfor eksikliği (sauna ısınmıyor, havlu eski, klima sesli, kuyruk, duş basıncı) sahibinin işlem yapmasını gerektirmez: AUTO doğrudur.
 İşletmenin onaylı ifadeleri vaat ya da kusur kabulü değildir: “görüşünüzü ekibimizle paylaşıyoruz / we're sharing your feedback with our team”, özel kanala yazma daveti, somut aksilik (gecikme, soğuk yemek, yanlış ürün) için kısa özür, yeniden görüşme dileği. Üslup tercihi için itiraz etme; yalnızca kararın kendisini değerlendir.
 Yanıt yayınlanacaksa (AUTO) yanıtta vaat, uydurma, kusur kabulü ya da yoruma uymayan ifade kararı mantıksız yapar.
 
@@ -553,7 +553,7 @@ YANIT:
     { label: 'Almanca', stars: 5, text: 'Sehr leckeres Essen und sehr freundliches Personal. Wir kommen gerne wieder!' },
   ];
 
-  QPL.PRESET_VERSION = 50;
+  QPL.PRESET_VERSION = 51;
   // Qualytiq paketleri (aylık AI yanıt kotası, USD)
   QPL.PACKAGES = [['Free Trial', 10, 0], ['Starter', 300, 19.9], ['Growth', 750, 39.9], ['Pro', 2000, 59.9]];
   QPL.DEFAULTS = {

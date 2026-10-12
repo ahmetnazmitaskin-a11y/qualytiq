@@ -17,6 +17,8 @@
       'Karar Denetçisi onaylı ifadelere itiraz etmez, yalnızca kararı değerlendirir; önerisi mevcut kararla aynıysa itiraz sayılmaz.',
       '"You\'re seeking a refund" gibi müşterinin talebini aktaran cümleler vaat sayılmaz.',
       'Hiçbir dilde "yorumunuzda … belirtmişsiniz" gibi özetleyen açılış kurulmaz.',
+      'Ana sisteme entegrasyon paketi: Node.js arayüzü (createResponder / respond), örnek HTTP servisi (kuyruk, hız sınırı, isteğe bağlı erişim anahtarı), örnek istek/yanıt, Türkçe entegrasyon kılavuzu; sürüm sayfasında qualytiq-yanit-motoru.zip.',
+      'Karar Denetçisi, yanıttaki çalışma saati gibi bilgi bankası bilgilerini doğrulanmamış saymaz (cevaplanan sorular gereksiz yere onaya düşmüyordu).',
       '"Kabul edilemez", "farkındayız", "personel iletişimi" gibi kusur kabulü ve resmi ifadeler kesin yasak; kullanılırsa yanıt onarılır.',
       'Şikâyette dolgu yerine değişen empati cümleleri; sahibine giden şikâyetlerde de en az 4 cümle.',
       '"Siparişimizi almadılar" gibi bekleme şikâyetleri yanlış ürün sayılmaz; yanlış, eksik ya da gelmeyen sipariş sahibine gitmeye devam eder.',

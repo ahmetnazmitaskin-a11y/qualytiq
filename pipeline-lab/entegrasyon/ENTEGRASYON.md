@@ -2,7 +2,7 @@
 
 Bu paket, Pipeline Lab'de geliştirilen yorum yanıtlama motorunu ana sisteme taşımak için gereken her şeyi içerir: çekirdek kod, Node.js sarmalayıcısı, örnek servis, testler, test verileri ve dokümanlar.
 
-İstem sürümü: `PRESET_VERSION` (pakette `core/presets.js` içinde; bu paket oluşturulduğunda 50).
+İstem sürümü: `PRESET_VERSION` (pakette `core/presets.js` içinde; bu paket oluşturulduğunda 51).
 Bütün model rolleri: GPT-6 Luna (OpenRouter, normal mod). Karar Denetçisi düşük düşünme seviyesinde, diğer roller yüksek düşünme seviyesinde çalışır.
 
 ---
@@ -88,7 +88,7 @@ const out = await responder.respond({ review: 'Kahveler harika ama 40 dakika bek
 ```
 
 Demo (API çağrısı yok): `node entegrasyon/ornek-kullanim.js`
-Örnek servis: `OPENROUTER_API_KEY=sk-or-... node entegrasyon/ornek-sunucu.js` → `POST http://localhost:8787/reply`
+Örnek servis: `OPENROUTER_API_KEY=sk-or-... SERVICE_TOKEN=gizli node entegrasyon/ornek-sunucu.js` → `POST http://localhost:8787/reply` (`Authorization: Bearer gizli`). Örnek servis bellek ve kuyruğu RAM'de tutar; üretimde veritabanı ve kalıcı kuyruk kullanın.
 
 ---
 

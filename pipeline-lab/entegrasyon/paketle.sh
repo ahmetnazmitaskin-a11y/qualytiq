@@ -7,7 +7,7 @@ PKG="$OUT/qualytiq-yanit-motoru"
 rm -rf "$PKG" && mkdir -p "$PKG"/{core,entegrasyon,test,eval,politikalar,dokumanlar}
 cp "$ROOT"/src/{presets,policies,engine,composer,changelog}.js "$PKG/core/"
 cp "$ROOT"/entegrasyon/{index.js,ornek-sunucu.js,ornek-kullanim.js,ornek-istek.json,ornek-yanit.json,ENTEGRASYON.md} "$PKG/entegrasyon/"
-cp "$ROOT/entegrasyon/package.json" "$PKG/package.json"
+cp "$ROOT/entegrasyon/paket-package.json" "$PKG/package.json"
 cp "$ROOT/entegrasyon/ENTEGRASYON.md" "$PKG/README.md"
 # Test ve değerlendirme araçları pakette ../src yerine ../core kullanır
 sed "s#'../src/#'../core/#g" "$ROOT/test/engine.test.js" > "$PKG/test/engine.test.js"

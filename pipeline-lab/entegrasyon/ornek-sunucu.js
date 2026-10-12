@@ -6,6 +6,7 @@
 //
 // Not: Bellek burada RAM'de tutulur; üretimde işletme başına veritabanında saklayın.
 // Hız sınırı: aynı anda tek yorum, dakikada en fazla RATE_PER_MIN (varsayılan 1) yorum.
+// Kimlik: SERVICE_TOKEN tanımlıysa istekte 'Authorization: Bearer <token>' zorunludur.
 'use strict';
 const http = require('http');
 const { createResponder } = require('./index');
@@ -36,6 +37,7 @@ function responderFor(id, business) {
 http.createServer(async (req, res) => {
   const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
   if (req.method === 'GET' && req.url === '/health') return send(200, { ok: true });
+  if (process.env.SERVICE_TOKEN && req.headers.authorization !== 'Bearer ' + process.env.SERVICE_TOKEN) return send(401, { error: 'yetkisiz' });
   if (req.method !== 'POST' || req.url !== '/reply') return send(404, { error: 'not found' });
   let raw = '';
   req.on('data', (c) => { raw += c; if (raw.length > 1e6) req.destroy(); });
