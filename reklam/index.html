@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualytiq Reklam Filmi</title>
+<style>
+  @font-face { font-family: "Q Display"; font-weight: 500; src: url("fonts/InterDisplay-Medium.otf") format("opentype"); }
+  @font-face { font-family: "Q Display"; font-weight: 600; src: url("fonts/InterDisplay-SemiBold.otf") format("opentype"); }
+  @font-face { font-family: "Q Display"; font-weight: 700; src: url("fonts/InterDisplay-Bold.otf") format("opentype"); }
+  @font-face { font-family: "Q Display"; font-weight: 800; src: url("fonts/InterDisplay-ExtraBold.otf") format("opentype"); }
+  @font-face { font-family: "Q Text"; font-weight: 400; src: url("fonts/Inter-Regular.otf") format("opentype"); }
+  @font-face { font-family: "Q Text"; font-weight: 500; src: url("fonts/Inter-Medium.otf") format("opentype"); }
+  @font-face { font-family: "Q Text"; font-weight: 600; src: url("fonts/Inter-SemiBold.otf") format("opentype"); }
+  @font-face { font-family: "Q Text"; font-weight: 700; src: url("fonts/Inter-SemiBold.otf") format("opentype"); }
+
+  :root { --bg: #0b0b0d; --fg: #f5f5f7; --muted: #8e8e96; --accent: #8b66e0; --track: #2a2a30; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f5f5f7; --fg: #1d1d1f; --muted: #6e6e73; --accent: #3b1180; --track: #dcdce2; } }
+  :root[data-theme="light"] { --bg: #f5f5f7; --fg: #1d1d1f; --muted: #6e6e73; --accent: #3b1180; --track: #dcdce2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: "Q Text", system-ui, sans-serif; }
+  body.render { background: #000; overflow: hidden; }
+  .stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; gap: 14px; }
+  .frame { width: min(100%, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9; position: relative; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .frame canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+  .play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.25); border: 0; cursor: pointer; transition: opacity .3s; }
+  .play span { width: 84px; height: 84px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; }
+  .play span::after { content: ""; margin-left: 6px; border-left: 26px solid #3b1180; border-top: 16px solid transparent; border-bottom: 16px solid transparent; }
+  .play.hidden { opacity: 0; pointer-events: none; }
+  .bar { width: min(100%, calc((100vh - 120px) * 16 / 9)); display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar button { background: none; border: 1px solid var(--track); color: var(--fg); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  .bar input[type=range] { flex: 1; accent-color: var(--accent); min-width: 0; }
+  body.render .stage, body.render .bar, body.render .play { display: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame" id="frame">
+    <canvas id="c" width="1920" height="1080"></canvas>
+    <button class="play" id="play" aria-label="Oynat"><span></span></button>
+  </div>
+  <div class="bar">
+    <button id="toggle">Oynat</button>
+    <input id="seek" type="range" min="0" max="42" step="0.001" value="0" aria-label="Zaman">
+    <span id="time">00.00 / 42.00</span>
+    <button id="mute">Ses: açık</button>
+  </div>
+</div>
+<audio id="audio" src="muzik.m4a" preload="auto"></audio>
+<script src="film.js"></script>
+<script>
+(async function () {
+  const F = window.QualytiqFilm;
+  const params = new URLSearchParams(location.search);
+  const renderMode = params.has('render');
+  const fonts = [['500', 'Q Display'], ['600', 'Q Display'], ['700', 'Q Display'], ['800', 'Q Display'], ['400', 'Q Text'], ['500', 'Q Text'], ['600', 'Q Text']];
+  await Promise.all(fonts.map(([w, f]) => document.fonts.load(`${w} 40px "${f}"`, 'İĞŞÇÖÜÂ')));
+
+  if (renderMode) {
+    // Başsız çıktı: tuval ölçeği ?scale=2 → 3840×2160
+    document.body.classList.add('render');
+    const scale = parseFloat(params.get('scale') || '2');
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(F.W * scale); cv.height = Math.round(F.H * scale);
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:' + cv.width + 'px;height:' + cv.height + 'px';
+    document.body.appendChild(cv);
+    F.init(cv, scale);
+    window.renderFrame = (t) => { F.render(t); };
+    window.frameJPEG = (t, q) => { F.render(t); return cv.toDataURL('image/jpeg', q); };
+    window.framePNG = (t) => { F.render(t); return cv.toDataURL('image/png'); };
+    window.filmReady = true;
+    return;
+  }
+
+  const cv = document.getElementById('c');
+  const frame = document.getElementById('frame');
+  const audio = document.getElementById('audio');
+  const seek = document.getElementById('seek');
+  const timeEl = document.getElementById('time');
+  const toggle = document.getElementById('toggle');
+  const playBtn = document.getElementById('play');
+  const muteBtn = document.getElementById('mute');
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(frame.clientWidth * dpr);
+    const scale = Math.min(2, w / F.W);
+    cv.width = Math.round(F.W * scale); cv.height = Math.round(F.H * scale);
+    F.init(cv, scale);
+    F.render(current());
+  }
+  let playing = false, startAt = 0, offset = 0, hasAudio = false;
+  audio.addEventListener('canplaythrough', () => { hasAudio = true; }, { once: true });
+  audio.addEventListener('error', () => { hasAudio = false; muteBtn.disabled = true; muteBtn.textContent = 'Ses yok'; });
+  function current() {
+    if (!playing) return offset;
+    if (hasAudio && !audio.paused && !audio.muted) return audio.currentTime;
+    return offset + (performance.now() - startAt) / 1000;
+  }
+  function play() {
+    if (offset >= F.DURATION - 0.05) offset = 0;
+    playing = true; startAt = performance.now();
+    audio.currentTime = offset;
+    audio.play().catch(() => {});
+    toggle.textContent = 'Duraklat'; playBtn.classList.add('hidden');
+    requestAnimationFrame(tick);
+  }
+  function pause() {
+    offset = current(); playing = false; audio.pause();
+    toggle.textContent = 'Oynat'; playBtn.classList.remove('hidden');
+  }
+  function tick() {
+    if (!playing) return;
+    const t = current();
+    if (t >= F.DURATION) { offset = F.DURATION - 0.001; F.render(offset); pause(); offset = 0; return; }
+    F.render(t);
+    seek.value = t;
+    timeEl.textContent = t.toFixed(2).padStart(5, '0') + ' / 42.00';
+    requestAnimationFrame(tick);
+  }
+  toggle.onclick = () => (playing ? pause() : play());
+  playBtn.onclick = play;
+  cv.onclick = () => (playing ? pause() : play());
+  seek.oninput = () => {
+    offset = parseFloat(seek.value);
+    if (playing) { startAt = performance.now(); audio.currentTime = offset; }
+    else F.render(offset);
+    timeEl.textContent = offset.toFixed(2).padStart(5, '0') + ' / 42.00';
+  };
+  muteBtn.onclick = () => { audio.muted = !audio.muted; muteBtn.textContent = audio.muted ? 'Ses: kapalı' : 'Ses: açık'; if (playing) { offset = current(); startAt = performance.now(); } };
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); } });
+  window.addEventListener('resize', resize);
+  resize();
+  F.render(0.9);
+  offset = 0;
+})();
+</script>
+</body>
+</html>
