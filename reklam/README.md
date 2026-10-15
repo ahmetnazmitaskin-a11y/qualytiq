@@ -50,3 +50,24 @@ Gereken: Node 18+, Playwright (Chromium) ve ffmpeg. 4 çekirdekte 4K çıktı ya
 ## Ses
 
 Müzik, Holizna'nın CC0 (kamu malı) "Happy Dance" parçasının filme göre yeniden yapılandırılmış hâlidir (ayrıntılar `muzik-kaynak/KAYNAKLAR.md`). Parça 120 BPM; film ızgarası da 120 BPM olduğundan her kelime ve geçiş vuruşa düşer. Sorun bölümünde müzik süzgeçle boğulur, çözümde açılır; 28. saniyedeki düşüş DJ tarzı bir süzgeç yükselişiyle gelir. Üstteki efektler ve ses logosu parçanın La majör anahtarına göre ayarlıdır.
+
+## Logo animasyonları (açılış ve kapanış)
+
+Tam logo üzerine iki ayrı animasyon: açık gri zeminde (#F7F7F7) siyah "Qualytiq" yazısı, Q'nun çapraz çubuğu mor (`#5A2DD0`; orijinal logodaki mavinin yerine).
+
+| Dosya | Süre | Akış |
+|---|---|---|
+| `cikti/logo/qualytiq-logo-acilis-4k60.mp4` | 5 sn | Mor bir ışık noktası tutuşur → kuyruklu yıldız siyah halkayı çizerek döner → mor çubuk ışık bıçağı gibi çaprazdan çakar (şok dalgası, kıvılcımlar) → Q yerine geçerken "ualytiq" harfleri Q'nun içinden zincir gibi açılır → kelimenin üzerinden mor parıltı geçer |
+| `cikti/logo/qualytiq-logo-kapanis-4k60.mp4` | 6,2 sn | Mor yörünge çizgileri → halka dokuz parçadan saat yönünde kilitlenir, harfler tabandan yükselir → çubuk karşı çaprazdan oturur → "DAHA AKILLI YORUM YÖNETİMİ." → parıltı → bekleme → harfler Q'ya geri çekilir, çubuk çıkar, halka geriye sarılıp tek bir mor ışığa iner ve söner |
+
+1080p sürümler aynı klasördedir.
+
+- `logo-vektor.js`: "ualytiq" harfleri yüklenen logodan potrace ile vektöre çevrildi; Q ölçülmüş geometriyle (halka + 45° kesik + çubuk) çizilir, 4K'da keskin kalır.
+- `logo.js`: animasyon motoru. `logo.html`: tarayıcı önizlemesi (Açılış/Kapanış düğmeleri).
+- `logo-ses.js`: ses tasarımı (sentez; La üzerine kurulu, reklamın müziğiyle aynı anahtar) → `cikti/logo-acilis.wav`, `cikti/logo-kapanis.wav`.
+
+```bash
+node logo-ses.js
+node render.js --logo acilis
+node render.js --logo kapanis
+```

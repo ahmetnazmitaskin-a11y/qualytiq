@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualytiq Logo Animasyonu</title>
+<style>
+  @font-face { font-family: "Q Text"; font-weight: 500; src: url("fonts/Inter-Medium.otf") format("opentype"); }
+  :root { --bg: #f7f7f7; --fg: #0c0f14; --muted: #6b6880; --accent: #5a2dd0; --track: #dcdce2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: "Q Text", system-ui, sans-serif; }
+  body.render { background: #000; overflow: hidden; }
+  .stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; gap: 14px; }
+  .frame { width: min(100%, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9; background: #f7f7f7; border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px rgba(30, 10, 70, .15); }
+  .frame canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+  .bar { width: min(100%, calc((100vh - 120px) * 16 / 9)); display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+  .bar button { background: #fff; border: 1px solid var(--track); color: var(--fg); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .bar input[type=range] { flex: 1; accent-color: var(--accent); min-width: 120px; }
+  body.render .stage { display: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame"><canvas id="c" width="1920" height="1080"></canvas></div>
+  <div class="bar">
+    <button data-mode="acilis" aria-pressed="true">Açılış</button>
+    <button data-mode="kapanis" aria-pressed="false">Kapanış</button>
+    <button id="toggle">Oynat</button>
+    <input id="seek" type="range" min="0" max="5" step="0.001" value="0" aria-label="Zaman">
+    <span id="time">0.00</span>
+  </div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<script src="logo-vektor.js"></script>
+<script src="logo.js"></script>
+<script>
+(async function () {
+  const F = window.QualytiqLogo;
+  const params = new URLSearchParams(location.search);
+  await document.fonts.load('500 27px "Q Text"', 'İĞŞÇÖÜ');
+  if (params.has('render')) {
+    document.body.classList.add('render');
+    const scale = parseFloat(params.get('scale') || '2');
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(F.W * scale); cv.height = Math.round(F.H * scale);
+    document.body.appendChild(cv);
+    F.init(cv, scale, params.get('mode') || 'acilis');
+    window.frameJPEG = (t, q) => { F.render(t); return cv.toDataURL('image/jpeg', q); };
+    window.framePNG = (t) => { F.render(t); return cv.toDataURL('image/png'); };
+    window.filmReady = true;
+    return;
+  }
+  const cv = document.getElementById('c'), audio = document.getElementById('audio');
+  const seek = document.getElementById('seek'), timeEl = document.getElementById('time'), toggle = document.getElementById('toggle');
+  let mode = 'acilis', playing = false, startAt = 0, offset = 0;
+  function setup() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const scale = Math.min(2, (cv.clientWidth * dpr) / F.W);
+    cv.width = Math.round(F.W * scale); cv.height = Math.round(F.H * scale);
+    F.init(cv, scale, mode);
+    seek.max = F.DURATION;
+    audio.src = `logo-${mode}.m4a`;
+    F.render(offset);
+  }
+  const now = () => (playing ? offset + (performance.now() - startAt) / 1000 : offset);
+  function play() { if (offset >= F.DURATION - 0.05) offset = 0; playing = true; startAt = performance.now(); audio.currentTime = offset; audio.play().catch(() => {}); toggle.textContent = 'Duraklat'; requestAnimationFrame(tick); }
+  function pause() { offset = now(); playing = false; audio.pause(); toggle.textContent = 'Oynat'; }
+  function tick() {
+    if (!playing) return;
+    const t = now();
+    if (t >= F.DURATION) { offset = F.DURATION - 0.001; F.render(offset); pause(); offset = 0; return; }
+    F.render(t); seek.value = t; timeEl.textContent = t.toFixed(2);
+    requestAnimationFrame(tick);
+  }
+  toggle.onclick = () => (playing ? pause() : play());
+  cv.onclick = toggle.onclick;
+  seek.oninput = () => { offset = parseFloat(seek.value); if (playing) { startAt = performance.now(); audio.currentTime = offset; } else F.render(offset); timeEl.textContent = offset.toFixed(2); };
+  document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => {
+    pause(); mode = b.dataset.mode; offset = 0;
+    document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    setup();
+  });
+  window.addEventListener('resize', setup);
+  setup();
+})();
+</script>
+</body>
+</html>

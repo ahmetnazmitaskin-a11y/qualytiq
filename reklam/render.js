@@ -6,6 +6,7 @@
  *   node render.js --scale 1             # 1080p 60 fps
  *   node render.js --stills 1,4.5,9.8    # seçili anların PNG kareleri → cikti/kareler/
  *   node render.js --from 10 --to 14     # yalnızca bir aralık (sessiz önizleme)
+ *   node render.js --logo acilis         # logo açılışı (ya da: --logo kapanis) → cikti/qualytiq-logo-acilis-4k60.mp4
  *
  * Gereken: Playwright (Chromium) ve ffmpeg. Ses için önce: node ses.js
  */
@@ -29,7 +30,11 @@ const ROOT = __dirname;
 const OUT = path.join(ROOT, 'cikti');
 const SCALE = parseFloat(opt('scale', '2'));
 const FPS = parseInt(opt('fps', '60'), 10);
-const DUR = require('./film.js').DURATION;
+// --logo acilis|kapanis: logo animasyonları (logo.html); aksi hâlde reklam filmi (index.html)
+const LOGO = opt('logo', null);
+const DUR = LOGO ? require('./logo.js').MODES[LOGO] : require('./film.js').DURATION;
+if (LOGO && !DUR) throw new Error('--logo acilis ya da kapanis olmalı');
+const PAGE = LOGO ? `logo.html?mode=${LOGO}&` : 'index.html?';
 const FROM = parseFloat(opt('from', '0'));
 const TO = parseFloat(opt('to', String(DUR)));
 const WORKERS = parseInt(opt('workers', '4'), 10);
@@ -54,7 +59,7 @@ async function openPage(browser, port, scale) {
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   page.on('console', (m) => { if (m.type() === 'error') console.error('[sayfa]', m.text()); });
   page.on('pageerror', (e) => console.error('[sayfa]', e.message));
-  await page.goto(`http://127.0.0.1:${port}/index.html?render=1&scale=${scale}`);
+  await page.goto(`http://127.0.0.1:${port}/${PAGE}render=1&scale=${scale}`);
   await page.waitForFunction(() => window.filmReady === true, null, { timeout: 60000 });
   return page;
 }
@@ -130,12 +135,15 @@ async function main() {
     const list = path.join(tmp, 'liste.txt');
     fs.writeFileSync(list, segs.map((s) => `file '${s.file}'`).join('\n'));
     const tag = SCALE >= 2 ? '4k60' : `${Math.round(1080 * SCALE)}p${FPS}`;
-    const name = FROM === 0 && TO === DUR ? `qualytiq-reklam-${tag}.mp4` : `onizleme-${FROM}-${TO}-${tag}.mp4`;
-    const audio = path.join(OUT, 'muzik.wav');
+    const base = LOGO ? `qualytiq-logo-${LOGO}` : 'qualytiq-reklam';
+    const name = FROM === 0 && TO === DUR ? `${base}-${tag}.mp4` : `onizleme-${base}-${FROM}-${TO}-${tag}.mp4`;
+    const audio = path.join(OUT, LOGO ? `logo-${LOGO}.wav` : 'muzik.wav');
     const withAudio = fs.existsSync(audio) && FROM === 0 && TO === DUR;
     const argv = ['-y', '-f', 'concat', '-safe', '0', '-i', list];
     if (withAudio) argv.push('-i', audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '320k', '-ar', '48000');
-    argv.push('-c:v', 'copy', '-movflags', '+faststart', '-metadata', 'title=Qualytiq — Daha akıllı yorum yönetimi', '-metadata', 'comment=Müzik: Holizna "Happy Dance" (CC0, kamu malı), filme göre yeniden düzenlendi', path.join(OUT, name));
+    argv.push('-c:v', 'copy', '-movflags', '+faststart', '-metadata', 'title=Qualytiq — Daha akıllı yorum yönetimi');
+    if (!LOGO) argv.push('-metadata', 'comment=Müzik: Holizna "Happy Dance" (CC0, kamu malı), filme göre yeniden düzenlendi');
+    argv.push(path.join(OUT, name));
     await ffmpeg(argv).done;
     console.log('Hazır:', path.join(OUT, name), withAudio ? '(sesli)' : '(sessiz)');
   } finally {
