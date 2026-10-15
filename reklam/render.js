@@ -29,7 +29,7 @@ const ROOT = __dirname;
 const OUT = path.join(ROOT, 'cikti');
 const SCALE = parseFloat(opt('scale', '2'));
 const FPS = parseInt(opt('fps', '60'), 10);
-const DUR = 42;
+const DUR = require('./film.js').DURATION;
 const FROM = parseFloat(opt('from', '0'));
 const TO = parseFloat(opt('to', String(DUR)));
 const WORKERS = parseInt(opt('workers', '4'), 10);
@@ -135,7 +135,7 @@ async function main() {
     const withAudio = fs.existsSync(audio) && FROM === 0 && TO === DUR;
     const argv = ['-y', '-f', 'concat', '-safe', '0', '-i', list];
     if (withAudio) argv.push('-i', audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '320k', '-ar', '48000');
-    argv.push('-c:v', 'copy', '-movflags', '+faststart', '-metadata', 'title=Qualytiq — Daha akıllı yorum yönetimi', path.join(OUT, name));
+    argv.push('-c:v', 'copy', '-movflags', '+faststart', '-metadata', 'title=Qualytiq — Daha akıllı yorum yönetimi', '-metadata', 'comment=Müzik: "Hiding Your Reality" ve "At Launch" — Kevin MacLeod (incompetech.com), CC BY 4.0', path.join(OUT, name));
     await ffmpeg(argv).done;
     console.log('Hazır:', path.join(OUT, name), withAudio ? '(sesli)' : '(sessiz)');
   } finally {

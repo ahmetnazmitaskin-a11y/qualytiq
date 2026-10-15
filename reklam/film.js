@@ -1,12 +1,14 @@
 /*
- * Qualytiq — reklam filmi (42 sn, 16:9).
+ * Qualytiq — reklam filmi (43,5 sn, 16:9).
  *
  * Her kare zamanın saf bir fonksiyonudur: render(t) aynı t için her zaman aynı
  * kareyi çizer. Böylece tarayıcıda gerçek zamanlı önizleme ile 4K/60 kare kare
  * çıktı birebir aynıdır. Mantıksal tuval 1920×1080; çıktı ölçeği init() ile verilir.
  *
- * Sahneler: 1 Sorun (0–7) · 2 Sonuçlar (7–14) · 3 Dönüm noktası (14–16.7)
- *           4 Qualytiq (16.7–25) · 5 Dönüşüm (25–34) · 6 Marka (34–42)
+ * Sahneler: 1 Sorun (0–7) · 2 Sonuçlar (7–14) · 3 Dönüm noktası (14–16,7)
+ *           4 Qualytiq: kaynaklar ve yanıt boru hattı (16,7–25) · 5 Dönüşüm (25–35,1)
+ *           6 Marka (35,1–43,5)
+ * Zamanlamalar müziğin vuruşlarına göre ayarlıdır (bkz. ses.js ve muzik-kaynak/).
  */
 (function (root, factory) {
   const api = factory();
@@ -16,7 +18,7 @@
   'use strict';
 
   const W = 1920, H = 1080, CX = W / 2, CY = H / 2;
-  const DURATION = 42, FPS = 60;
+  const DURATION = 43.5, FPS = 60;
   const TAU = Math.PI * 2;
 
   // ---------------------------------------------------------------- palette
@@ -300,6 +302,10 @@
       case 'done':
         g.arc(12, 12, 8.5, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(8, 12.3); g.lineTo(10.8, 15); g.lineTo(16, 9.4); g.stroke();
         break;
+      case 'lock':
+        g.roundRect(5, 10.5, 14, 10, 2.5); g.stroke();
+        g.beginPath(); g.moveTo(8.2, 10.5); g.lineTo(8.2, 7.8); g.arc(12, 7.8, 3.8, Math.PI, 0); g.lineTo(15.8, 10.5); g.stroke();
+        break;
       case 'search':
         g.arc(10.5, 10.5, 6, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(15, 15); g.lineTo(20, 20); g.stroke();
         break;
@@ -342,10 +348,12 @@
   const POS = REV.map((r, i) => i).filter((i) => !REV[i].neg && !REV[i].msg);
   const NEG = REV.map((r, i) => i).filter((i) => REV[i].neg);
   const MSG = REV.map((r, i) => i).filter((i) => REV[i].msg);
+  // boru hattına giren yorum (rastgele seçimlere katılmaz)
+  REV.push({ n: 'Elif K.', r: 2, s: 'Siparişimiz 40 dakika gecikti, yemekler de soğuktu.', neg: 1 });
 
   // ---------------------------------------------------------------- card sprites
   const CW = 440, CH = 128, CPAD = 50;
-  function drawCard(g, rv, glyphKind, dark) {
+  function drawCard(g, rv, glyphKind, dark, answered) {
     g.save();
     g.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(30,12,60,0.10)';
     g.shadowBlur = 34; g.shadowOffsetY = 12;
@@ -373,7 +381,14 @@
     } else {
       stars(g, 78, 58, 15, rv.r, dark ? '#F2F2F5' : C.label, dark ? '#3A3A42' : '#D8D8DE');
     }
-    if (rv.neg || rv.msg) {
+    if (answered) {
+      const lbl = 'Yanıtlandı';
+      g.font = fnt(600, 12, FT);
+      const tw = g.measureText(lbl).width;
+      g.beginPath(); g.roundRect(CW - 22 - tw - 20, 50, tw + 20, 22, 11);
+      g.fillStyle = C.pTint; g.fill();
+      g.fillStyle = C.p; g.textAlign = 'right'; g.fillText(lbl, CW - 32, 65.5); g.textAlign = 'left';
+    } else if (rv.neg || rv.msg) {
       const lbl = rv.msg ? 'Yanıt bekliyor' : 'Yanıtlanmadı';
       g.font = fnt(600, 12, FT);
       const tw = g.measureText(lbl).width;
@@ -392,8 +407,8 @@
     g.restore();
   }
   const spriteCache = new Map();
-  function cardSprite(ri, gk, dark, blurred) {
-    const key = ri + '|' + gk + '|' + dark + '|' + blurred;
+  function cardSprite(ri, gk, dark, blurred, answered = false) {
+    const key = ri + '|' + gk + '|' + dark + '|' + blurred + '|' + answered;
     let sp = spriteCache.get(key);
     if (sp) return sp;
     const lw = CW + CPAD * 2, lh = CH + CPAD * 2;
@@ -402,7 +417,7 @@
     const g = c.getContext('2d');
     g.scale(ss, ss);
     g.translate(CPAD, CPAD);
-    drawCard(g, REV[ri], GLYPHS[gk], dark);
+    drawCard(g, REV[ri], GLYPHS[gk], dark, answered);
     if (blurred) {
       const bs = ss * 0.35;
       const b = makeCanvas(lw * bs, lh * bs);
@@ -416,19 +431,19 @@
     return sp;
   }
   // kart: (x,y) merkez, s ölçek
-  function drawCardAt(ri, gk, dark, x, y, s, rot, a, blurMix = 0) {
+  function drawCardAt(ri, gk, dark, x, y, s, rot, a, blurMix = 0, answered = false) {
     if (a <= 0.003 || s <= 0.01) return;
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
     ctx.scale(s, s);
-    const sp = cardSprite(ri, gk, dark, false);
+    const sp = cardSprite(ri, gk, dark, false, answered);
     if (blurMix < 0.99) {
       ctx.globalAlpha = a * (1 - blurMix);
       ctx.drawImage(sp.c, -sp.lw / 2, -sp.lh / 2, sp.lw, sp.lh);
     }
     if (blurMix > 0.01) {
-      const sb = cardSprite(ri, gk, dark, true);
+      const sb = cardSprite(ri, gk, dark, true, answered);
       ctx.globalAlpha = a * blurMix;
       ctx.drawImage(sb.c, -sb.lw / 2, -sb.lh / 2, sb.lw, sb.lh);
     }
@@ -833,7 +848,7 @@
   }
   function s2WindowPos(i, t) {
     const sx = i % 2 ? 1 : -1, sy = i < 2 ? -1 : 1;
-    const spread = 1 + 0.42 * E.inOutCubic(ramp(t, 11.3, 14.0)) + 0.05 * E.outExpo(ramp(t, 12.25, 12.6));
+    const spread = 1 + 0.42 * E.inOutCubic(ramp(t, 11.3, 14.0)) + 0.05 * E.outExpo(ramp(t, 12.46, 12.8));
     return { x: CX + sx * 520 * spread, y: CY + sy * 265 * spread, rot: sx * sy * (0.015 + 0.035 * (spread - 1)) };
   }
   function drawPlatformWindow(x, y, s, rot, gk, dark, cnt, a, cntA = 1) {
@@ -878,7 +893,7 @@
       g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = k >= 1 ? '#000' : g; ctx.fillRect(0, 0, W, H);
     }
-    const hits = [7.0, 10.5, 11.5, 12.25, 13.0];
+    const hits = [7.0, 10.5, 11.62, 12.46, 13.3];
     ctx.save();
     const camS = 1 + 0.06 * E.inOutCubic(ramp(t, 11.0, 14.0)) + punch(t, hits, 0.022, 10);
     const sh = 5 * E.inCubic(ramp(t, 13.2, 14.0));
@@ -940,8 +955,8 @@
     if (t >= 11.0) {
       // bağlantı çizgileri — 12.25'te kopar
       const pairs = [[0, 1], [1, 3], [3, 2], [2, 0]];
-      const brk = E.outExpo(ramp(t, 12.25, 12.7));
-      const la = ramp(t, 11.25, 11.5) * (1 - ramp(t, 12.6, 12.8));
+      const brk = E.outExpo(ramp(t, 12.46, 12.9));
+      const la = ramp(t, 11.25, 11.5) * (1 - ramp(t, 12.8, 13.0));
       if (la > 0) {
         ctx.save();
         ctx.setLineDash([6, 10]); ctx.lineDashOffset = -t * 40;
@@ -959,12 +974,12 @@
       for (let i = 0; i < 4; i++) {
         const p = s2WindowPos(i, t);
         const ap = E.outBack(ramp(t, 11.02 + i * 0.07, 11.4 + i * 0.07), 1.6);
-        const el = Math.max(0, t - 11.2), boost = Math.max(0, t - 12.9);
+        const el = Math.max(0, t - 11.2), boost = Math.max(0, t - 13.2);
         const cnt = base[i] + Math.floor(el * rate[i] + boost * boost * rate[i] * 4);
         drawPlatformWindow(p.x, p.y, 0.86 * lerp(0.85, 1, ap), p.rot, i, true, cnt, clamp(ap * 1.4) * 0.92, ramp(t, 11.3, 11.5));
       }
       // yazının arkasında karanlık
-      const da = ramp(t, 11.45, 11.55);
+      const da = ramp(t, 11.57, 11.67);
       if (da > 0) {
         const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 820);
         g.addColorStop(0, `rgba(0,0,0,${0.82 * da})`); g.addColorStop(0.55, `rgba(0,0,0,${0.55 * da})`); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -974,10 +989,10 @@
     }
     ctx.restore();
     // kırmızı kenar tonu (kaçırılan fırsatlar)
-    const rv = 0.2 * ramp(t, 13.0, 13.3) * (0.7 + 0.3 * Math.sin(t * 9));
+    const rv = 0.2 * ramp(t, 13.3, 13.6) * (0.7 + 0.3 * Math.sin(t * 9));
     if (rv > 0) vignette(rv, '120,10,20');
     vignette(0.55 * k);
-    if (t >= 11.5) {
+    if (t >= 11.62) {
       ctx.save();
       camera(camS, 0.012 * ramp(t, 11.0, 14.0), wobble(t, 1) * sh, wobble(t, 2) * sh);
       s2Phrases(t);
@@ -986,7 +1001,7 @@
     grain(t, 0.05 * k);
   }
   function s2Phrases(t) {
-      const phrases = [['DAĞINIK PLATFORMLAR.', 11.5, 12.25], ['ZAMAN KAYBI.', 12.25, 13.0], ['KAÇIRILAN FIRSATLAR.', 13.0, 14.01]];
+      const phrases = [['DAĞINIK PLATFORMLAR.', 11.62, 12.46], ['ZAMAN KAYBI.', 12.46, 13.3], ['KAÇIRILAN FIRSATLAR.', 13.3, 14.01]];
       for (const [str, a, b] of phrases) {
         if (t < a || t >= b) continue;
         const size = fitSize(str, 700, 1480, 132, -0.022);
@@ -1098,195 +1113,67 @@
     ctx.restore();
   }
 
-  // ================================================================ DASHBOARD
-  // Pencere koordinatları: x ∈ [-720, 720], y ∈ [-410, 410]
-  const DW = 1440, DH = 820;
-  const LIST_X = -460, DET_X = 40, TOP = -338, ROW_H = 92;
-  const ROWS = [
-    { n: 'Zeynep A.', r: 5, s: 'Harika bir deneyimdi, kesinlikle tekrar geleceğiz.', tm: '4 dk', st: 0, g: 0 },
-    { n: 'Ahmet R.', r: 2, s: 'Siparişim bir saattir gelmedi.', tm: '12 dk', st: 1, g: 2 },
-    { n: 'Can D.', r: 5, s: 'Personel çok ilgiliydi, her şey kusursuzdu.', tm: '25 dk', st: 2, g: 3 },
-    { n: 'Aslı V.', r: 3, s: 'Ortam güzel, servis biraz yavaştı.', tm: '1 sa', st: 2, g: 1 },
-    { n: 'Selin K.', r: 5, s: 'Temiz, ferah ve çok keyifli bir yer.', tm: '2 sa', st: 2, g: 0 },
-    { n: 'Tolga N.', r: 1, s: 'Yemek soğuk geldi, büyük hayal kırıklığı.', tm: '3 sa', st: 2, g: 2 },
-    { n: 'Ece B.', r: 5, s: 'Tatlılar efsane, mutlaka deneyin.', tm: '5 sa', st: 2, g: 3 },
-    { n: 'Kaan M.', r: 4, s: 'Randevu saatine tam uydular.', tm: '6 sa', st: 2, g: 1 },
-  ];
-  const NEW_ROW = { n: 'Elif K.', r: 2, s: 'Siparişimiz 40 dakika gecikti, yemekler de soğuktu.', tm: 'şimdi', st: 0, g: 0 };
-  const DETAILS = {
-    'Zeynep A.': {
-      text: 'Harika bir deneyimdi, kesinlikle tekrar geleceğiz. Ekip çok güler yüzlüydü.',
-      reply: 'Merhaba Zeynep Hanım, güzel yorumunuz için çok teşekkür ederiz. Sizi yeniden ağırlamayı dört gözle bekliyoruz.',
-      when: '4 dk önce',
-    },
-    'Elif K.': {
-      text: 'Siparişimiz 40 dakika gecikti, yemekler de soğuktu. Açıkçası bu kez hayal kırıklığına uğradık.',
-      reply: 'Merhaba Elif Hanım, siparişinizdeki gecikme ve soğuk servis için içtenlikle özür dileriz. Geri bildiriminiz bizim için çok değerli. Sizi yeniden ağırlamayı umarız.',
-      when: 'şimdi',
-    },
-  };
-  const STATUS = [
-    { l: 'Yeni', bg: C.pTint, fg: C.p },
-    { l: 'Onay bekliyor', bg: '#F2F2F5', fg: C.label2 },
-    { l: 'Yanıtlandı', bg: '#F2F2F5', fg: C.label2, check: 1 },
-  ];
-  function pill(x, y, st, align = 'right', a = 1) {
-    const S_ = STATUS[st];
-    const tw = measure(S_.l, 600, 12.5) + (S_.check ? 16 : 0);
-    const w = tw + 22, h = 24;
-    const x0 = align === 'right' ? x - w : x;
-    ctx.save(); ctx.globalAlpha *= a;
-    rr(x0, y, w, h, 12); ctx.fillStyle = S_.bg; ctx.fill();
-    if (S_.check) glyph(ctx, 'check', x0 + 8, y + 5, 14, C.p, 2.6);
-    text(S_.l, x0 + 11 + (S_.check ? 15 : 0), y + 16.5, { size: 12.5, weight: 600, color: S_.fg });
-    ctx.restore();
-    return w;
-  }
-  function logoMark(g, x, y, r, color, lw, p = 1, tailP = 1) {
+  // ================================================================ LOGO
+  // Qualytiq "Q": sağ altı 45° kesik açık halka + 45° çubuk (yüklenen logodan ölçüldü).
+  // Birim: halkanın dış yarıçapı = 1, merkez = halka merkezi.
+  const QL = { r: 202 / 295, cut: 94 / 295, bar: [[0, -58 / 295], [353 / 295, 1], [225 / 295, 1], [0, 68 / 295]] };
+  function qLogo(g, cx, cy, R, color, ringP = 1, barP = 1) {
+    if (R <= 0.5) return;
     g.save();
-    g.strokeStyle = color; g.lineWidth = lw; g.lineCap = 'round';
-    if (p > 0) {
+    g.translate(cx, cy); g.scale(R, R);
+    g.fillStyle = color;
+    if (ringP > 0) {
+      g.save();
+      const L = 3;
       g.beginPath();
-      g.arc(x, y, r, Math.PI, Math.PI + TAU * p * 0.999, false);
-      g.stroke();
+      g.moveTo(-L, -L); g.lineTo(L, -L); g.lineTo(L, L - QL.cut); g.lineTo(0, -QL.cut); g.lineTo(0, L); g.lineTo(-L, L); g.closePath();
+      g.clip();
+      const a0 = Math.PI / 2, a1 = a0 + (Math.PI * 2 + Math.PI / 3 - a0) * clamp(ringP);
+      g.beginPath();
+      g.arc(0, 0, 1, a0, a1, false);
+      g.arc(0, 0, QL.r, a1, a0, true);
+      g.closePath(); g.fill();
+      g.restore();
     }
-    if (tailP > 0) {
-      const a = Math.PI / 4, r0 = r * 0.5, r1 = lerp(r0, r * 1.42, tailP);
-      g.beginPath();
-      g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
-      g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
-      g.stroke();
+    if (barP > 0) {
+      g.save();
+      const vq = lerp(-0.2, 1.0, clamp(barP));
+      g.beginPath(); g.rect(-0.1, -1.3, 1.5, vq + 1.3); g.clip();
+      g.beginPath(); QL.bar.forEach(([u, v], i) => (i ? g.lineTo(u, v) : g.moveTo(u, v))); g.closePath(); g.fill();
+      g.restore();
     }
     g.restore();
   }
-  function drawRow(rw, x, y, w, o = {}) {
-    // satır arka planı
-    if (o.sel > 0) {
-      ctx.save(); ctx.globalAlpha *= o.sel;
-      ctx.fillStyle = '#F6F2FC'; ctx.fillRect(x, y, w, ROW_H);
-      ctx.fillStyle = C.p; ctx.fillRect(x, y + 14, 3.5, ROW_H - 28);
-      ctx.restore();
+  // mor kare içinde beyaz Q: Qualytiq düğümü
+  function qNode(x, y, size, a = 1, ringP = 1, barP = 1, pulse = 0) {
+    if (a <= 0.003 || size <= 1) return;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    glow(x, y, size * 2.2, 'rgba(59,17,128,A)', 0.16 + 0.2 * pulse);
+    if (pulse > 0) {
+      ctx.strokeStyle = `rgba(59,17,128,${(0.35 * (1 - pulse)).toFixed(3)})`; ctx.lineWidth = 2;
+      const g = size * (0.5 + 0.35 * pulse);
+      rr(x - g, y - g, g * 2, g * 2, g * 0.55); ctx.stroke();
     }
-    rr(x + 22, y + 18, 38, 38, 11); ctx.fillStyle = '#F2F2F5'; ctx.fill();
-    glyph(ctx, GLYPHS[rw.g], x + 30, y + 26, 22, C.label, 2);
-    text(rw.n, x + 74, y + 34, { size: 15.5, weight: 600, color: C.label });
-    text(rw.tm, x + w - 22, y + 34, { size: 13, weight: 500, color: C.label3, align: 'right' });
-    stars(ctx, x + 74, y + 48, 11.5, rw.r, C.label, '#DADAE0');
-    const sw = 300;
-    text(ellipsize(rw.s, 400, 14, w - 74 - 22 - 120), x + 74, y + 76, { size: 14, weight: 400, color: '#5E5E64' });
-    if (o.statusFlip !== undefined && o.statusFlip > 0 && o.statusFlip < 1) {
-      const f = o.statusFlip;
-      const sc = Math.abs(Math.cos(f * Math.PI));
-      ctx.save(); ctx.translate(x + w - 22, y + 63); ctx.scale(1, sc); ctx.translate(-(x + w - 22), -(y + 63));
-      pill(x + w - 22, y + 51, f < 0.5 ? rw.st : 2);
-      ctx.restore();
-    } else pill(x + w - 22, y + 51, o.statusFlip >= 1 ? 2 : rw.st);
-    ctx.fillStyle = '#EFEFF3'; ctx.fillRect(x + 22, y + ROW_H - 1, w - 44, 1);
-  }
-  /*
-   * st = {
-   *   cover: mor kaplama (0..1), content: içerik görünürlüğü, sideContent,
-   *   rows: [{rw, a, dx, dy}] ya da null, sel: seçili satır adı,
-   *   detail: {name, a, gen (yanıt kartı açılma), type (yazılma 0..1), sent, press}
-   *   dock: [0..1] kaynak karoları vurgu, waiting: sayı
-   * }
-   */
-  function drawDashboard(st) {
-    const x0 = -DW / 2, y0 = -DH / 2;
     ctx.save();
-    // gölge + gövde
-    ctx.save();
-    ctx.shadowColor = 'rgba(30,8,70,0.18)'; ctx.shadowBlur = 90; ctx.shadowOffsetY = 40;
-    rr(x0, y0, DW, DH, 26); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.shadowColor = 'rgba(30,8,70,0.28)'; ctx.shadowBlur = size * 0.35; ctx.shadowOffsetY = size * 0.1;
+    rr(x - size / 2, y - size / 2, size, size, size * 0.27); ctx.fillStyle = C.p; ctx.fill();
     ctx.restore();
-    rr(x0, y0, DW, DH, 26); ctx.save(); ctx.clip();
-    // kenar çubuğu
-    const sg = ctx.createLinearGradient(0, y0, 0, y0 + DH);
-    sg.addColorStop(0, '#2E0B66'); sg.addColorStop(1, '#1A0541');
-    ctx.fillStyle = sg; ctx.fillRect(x0, y0, 260, DH);
-    const sc = st.sideContent ?? st.content;
-    if (sc > 0) {
-      ctx.save(); ctx.globalAlpha *= sc;
-      logoMark(ctx, x0 + 40, y0 + 46, 11, '#fff', 4.2);
-      text('Qualytiq', x0 + 62, y0 + 53, { size: 19, weight: 600, color: '#fff', fam: FT });
-      const nav = [['inbox', 'Tüm yorumlar', ''], ['clock', 'Yanıt bekleyen', String(st.waiting ?? 12)], ['shield', 'Onay bekleyen', '3'], ['done', 'Yanıtlanan', '']];
-      nav.forEach(([g, l, n], i) => {
-        const y = y0 + 110 + i * 46;
-        if (i === 0) { rr(x0 + 16, y - 4, 228, 40, 10); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill(); }
-        glyph(ctx, g, x0 + 30, y + 5, 22, i === 0 ? '#fff' : 'rgba(255,255,255,0.72)', 2);
-        text(l, x0 + 64, y + 22, { size: 15, weight: 500, color: i === 0 ? '#fff' : 'rgba(255,255,255,0.78)', fam: FT });
-        if (n) text(n, x0 + 232, y + 22, { size: 13.5, weight: 600, color: 'rgba(255,255,255,0.6)', align: 'right' });
-      });
-      text('KAYNAKLAR', x0 + 30, y0 + 352, { size: 11, weight: 600, color: 'rgba(255,255,255,0.5)', track: 0.12 });
-      for (let i = 0; i < 4; i++) {
-        const tx = x0 + 28 + i * 54, ty = y0 + 372;
-        const d = st.dock ? st.dock[i] : 1;
-        const pulse = d > 0 && d < 1 ? Math.sin(d * Math.PI) : 0;
-        rr(tx, ty, 44, 44, 12); ctx.fillStyle = `rgba(255,255,255,${(0.1 + 0.25 * pulse).toFixed(3)})`; ctx.fill();
-        if (pulse > 0) { ctx.strokeStyle = `rgba(185,162,240,${pulse.toFixed(3)})`; ctx.lineWidth = 2; rr(tx, ty, 44, 44, 12); ctx.stroke(); }
-        glyph(ctx, GLYPHS[i], tx + 10, ty + 10, 24, `rgba(255,255,255,${(0.35 + 0.6 * clamp(d * 2)).toFixed(3)})`, 2);
-        if (d > 0.5) { ctx.beginPath(); ctx.arc(tx + 40, ty + 4, 4.5, 0, TAU); ctx.fillStyle = '#B9A2F0'; ctx.fill(); }
-      }
-      ctx.restore();
-    }
-    // üst çubuk + içerik
-    const ct = st.content;
-    if (ct > 0) {
-      ctx.save(); ctx.globalAlpha *= ct;
-      text('Tüm yorumlar', LIST_X + 30, y0 + 46, { size: 22, weight: 600, color: C.label });
-      // segment
-      const segX = 140, segY = y0 + 18;
-      rr(segX, segY, 300, 36, 10); ctx.fillStyle = '#F2F2F5'; ctx.fill();
-      rr(segX + 3, segY + 3, 96, 30, 8); ctx.fillStyle = '#fff'; ctx.fill();
-      ['Tümü', 'Yeni', 'Yanıtlanan'].forEach((l, i) => text(l, segX + 51 + i * 100, segY + 23, { size: 13.5, weight: i ? 500 : 600, color: i ? C.label2 : C.label, align: 'center' }));
-      rr(470, segY, 220, 36, 10); ctx.fillStyle = '#F2F2F5'; ctx.fill();
-      glyph(ctx, 'search', 482, segY + 9, 18, C.label3, 2);
-      text('Ara', 508, segY + 23, { size: 14, weight: 400, color: C.label3 });
-      ctx.fillStyle = '#ECECF0'; ctx.fillRect(x0 + 260, TOP, DW - 260, 1);
-      ctx.fillRect(DET_X, TOP, 1, DH);
-      ctx.restore();
-    }
-    // satırlar
-    if (st.rows) {
-      ctx.save();
-      ctx.beginPath(); ctx.rect(LIST_X, TOP + 1, DET_X - LIST_X, DH); ctx.clip();
-      for (const it of st.rows) {
-        if (it.a <= 0.002) continue;
-        ctx.save(); ctx.globalAlpha *= it.a;
-        drawRow(it.rw, LIST_X + (it.dx || 0), TOP + it.y + (it.dy || 0), DET_X - LIST_X, { sel: it.sel || 0, statusFlip: it.flip });
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    // ayrıntı
-    if (st.detail && st.detail.a > 0) drawDetail(st.detail);
-    ctx.restore(); // clip
-    // ince kenar
-    rr(x0 + 0.5, y0 + 0.5, DW - 1, DH - 1, 26); ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1; ctx.stroke();
-    // mor kaplama (şekilden dönüşüm)
-    if (st.cover > 0) {
-      ctx.save();
-      ctx.globalAlpha *= st.cover;
-      rr(x0, y0, DW, DH, 26); ctx.fillStyle = C.p; ctx.fill();
-      ctx.restore();
-    }
+    qLogo(ctx, x - size * 0.035, y, size * 0.3, '#fff', ringP, barP);
     ctx.restore();
   }
-  function replyCardGeom(d) {
-    const dx = DET_X + 44, w = DW / 2 - 44 - 44;
-    const info = DETAILS[d.name];
-    const tl = wrap(info.text, 400, 18, w);
-    const top = TOP + 128 + tl.length * 29 + 26;
-    const rl = wrap(info.reply, 400, 16, w - 48);
-    const fullH = 58 + rl.length * 25 + 22 + 60;
-    return { dx, w, top, tl, rl, fullH };
+
+  // ================================================================ REPLY CARD
+  const REPLY = 'Merhaba Elif Hanım, siparişinizdeki gecikme ve soğuk servis için içtenlikle özür dileriz. Geri bildiriminiz bizim için çok değerli. Sizi yeniden ağırlamayı umarız.';
+  function replyGeom(w) {
+    const rl = wrap(REPLY, 400, 16, w - 48);
+    return { w, rl, fullH: 58 + rl.length * 25 + 22 + 60 };
   }
   function drawReplyCard(d, x, y, w, rl, fullH, h) {
     ctx.save();
     rr(x, y, w, h, 18); ctx.fillStyle = '#F8F5FD'; ctx.fill();
     ctx.strokeStyle = '#E4DAF6'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    // başlık
     ctx.save();
     const spin = d.spin || 0;
     ctx.translate(x + 33, y + 29); ctx.rotate(spin * Math.PI); ctx.translate(-(x + 33), -(y + 29));
@@ -1298,7 +1185,6 @@
       glyph(ctx, 'done', x + w - 44, y + 17, 24, C.p, 2);
       ctx.restore();
     }
-    // iskelet
     const sk = d.skel || 0;
     if (sk > 0) {
       for (let i = 0; i < 3; i++) {
@@ -1308,7 +1194,6 @@
         ctx.fillStyle = `rgba(59,17,128,${(0.06 + 0.06 * sh) * sk})`; ctx.fill();
       }
     }
-    // metin (yazılma)
     const ty = d.type ?? 1;
     if (ty > 0) {
       const total = rl.reduce((a, l) => a + l.length, 0);
@@ -1328,7 +1213,6 @@
         }
       });
     }
-    // düğmeler
     const by = y + fullH - 58;
     const ba = d.btn ?? 1;
     if (ba > 0) {
@@ -1346,156 +1230,243 @@
     }
     ctx.restore();
   }
-  function drawDetail(d) {
-    const info = DETAILS[d.name];
-    const g = replyCardGeom(d);
-    ctx.save(); ctx.globalAlpha *= d.a;
-    ctx.translate(0, (1 - d.a) * 14);
-    const X = g.dx;
-    ctx.beginPath(); ctx.arc(X + 26, TOP + 64, 26, 0, TAU); ctx.fillStyle = C.pTint; ctx.fill();
-    text(d.name[0], X + 26, TOP + 72, { size: 21, weight: 600, color: C.p, align: 'center' });
-    text(d.name, X + 66, TOP + 58, { size: 20, weight: 600, color: C.label });
-    const rv = d.name === 'Elif K.' ? 2 : 5;
-    stars(ctx, X + 66, TOP + 78, 14, rv, C.label, '#DADAE0');
-    text(info.when, X + g.w, TOP + 58, { size: 14, weight: 500, color: C.label3, align: 'right' });
-    g.tl.forEach((ln, i) => text(ln, X, TOP + 132 + i * 29, { size: 18, weight: 400, color: C.label }));
-    const gen = d.gen ?? 1;
-    if (gen > 0) {
-      const h = Math.max(1, g.fullH * gen);
-      drawReplyCard(d, X, g.top, g.w, g.rl, g.fullH, h);
-    }
-    ctx.restore();
+  function bez3(p0, p1, p2, p3, u) {
+    const a = (1 - u) ** 3, b = 3 * (1 - u) ** 2 * u, c = 3 * (1 - u) * u * u, d = u ** 3;
+    return { x: a * p0.x + b * p1.x + c * p2.x + d * p3.x, y: a * p0.y + b * p1.y + c * p2.y + d * p3.y };
   }
-  function dashToScreen(cam, x, y) { return { x: CX + (x - cam.fx) * cam.s, y: CY + (y - cam.fy) * cam.s }; }
-  function applyDashCam(cam) { ctx.translate(CX, CY); ctx.scale(cam.s, cam.s); ctx.translate(-cam.fx, -cam.fy); }
 
   // ================================================================ SCENE 4
-  // Şekil → arayüz, kaynakların birleşmesi, yapay zekâ yanıtı (16.7–25)
-  const CAM_A = { fx: 0, fy: 0, s: 1 };
-  const CAM_B = { fx: 0, fy: -250, s: 0.7 };
-  const CAM_C = { fx: 330, fy: 40, s: 1.3 };
-  const mixCam = (a, b, p) => ({ fx: lerp(a.fx, b.fx, p), fy: lerp(a.fy, b.fy, p), s: lerp(a.s, b.s, p) });
-  function s4Cam(t) {
-    let c = CAM_A;
-    c = mixCam(c, CAM_B, E.inOutQuint(ramp(t, 18.35, 19.15)));
-    c = mixCam(c, CAM_C, E.inOutQuint(ramp(t, 20.55, 21.3)));
-    return c;
+  // Şekil → Qualytiq düğümü; dağınık kaynaklar tek akışta; yanıt boru hattı (16.7–25)
+  // Müzik vuruşları ("At Launch", 101,3 BPM): AB(k) = 14,35 + k · 0,5921
+  const AB = (k) => 14.35 + k * 0.5921;
+  const S4N = { x: CX, y: 660, size: 150 };
+  const S4_TILE = (i) => ({ x: 300, y: 492 + i * 112 });
+  const S4_LIST = { x: 1560, y0: 492, dy: 112, s: 0.66 };
+  const S4_FLOW = [0, 4, 19, 2, 7, 1].map((ri, k) => ({ ri, gk: k % 4, te: 17.95 + k * 0.27 }));
+  const STAGES = [
+    { t: 'Anlama', s: 'Şikâyet ve talepler', g: 'search' },
+    { t: 'Yazım', s: '3 aday yanıt', g: 'spark' },
+    { t: 'Kilitler', s: 'Söz ve vaat kontrolü', g: 'lock' },
+    { t: 'Denetim', s: 'Kör denetçi', g: 'shield' },
+    { t: 'Onay', s: 'Otomatik ya da sizin onayınızla', g: 'check' },
+  ];
+  const STAGE_X = (i) => 600 + i * 255;
+  const TRACK_Y = 610;
+  const ARRIVE = [AB(11.5), AB(12.25), AB(13), AB(13.75), AB(14.5)];
+  function s4NodeState(t) {
+    // S3'ün şeklinden düğüme, sonra boru hattının başına
+    const p = E.inOutCubic(ramp(t, 16.7, 17.25));
+    let x = lerp(CX, S4N.x, p), y = lerp(CY, S4N.y, p), size = lerp(112, S4N.size, p);
+    const q = E.inOutQuint(ramp(t, AB(10), AB(10.9)));
+    x = lerp(x, 300, q); y = lerp(y, TRACK_Y, q); size = lerp(size, 128, q);
+    return { x, y, size };
   }
-  function s4Rows(t) {
-    const rows = [];
-    const arrive = 21.05;
-    const shift = spring(t - arrive, 2.0, 0.7);
-    ROWS.forEach((rw, i) => {
-      const d = 17.82 + i * 0.065;
-      const p = spring(t - d, 2.1, 0.62);
-      const sel = rw.n === 'Zeynep A.' ? clamp(ramp(t, 18.2, 18.45) - ramp(t, 21.25, 21.45)) : 0;
-      rows.push({ rw, y: i * ROW_H + shift * ROW_H, dx: (1 - p) * -260, a: clamp((t - d) / 0.12), sel });
-    });
-    if (t >= arrive) {
-      const p = spring(t - arrive - 0.05, 2.0, 0.65);
-      rows.unshift({ rw: NEW_ROW, y: (p - 1) * ROW_H, a: clamp((t - arrive) / 0.2), sel: ramp(t, 21.25, 21.45), flip: ramp(t, 23.02, 23.32) });
+  function tokenX(t) {
+    const pts = [330, ...STAGES.map((s, i) => STAGE_X(i))];
+    const times = [AB(11), ...ARRIVE];
+    if (t <= times[0]) return pts[0];
+    for (let i = 1; i < times.length; i++) {
+      if (t <= times[i]) return lerp(pts[i - 1], pts[i], E.inOutCubic(ramp(t, times[i - 1], times[i])));
     }
-    return rows;
-  }
-  function s4Detail(t) {
-    if (t < 21.3) {
-      return { name: 'Zeynep A.', a: ramp(t, 18.15, 18.5) * (1 - ramp(t, 21.1, 21.3)), gen: 1, type: 1, skel: 0 };
-    }
-    const lt = t - 21.55;
-    return {
-      name: 'Elif K.', a: ramp(t, 21.3, 21.55), lt,
-      gen: E.outCubic(clamp(spring(t - 21.6, 1.7, 0.75), 0, 1.04)),
-      skel: ramp(t, 21.7, 21.8) * (1 - ramp(t, 21.98, 22.08)),
-      type: ramp(t, 22.0, 22.85),
-      spin: E.inOutCubic(ramp(t, 21.6, 22.3)) * 2,
-      btn: ramp(t, 22.75, 22.95),
-      press: Math.sin(clamp((t - 22.98) / 0.18) * Math.PI),
-      sent: ramp(t, 23.08, 23.25),
-    };
+    return pts[pts.length - 1];
   }
   function scene4(t) {
-    fill(C.paper);
-    const wb = 1 - ramp(t, 16.8, 17.4);
-    if (wb > 0) { ctx.save(); ctx.globalAlpha = wb; fill(C.white); ctx.restore(); }
-    // şekil → pencere
-    const m = E.inOutExpo(ramp(t, 16.7, 17.3));
-    const cam = s4Cam(t);
-    ctx.save();
-    // başlık evreleri için pencere bulanıklığı (yapay zekâ başlığı)
-    const focusOut = E.inOutCubic(ramp(t, 23.2, 23.7));
-    const dashAlpha = lerp(1, 0.5, focusOut) * (1 - ramp(t, 24.6, 24.8));
-    const drawDash = () => {
+    fill(C.white);
+    const out1 = E.inOutCubic(ramp(t, AB(9.7), AB(10.4)));
+    // ---- 1. evre: kaynaklar → düğüm → düzenli liste
+    if (out1 < 1) {
       ctx.save();
-      applyDashCam(cam);
-      if (m < 1) {
-        // genişleyen mor şekil
-        const w = lerp(112, DW, m), h = lerp(112, DH, m), r = lerp(30, 26, m);
-        glow(0, 0, lerp(260, 900, m), 'rgba(59,17,128,A)', 0.18 * (1 - m));
-        rr(-w / 2, -h / 2, w, h, r); ctx.fillStyle = C.p; ctx.fill();
-      } else {
-        const st = {
-          cover: 1 - E.inOutCubic(ramp(t, 17.22, 17.62)),
-          sideContent: ramp(t, 17.45, 17.8),
-          content: ramp(t, 17.6, 17.95),
-          rows: s4Rows(t),
-          detail: s4Detail(t),
-          dock: [0, 1, 2, 3].map((i) => ramp(t, 17.62 + i * 0.1, 17.92 + i * 0.1)),
-          waiting: t > 23.2 ? 12 : t > 21.05 ? 13 : 12,
-        };
-        drawDashboard(st);
-      }
-      ctx.restore();
-    };
-    withLayer(0, drawDash, 10 * focusOut, dashAlpha);
-    // dışarıdan gelen platform pencereleri → kaynak karolarına
-    if (t >= 17.15 && t < 18.2) {
-      const from = [[-1250, -720], [1250, -720], [-1250, 720], [1250, 720]];
+      ctx.globalAlpha = 1 - out1;
+      const ns = s4NodeState(Math.min(t, AB(9.7)));
+      // kaynak karoları ve hatlar
       for (let i = 0; i < 4; i++) {
-        const p = E.inOutCubic(ramp(t, 17.2 + i * 0.08, 17.72 + i * 0.1));
-        if (p <= 0 || p >= 1) continue;
-        const target = dashToScreen(cam, -DW / 2 + 28 + i * 54 + 22, -DH / 2 + 372 + 22);
-        const sx = CX + from[i][0], sy = CY + from[i][1];
-        const x = lerp(sx, target.x, p), y = lerp(sy, target.y, p);
-        const s = lerp(0.8, 44 / 440 * cam.s, E.inCubic(p));
-        drawPlatformWindow(x, y, s, lerp((i % 2 ? 1 : -1) * 0.12, 0, p), i, false, 0, clamp((1 - p) * 6));
+        const T = S4_TILE(i);
+        const tx = T.x - out1 * 120;
+        const lp = E.inOutCubic(ramp(t, 17.45 + i * 0.06, 17.95 + i * 0.06));
+        if (lp > 0) {
+          const p0 = { x: tx + 58, y: T.y }, p3 = { x: ns.x - ns.size / 2 - 6, y: ns.y };
+          const p1 = { x: lerp(p0.x, p3.x, 0.55), y: p0.y }, p2 = { x: lerp(p0.x, p3.x, 0.45), y: p3.y };
+          ctx.beginPath();
+          for (let k = 0; k <= 40 * lp; k++) { const q = bez3(p0, p1, p2, p3, k / 40); k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+          ctx.strokeStyle = 'rgba(59,17,128,0.55)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.stroke();
+          if (lp >= 1) for (let k = 0; k < 2; k++) {
+            const u = (t * 0.8 + k * 0.5 + i * 0.21) % 1;
+            const q = bez3(p0, p1, p2, p3, u);
+            glow(q.x, q.y, 22, 'rgba(59,17,128,A)', 0.5 * Math.sin(u * Math.PI));
+          }
+        }
+        const ap = E.outBack(ramp(t, AB(5) + i * 0.08, AB(5) + 0.4 + i * 0.08), 2.2);
+        if (ap > 0) {
+          ctx.save();
+          ctx.translate(tx, T.y); ctx.scale(ap, ap);
+          ctx.save(); ctx.shadowColor = 'rgba(30,8,70,0.12)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8;
+          rr(-48, -48, 96, 96, 26); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+          rr(-47.5, -47.5, 95, 95, 26); ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1; ctx.stroke();
+          glyph(ctx, GLYPHS[i], -20, -20, 40, C.label, 2);
+          ctx.restore();
+        }
+      }
+      // düğümden listeye çıkış hattı
+      const op = E.inOutCubic(ramp(t, 17.85, 18.3));
+      if (op > 0) {
+        ctx.beginPath(); ctx.moveTo(ns.x + ns.size / 2 + 6, ns.y); ctx.lineTo(lerp(ns.x + ns.size / 2 + 6, S4_LIST.x - 170, op), ns.y);
+        ctx.strokeStyle = 'rgba(59,17,128,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      // akan kartlar
+      for (const f of S4_FLOW) {
+        const T = S4_TILE(f.gk);
+        const u = E.inOutCubic(ramp(t, f.te, f.te + 0.46));
+        if (t >= f.te && u < 1) {
+          const p0 = { x: T.x + 58, y: T.y }, p3 = { x: ns.x, y: ns.y };
+          const q = bez3(p0, { x: lerp(p0.x, p3.x, 0.55), y: p0.y }, { x: lerp(p0.x, p3.x, 0.45), y: p3.y }, p3, u);
+          drawCardAt(f.ri, f.gk, false, q.x, q.y, lerp(0.42, 0.14, u), 0, clamp(u * 8) * clamp((1 - u) * 5));
+        }
+        const v = E.outCubic(ramp(t, f.te + 0.5, f.te + 0.95));
+        if (v > 0 && v < 1) {
+          const x = lerp(ns.x + ns.size / 2, S4_LIST.x, v), y = lerp(ns.y, S4_LIST.y0, v);
+          drawCardAt(f.ri, f.gk, false, x, y, lerp(0.14, S4_LIST.s, v), 0, clamp(v * 5));
+        }
+      }
+      // düzenli liste (en yeni en üstte)
+      const done = S4_FLOW.filter((f) => t >= f.te + 0.95);
+      done.forEach((f, idx) => {
+        const slot = done.length - 1 - idx;
+        const age = t - (f.te + 0.95);
+        const sp = spring(age, 2.2, 0.6);
+        // her yeni varışta aşağı kayma
+        let y = S4_LIST.y0 + slot * S4_LIST.dy;
+        const newer = done[done.length - 1];
+        if (newer !== f) {
+          const ag = t - (newer.te + 0.95);
+          y -= (1 - clamp(spring(ag, 2.2, 0.7), 0, 1.2)) * S4_LIST.dy;
+        }
+        const a = slot > 3 ? clamp(1 - (slot - 3)) : 1;
+        drawCardAt(f.ri, f.gk, false, S4_LIST.x + out1 * 120, y, S4_LIST.s * (slot === 0 ? lerp(1.06, 1, clamp(sp)) : 1), 0, a);
+        // düzenlendi işareti
+        const cp = E.outBack(ramp(age, 0.1, 0.35), 2.5);
+        if (cp > 0 && a > 0) {
+          const bx = S4_LIST.x + out1 * 120 + (CW / 2 - 26) * S4_LIST.s, by = y - (CH / 2 - 26) * S4_LIST.s;
+          ctx.save(); ctx.globalAlpha *= a;
+          ctx.beginPath(); ctx.arc(bx, by, 13 * cp, 0, TAU); ctx.fillStyle = C.p; ctx.fill();
+          if (cp > 0.4) glyph(ctx, 'check', bx - 8.5, by - 8.5, 17, '#fff', 3);
+          ctx.restore();
+        }
+      });
+      ctx.restore();
+      // başlık
+      if (t >= AB(6) - 0.05) {
+        const out = t >= AB(9.6) ? t - AB(9.6) : undefined;
+        maskRise(layout('TÜM YORUMLARINIZ.', 700, 104, -0.022), CX, 212, C.label, t - AB(6), out, { stagger: 0.1 });
+        maskRise(layout('TEK PLATFORMDA.', 700, 104, -0.022), CX, 328, C.p, t - AB(7), out, { stagger: 0.1 });
       }
     }
-    // başlıklar
-    if (t >= 18.45 && t < 21.0) {
-      const L1 = layout('TÜM YORUMLARINIZ.', 700, 104, -0.022);
-      const L2 = layout('TEK PLATFORMDA.', 700, 104, -0.022);
-      const out = t >= 20.5 ? t - 20.5 : undefined;
-      maskRise(L1, CX, 222, C.label, t - 18.5, out, { stagger: 0.1 });
-      maskRise(L2, CX, 340, C.p, t - 19.45, out, { stagger: 0.1 });
-    }
-    if (t >= 23.3) {
-      // yanıt kartı öne çıkar
-      const lift = E.inOutQuint(ramp(t, 23.25, 23.9));
-      const d = s4Detail(t);
-      const g = replyCardGeom({ name: 'Elif K.' });
-      const from = dashToScreen(cam, g.dx + g.w / 2, g.top + g.fullH / 2);
-      const x = lerp(from.x, CX, lift), y = lerp(from.y, 720, lift);
-      const s = lerp(cam.s, 1.12, lift);
-      const out = E.inCubic(ramp(t, 24.55, 24.8));
+    // ---- 2. evre: yanıt boru hattı
+    if (t >= AB(10)) {
+      // iz çizgisi
+      const tp = E.inOutCubic(ramp(t, AB(10.3), AB(11.2)));
+      const x0 = 330, x1 = STAGE_X(4);
       ctx.save();
-      ctx.globalAlpha = (1 - out);
-      ctx.translate(x, y); ctx.scale(s * (1 - out * 0.1), s * (1 - out * 0.1)); ctx.translate(-g.w / 2, -g.fullH / 2);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x0, TRACK_Y); ctx.lineTo(lerp(x0, x1, tp), TRACK_Y);
+      ctx.strokeStyle = '#E4E4EA'; ctx.lineWidth = 4; ctx.stroke();
+      const tx = tokenX(t);
+      if (t >= AB(11)) {
+        ctx.beginPath(); ctx.moveTo(x0, TRACK_Y); ctx.lineTo(tx, TRACK_Y);
+        ctx.strokeStyle = C.p; ctx.lineWidth = 4; ctx.stroke();
+      }
+      ctx.restore();
+      // aşamalar
+      STAGES.forEach((st, i) => {
+        const sx = STAGE_X(i);
+        const ap = E.outBack(ramp(t, AB(10.5) + i * 0.07, AB(10.5) + 0.38 + i * 0.07), 2.2);
+        if (ap <= 0) return;
+        const on = E.outBack(ramp(t, ARRIVE[i], ARRIVE[i] + 0.3), 2.4);
+        ctx.save();
+        ctx.translate(sx, TRACK_Y); ctx.scale(ap, ap);
+        const rp = ramp(t, ARRIVE[i], ARRIVE[i] + 0.6);
+        if (rp > 0 && rp < 1) { ctx.beginPath(); ctx.arc(0, 0, 46 + 38 * E.outCubic(rp), 0, TAU); ctx.strokeStyle = `rgba(59,17,128,${(0.4 * (1 - rp)).toFixed(3)})`; ctx.lineWidth = 2; ctx.stroke(); }
+        ctx.save(); ctx.shadowColor = 'rgba(30,8,70,0.12)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6;
+        ctx.beginPath(); ctx.arc(0, 0, 46, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+        ctx.beginPath(); ctx.arc(0, 0, 46, 0, TAU); ctx.strokeStyle = '#E4E4EA'; ctx.lineWidth = 1.5; ctx.stroke();
+        if (on > 0) { ctx.beginPath(); ctx.arc(0, 0, 46 * Math.min(on, 1.05), 0, TAU); ctx.fillStyle = C.p; ctx.fill(); }
+        glyph(ctx, st.g, -18, -18, 36, on > 0.5 ? '#fff' : C.label3, 2.2);
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha *= clamp(ap);
+        text(st.t, sx, TRACK_Y + 98, { size: 27, weight: 600, color: on > 0.5 ? C.label : C.label3, align: 'center', fam: FD });
+        text(st.s, sx, TRACK_Y + 127, { size: 17, weight: 500, color: C.label2, align: 'center' });
+        ctx.restore();
+      });
+      // yazım aşamasında 3 aday
+      const cA = ramp(t, ARRIVE[1], ARRIVE[1] + 0.25), cSel = ramp(t, ARRIVE[1] + 0.28, ARRIVE[1] + 0.4), cOut = ramp(t, ARRIVE[2] - 0.05, ARRIVE[2] + 0.2);
+      if (cA > 0 && cOut < 1) {
+        for (let k = -1; k <= 1; k++) {
+          const e = E.outBack(cA, 2);
+          const x = STAGE_X(1) + k * 80 * e, y = TRACK_Y - 104 + Math.abs(k) * 8;
+          const chosen = k === 0;
+          ctx.save();
+          ctx.globalAlpha *= clamp(cA * 2) * (1 - cOut) * (chosen ? 1 : 1 - 0.7 * cSel);
+          rr(x - 32, y - 18, 64, 36, 9); ctx.fillStyle = '#fff'; ctx.fill();
+          ctx.strokeStyle = chosen && cSel > 0 ? C.p : '#E0E0E6'; ctx.lineWidth = chosen ? 1 + 1.5 * cSel : 1.2; ctx.stroke();
+          for (let l = 0; l < 2; l++) { rr(x - 22, y - 8 + l * 11, [40, 28][l], 5, 2.5); ctx.fillStyle = chosen && cSel > 0 ? 'rgba(59,17,128,0.45)' : '#DADAE0'; ctx.fill(); }
+          ctx.restore();
+        }
+      }
+      // ilerleyen işaret
+      if (t >= AB(11) && t < ARRIVE[4] + 0.4) {
+        const a = 1 - ramp(t, ARRIVE[4] + 0.1, ARRIVE[4] + 0.4);
+        glow(tx, TRACK_Y, 60, 'rgba(90,45,176,A)', 0.55 * a);
+        ctx.beginPath(); ctx.arc(tx, TRACK_Y, 9, 0, TAU); ctx.fillStyle = `rgba(59,17,128,${a})`; ctx.fill();
+        ctx.beginPath(); ctx.arc(tx, TRACK_Y, 4, 0, TAU); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fill();
+      }
+      // gelen yorum: düğüme girer
+      const cin = E.inOutCubic(ramp(t, AB(10.2), AB(11)));
+      if (cin > 0 && cin < 1) {
+        const ns = s4NodeState(t);
+        const x = lerp(-260, ns.x, cin), y = lerp(TRACK_Y - 190, ns.y, E.inCubic(cin));
+        drawCardAt(24, 0, false, x, y, lerp(0.8, 0.15, E.inCubic(cin)), 0, clamp((1 - cin) * 6));
+      }
+      // başlık
+      maskRise(layout('YAPAY ZEKÂ', 700, 104, -0.022), CX, 212, C.label, t - AB(11), undefined, { stagger: 0.1 });
+      maskRise(layout('DESTEKLİ YANITLAR.', 700, 104, -0.022), CX, 328, C.p, t - AB(11.6), undefined, { stagger: 0.1 });
+      // yanıt kartı
+      if (t >= ARRIVE[4] + 0.05) {
+        const g = replyGeom(700);
+        const up = E.outCubic(ramp(t, ARRIVE[4] + 0.05, ARRIVE[4] + 0.45));
+        const x = lerp(STAGE_X(4), CX, up) - g.w / 2;
+        const yC = lerp(TRACK_Y, 880, up);
+        const sc = lerp(0.3, 1, up);
+        const lt = t - ARRIVE[4];
+        const d = {
+          gen: 1, lt, skel: ramp(lt, 0.3, 0.38) * (1 - ramp(lt, 0.5, 0.58)),
+          type: ramp(lt, 0.5, 1.1), spin: E.inOutCubic(ramp(lt, 0.2, 0.9)) * 2,
+          btn: ramp(lt, 0.95, 1.1), press: Math.sin(clamp((lt - 1.12) / 0.16) * Math.PI), sent: ramp(lt, 1.22, 1.36),
+        };
+        ctx.save();
+        ctx.globalAlpha = clamp(up * 3);
+        ctx.translate(x + g.w / 2, yC); ctx.scale(sc, sc); ctx.translate(-(x + g.w / 2), -yC);
+        ctx.save(); ctx.shadowColor = 'rgba(30,8,70,0.16)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+        rr(x, yC - g.fullH / 2, g.w, g.fullH, 18); ctx.fillStyle = '#F8F5FD'; ctx.fill(); ctx.restore();
+        drawReplyCard(d, x, yC - g.fullH / 2, g.w, g.rl, g.fullH, g.fullH);
+        ctx.restore();
+      }
+    }
+    // Qualytiq düğümü (her iki evrede)
+    {
+      const ns = s4NodeState(t);
+      const ringP = E.inOutCubic(ramp(t, AB(5) - 0.05, AB(5) + 0.45));
+      const barP = E.outCubic(ramp(t, AB(5) + 0.35, AB(5) + 0.6));
+      let pulse = 0;
+      for (const f of S4_FLOW) { const ab = t - (f.te + 0.46); if (ab >= 0 && ab < 0.5) pulse = Math.max(pulse, 1 - ab / 0.5); }
+      const ab2 = t - AB(11); if (ab2 >= 0 && ab2 < 0.5) pulse = Math.max(pulse, 1 - ab2 / 0.5);
+      const rot = lerp(lerp(Math.PI / 4, 0, E.inOutCubic(ramp(16.7, 16.35, 16.75))), 0, E.inOutCubic(ramp(t, 16.7, 17.0)));
       ctx.save();
-      ctx.shadowColor = `rgba(30,8,70,${0.2 * lift})`; ctx.shadowBlur = 60; ctx.shadowOffsetY = 26;
-      rr(0, 0, g.w, g.fullH, 18); ctx.fillStyle = '#F8F5FD'; ctx.fill();
-      ctx.restore();
-      drawReplyCard({ ...d, sent: 1, press: 0 }, 0, 0, g.w, g.rl, g.fullH, g.fullH);
-      ctx.restore();
-      const L1 = layout('YAPAY ZEKÂ', 700, 112, -0.022);
-      const L2 = layout('DESTEKLİ YANITLAR.', 700, 112, -0.022);
-      ctx.save(); ctx.globalAlpha = 1 - out;
-      maskRise(L1, CX, 238, C.label, t - 23.45, undefined, { stagger: 0.1 });
-      maskRise(L2, CX, 364, C.p, t - 23.65, undefined, { stagger: 0.1 });
+      ctx.translate(ns.x, ns.y); ctx.rotate(rot); ctx.translate(-ns.x, -ns.y);
+      qNode(ns.x, ns.y, ns.size * (1 + 0.04 * pulse), 1, ringP, barP, pulse > 0 ? 1 - pulse : 0);
       ctx.restore();
     }
-    ctx.restore();
     // siyah iris (S5'e geçiş)
-    const ir = E.inOutExpo(ramp(t, 24.62, 25.0));
+    const ir = E.inOutExpo(ramp(t, AB(17), 25.0));
     if (ir > 0) {
       const sz = lerp(0, 2600, ir);
       ctx.save(); ctx.translate(CX, CY); ctx.rotate(lerp(Math.PI / 4, 0, ir));
@@ -1545,41 +1516,9 @@
   }
   function drawHub(x, y, s, theme, t, a) {
     if (a <= 0.003 || s <= 0.01) return;
-    const w = 560, h = 330;
-    ctx.save(); ctx.globalAlpha *= a;
-    ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-w / 2, -h / 2);
-    ctx.save();
-    ctx.shadowColor = theme ? 'rgba(30,8,70,0.2)' : 'rgba(90,45,176,0.55)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = theme ? 26 : 0;
-    rr(0, 0, w, h, 22); ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.restore();
-    rr(0, 0, w, h, 22); ctx.save(); ctx.clip();
-    const sg = ctx.createLinearGradient(0, 0, 0, h); sg.addColorStop(0, '#2E0B66'); sg.addColorStop(1, '#1A0541');
-    ctx.fillStyle = sg; ctx.fillRect(0, 0, 112, h);
-    logoMark(ctx, 36, 38, 10, '#fff', 3.8);
-    for (let i = 0; i < 4; i++) { rr(24, 76 + i * 34, 64, 10, 5); ctx.fillStyle = `rgba(255,255,255,${i ? 0.18 : 0.42})`; ctx.fill(); }
-    // satırlar: gelen her kart en üste eklenir
     const arrived = s5Arrivals(t);
-    const off = arrived - Math.floor(arrived);
-    for (let i = -1; i < 5; i++) {
-      const ry = 26 + (i + E.outCubic(off)) * 62;
-      if (ry < -40 || ry > h) continue;
-      const k = Math.floor(arrived) - i;
-      ctx.save(); ctx.globalAlpha *= i === -1 ? E.outCubic(off) : 1;
-      rr(132, ry, w - 156, 50, 12); ctx.fillStyle = '#F7F7F9'; ctx.fill();
-      ctx.beginPath(); ctx.arc(160, ry + 25, 13, 0, TAU); ctx.fillStyle = '#ECECF1'; ctx.fill();
-      glyph(ctx, GLYPHS[((k % 4) + 4) % 4], 151, ry + 16, 18, C.label, 2);
-      stars(ctx, 186, ry + 17, 10, 1 + (((k * 3) % 5) + 5) % 5, C.label, '#DADAE0');
-      rr(186, ry + 29, [190, 150, 220, 170][((k % 4) + 4) % 4], 8, 4); ctx.fillStyle = '#E4E4EA'; ctx.fill();
-      // yanıtlandı işareti
-      const done = i >= 0 || off > 0.6;
-      if (done) {
-        ctx.beginPath(); ctx.arc(w - 50, ry + 25, 12, 0, TAU); ctx.fillStyle = C.p; ctx.fill();
-        glyph(ctx, 'check', w - 59, ry + 16, 18, '#fff', 3);
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-    ctx.restore();
+    const pulse = 1 - (arrived - Math.floor(arrived));
+    qNode(x, y, 210 * s, a, 1, 1, arrived > 0.5 ? 1 - pulse : 0);
   }
   function s5Arrivals(t) {
     let n = 0;
@@ -1672,7 +1611,6 @@
     const s = lerp(0.2, 0.75, clamp(p, 0, 1.15));
     return { x, y, rot, s, a: clamp((t - 28.02 - g.d) / 0.12) };
   }
-  const CAM_K = { fx: 0, fy: -265, s: 0.64 };
   function scene5(t) {
     // arka plan: siyah → (dairesel açılış) → beyaz
     const rev = E.inOutCubic(ramp(t, 27.35, 28.0));
@@ -1680,7 +1618,7 @@
     fill('#000');
     ctx.save();
     const sh = 3 * (1 - ramp(t, 25.6, 26.0));
-    camera(1 + punch(t, [25.0, 28.0, 30.0, 32.0], 0.018, 9), 0, wobble(t, 3) * sh, wobble(t, 4) * sh);
+    camera(1 + punch(t, [25.0, 28.0, T_HIZLI, T_KONTROL], 0.018, 9), 0, wobble(t, 3) * sh, wobble(t, 4) * sh);
     if (t < 28.05) {
       if (R < 1400) {
         ctx.save();
@@ -1703,47 +1641,51 @@
     ctx.restore();
     if (rev < 1) { vignette(0.5 * (1 - rev)); grain(t, 0.045 * (1 - rev)); }
   }
+  // Müzik vuruşları (final bölümü): DÜZENLİ 28,00 · HIZLI 30,37 · KONTROL SİZDE 32,73 · marka 35,10
+  const T_HIZLI = 30.37, T_KONTROL = 32.73, T_BRAND = 35.1;
+  const NAVY = '#0D0F17';
   function s5Words(t) {
-    const kont = E.inOutQuint(ramp(t, 32.0, 32.75));
-    const fin = E.inOutCubic(ramp(t, 33.55, 34.0));
-    // pano (KONTROL SİZDE)
-    if (kont > 0) {
-      ctx.save();
-      const cam = { fx: CAM_K.fx, fy: lerp(CAM_K.fy + 120, CAM_K.fy, kont), s: CAM_K.s * lerp(0.92, 1, kont) * lerp(1, 0.9, fin) };
-      withLayer(0, () => {
-        ctx.save(); applyDashCam(cam);
-        drawDashboard({
-          cover: 0, content: 1, sideContent: 1,
-          rows: ROWS.slice(0, 8).map((rw, i) => ({ rw: i === 0 ? NEW_ROW : rw, y: i * ROW_H, a: ramp(t, 32.35 + i * 0.03, 32.6 + i * 0.03), flip: 1, sel: i === 0 ? 1 : 0 })),
-          detail: { name: 'Elif K.', a: ramp(t, 32.4, 32.7), gen: 1, type: 1, sent: 1, btn: 1 },
-          dock: [1, 1, 1, 1], waiting: 0,
-        });
-        ctx.restore();
-      }, 14 * fin, clamp(kont * 1.6) * (1 - fin));
-      ctx.restore();
-    }
-    // ızgara kartları
-    const camK = { fx: CAM_K.fx, fy: CAM_K.fy, s: CAM_K.s };
-    for (const g of S5.grid) {
+    const kont = E.inOutQuint(ramp(t, T_KONTROL, T_KONTROL + 0.7));
+    const fin = E.inOutCubic(ramp(t, 34.55, T_BRAND));
+    // ızgara kartları → KONTROL SİZDE'de düzenli bir yığına
+    const STACK = { x: CX, y: 720 };
+    const order = S5.grid.map((g, i) => i).sort((a, b) => S5.grid[a].d - S5.grid[b].d);
+    const stackIdx = new Map(order.slice(0, 4).map((gi, k) => [gi, k]));
+    const drawn = [];
+    S5.grid.forEach((g, gi) => {
       const st = gridCardState(g, t);
-      if (st.a <= 0) continue;
+      if (st.a <= 0) return;
       let { x, y, s, rot } = st;
-      let a = st.a;
+      let a = st.a * lerp(1, 0.62, ramp(t, 28.3, 28.6));
+      let z = 0;
       if (kont > 0) {
-        const idx = g.row * 5 + g.col;
-        const k = E.inOutQuint(ramp(t, 32.0 + g.d * 0.4, 32.6 + g.d * 0.4));
-        if (idx < 8) {
-          const tp = dashToScreen(camK, (LIST_X + DET_X) / 2, TOP + idx * ROW_H + ROW_H / 2);
-          x = lerp(x, tp.x, k); y = lerp(y, tp.y, k); s = lerp(s, (DET_X - LIST_X) / CW * camK.s * 0.92, k);
-          a *= 1 - ramp(k, 0.75, 1);
+        const k = E.inOutQuint(ramp(t, T_KONTROL + g.d * 0.4, T_KONTROL + 0.6 + g.d * 0.4));
+        if (stackIdx.has(gi)) {
+          const si = stackIdx.get(gi);
+          const tx = STACK.x, ty = STACK.y - si * 30, ts = 1.3 * Math.pow(0.93, si);
+          x = lerp(x, tx, k); y = lerp(y, ty, k); s = lerp(s, ts, k); rot = lerp(rot, 0, k);
+          a = lerp(a, si === 0 ? 1 : 0.9 - si * 0.15, k);
+          z = 10 - si;
         } else {
-          x = lerp(x, CX, k * 0.6); y = lerp(y, 720, k * 0.6); s *= lerp(1, 0.5, k); a *= 1 - k;
+          x = lerp(x, STACK.x, k); y = lerp(y, STACK.y, k); s = lerp(s, 0.4, k); a *= 1 - k;
         }
       }
-      const wordFade = 0.62;
-      drawCardAt(g.ri, g.gk, false, x, y, s, rot, a * lerp(1, wordFade, ramp(t, 28.3, 28.6)), 0);
+      if (fin > 0) { const f = E.inCubic(fin); x = lerp(x, CX, f); y = lerp(y, CY, f); s *= 1 - f; }
+      drawn.push({ g, x, y, s, rot, a, z, ri: stackIdx.has(gi) && kont > 0 ? [0, 4, 1, 7][stackIdx.get(gi)] : g.ri, sw: stackIdx.has(gi) ? kont : 0 });
+    });
+    drawn.sort((p, q) => p.z - q.z);
+    for (const it of drawn) {
+      const { g, x, y, s, rot, a } = it;
       // HIZLI: yanıtlandı işaretleri dalgası
-      const fp = ramp(t, 30.02 + g.flipD, 30.22 + g.flipD);
+      const fp = ramp(t, T_HIZLI + 0.02 + g.flipD, T_HIZLI + 0.22 + g.flipD);
+      if (it.sw > 0 && it.sw < 1) {
+        drawCardAt(g.ri, g.gk, false, x, y, s, rot, a * (1 - it.sw), 0, true);
+        drawCardAt(it.ri, g.gk, false, x, y, s, rot, a * it.sw, 0, true);
+      } else if (it.sw >= 1) drawCardAt(it.ri, g.gk, false, x, y, s, rot, a, 0, true);
+      else {
+        if (fp < 1) drawCardAt(g.ri, g.gk, false, x, y, s, rot, a * (1 - fp), 0, false);
+        if (fp > 0) drawCardAt(g.ri, g.gk, false, x, y, s, rot, a * fp, 0, true);
+      }
       if (fp > 0 && a > 0.05) {
         const bx = x + (CW / 2 - 30) * s, by = y - (CH / 2 - 30) * s;
         const e = E.outBack(fp, 2.6);
@@ -1761,11 +1703,11 @@
       ctx.restore();
     }
     // HIZLI: ışık çizgileri
-    if (t >= 29.95 && t < 31.0) {
+    if (t >= T_HIZLI - 0.05 && t < T_HIZLI + 1.1) {
       const r = rng(31);
       for (let i = 0; i < 24; i++) {
         const y = 120 + r() * 840, d = r() * 0.4, len = 500 + r() * 900, th = 2 + r() * 5;
-        const p = ramp(t, 29.95 + d, 30.45 + d);
+        const p = ramp(t, T_HIZLI - 0.05 + d, T_HIZLI + 0.45 + d);
         if (p <= 0 || p >= 1) continue;
         const hx = lerp(W + 200, -len - 200, E.inOutCubic(p));
         const g = ctx.createLinearGradient(hx, 0, hx + len, 0);
@@ -1773,11 +1715,10 @@
         ctx.fillStyle = g; rr(hx, y, len, th, th / 2); ctx.fill();
       }
     }
-    // kelimeler
     // DÜZENLİ.
-    if (t >= 28.0 && t < 30.05) {
+    if (t >= 28.0 && t < T_HIZLI + 0.05) {
       const L = layout('DÜZENLİ.', 800, 300, -0.03);
-      const out = E.inCubic(ramp(t, 29.85, 30.02));
+      const out = E.inCubic(ramp(t, T_HIZLI - 0.17, T_HIZLI));
       ctx.save();
       ctx.translate(CX, CY); ctx.scale(1, 1 - out * 0.85); ctx.translate(-CX, -CY);
       ctx.globalAlpha = 1 - out;
@@ -1790,10 +1731,10 @@
       ctx.restore();
     }
     // HIZLI.
-    if (t >= 30.0 && t < 32.05) {
+    if (t >= T_HIZLI && t < T_KONTROL + 0.05) {
       const L = layout('HIZLI.', 800, 330, -0.03);
-      const p = E.outExpo(ramp(t, 30.02, 30.42));
-      const out = E.inExpo(ramp(t, 31.82, 32.02));
+      const p = E.outExpo(ramp(t, T_HIZLI + 0.02, T_HIZLI + 0.42));
+      const out = E.inExpo(ramp(t, T_KONTROL - 0.2, T_KONTROL));
       const xoff = (1 - p) * 900 - out * 1300;
       for (let k = 4; k >= 0; k--) {
         const lag = k * (1 - p + out) * 70;
@@ -1804,96 +1745,110 @@
       }
     }
     // KONTROL SİZDE.
-    if (t >= 32.0) {
-      const L = layout('KONTROL ', 700, 132, -0.025);
-      const L2 = layout('SİZDE.', 700, 132, -0.025);
+    if (t >= T_KONTROL) {
+      const L = layout('KONTROL ', 700, 140, -0.025);
+      const L2 = layout('SİZDE.', 700, 140, -0.025);
       const total = L.width + L2.width;
       const x0 = CX - total / 2;
       ctx.save();
       ctx.globalAlpha = 1 - fin;
       ctx.translate(0, -fin * 30);
-      maskRise(L, x0, 300, C.label, t - 32.05, undefined, { stagger: 0.1, align: 'left' });
-      maskRise(L2, x0 + L.width, 300, C.p, t - 32.25, undefined, { stagger: 0.1, align: 'left' });
+      maskRise(L, x0, 330, C.label, t - T_KONTROL - 0.05, undefined, { stagger: 0.1, align: 'left' });
+      maskRise(L2, x0 + L.width, 330, C.p, t - T_KONTROL - 0.25, undefined, { stagger: 0.1, align: 'left' });
       ctx.restore();
+      // yığının önündeki kartta onay çipi
+      const cp = E.outBack(ramp(t, T_KONTROL + 0.75, T_KONTROL + 1.05), 2);
+      if (cp > 0 && fin < 1) {
+        ctx.save(); ctx.globalAlpha *= (1 - fin) * clamp(cp);
+        const lbl = 'Onayınızla yayınlandı';
+        const w = measure(lbl, 600, 16) + 58;
+        const x = CX - w / 2, y = STACK.y + 110;
+        rr(x, y, w, 40, 20); ctx.fillStyle = C.p; ctx.fill();
+        glyph(ctx, 'check', x + 14, y + 9, 22, '#fff', 2.6);
+        text(lbl, x + 42, y + 26, { size: 16, weight: 600, color: '#fff' });
+        ctx.restore();
+      }
+    }
+    // markaya geçiş: lacivert daire
+    if (fin > 0) {
+      ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, 1250 * E.inOutCubic(fin), 0, TAU); ctx.fillStyle = NAVY; ctx.fill(); ctx.restore();
     }
   }
 
   // ================================================================ SCENE 6
-  // Marka: çizgi → logo → slogan → QUALYTIQ (34–42)
+  // Marka (lacivert zemin, beyaz Q): ışık çizgisi → halka → çubuk → slogan → QUALYTIQ (35,1–43,5)
+  // "At Launch" son cümlesi: 40,55'te doruğa çıkar, 40,8'de biter.
   function scene6(t) {
-    fill(C.white);
-    // çizgi soldan merkeze
-    const LOGO_R0 = 64;
-    const final = E.inOutQuint(ramp(t, 37.95, 38.6));
-    const tag = E.inOutQuint(ramp(t, 35.75, 36.35));
-    const cy = lerp(lerp(CY, 330, tag), 418, final);
-    const rr_ = lerp(LOGO_R0, lerp(54, 58, final), Math.max(tag, final));
-    const lx = CX - rr_;
-    if (t < 35.2) {
-      const hp = E.outExpo(ramp(t, 34.1, 35.0));
-      const head = lerp(-40, lx, hp);
-      const tail = lerp(-40, lx, E.inOutCubic(ramp(t, 34.25, 35.15)));
-      if (head > tail + 0.5) {
-        const g = ctx.createLinearGradient(tail, 0, head, 0);
-        g.addColorStop(0, 'rgba(59,17,128,0)'); g.addColorStop(1, 'rgba(59,17,128,1)');
-        ctx.fillStyle = g;
-        ctx.fillRect(tail, cy - 1.5, head - tail, 3);
-        glow(head, cy, 60, 'rgba(90,45,176,A)', 0.25 * (1 - ramp(t, 34.9, 35.2)));
-      }
+    fill(NAVY);
+    const B6 = (k) => T_BRAND + k * 0.5921;
+    // konum: giriş → slogan → son
+    const tag = E.inOutQuint(ramp(t, B6(3.3), B6(4.3)));
+    const fin = E.inOutQuint(ramp(t, 40.05, 40.6));
+    let R = lerp(lerp(150, 92, tag), 104, fin);
+    let cy = lerp(lerp(CY, 330, tag), 405, fin);
+    const cx = CX - 0.1 * R;
+    // arka mor ışıltı
+    glow(cx, cy, 700, 'rgba(59,17,128,A)', 0.55 * ramp(t, T_BRAND + 0.4, T_BRAND + 1.4));
+    // ışık çizgisi: soldan halkanın alt başlangıcına
+    const sy = cy + R * (1 + QL.r) / 2;
+    const hp = E.outExpo(ramp(t, T_BRAND, T_BRAND + 0.7));
+    const head = lerp(-40, cx, hp);
+    const tail = lerp(-40, cx, E.inOutCubic(ramp(t, T_BRAND + 0.12, T_BRAND + 0.8)));
+    if (t < T_BRAND + 0.95 && head > tail + 0.5) {
+      const g = ctx.createLinearGradient(tail, 0, head, 0);
+      g.addColorStop(0, 'rgba(139,102,224,0)'); g.addColorStop(1, 'rgba(185,162,240,1)');
+      ctx.fillStyle = g; ctx.fillRect(tail, sy - 1.5, head - tail, 3);
+      glow(head, sy, 70, 'rgba(139,102,224,A)', 0.6 * (1 - ramp(t, T_BRAND + 0.7, T_BRAND + 0.95)));
     }
-    // logo halkası
-    const ringP = E.inOutCubic(ramp(t, 34.92, 35.62));
-    const tailP = E.outBack(ramp(t, 35.5, 35.82), 2);
-    if (ringP > 0) {
-      const lw = rr_ * 0.22;
-      logoMark(ctx, CX, cy, rr_, C.p, lw, ringP, tailP);
-    }
+    // logo
+    const ringP = E.inOutCubic(ramp(t, T_BRAND + 0.62, T_BRAND + 1.45));
+    const barP = E.outCubic(ramp(t, T_BRAND + 1.3, T_BRAND + 1.62));
+    qLogo(ctx, cx, cy, R, '#FFFFFF', ringP, barP);
+    // çubuk gelirken mor parlama
+    const fl = ramp(t, T_BRAND + 1.3, T_BRAND + 1.62) * (1 - ramp(t, T_BRAND + 1.62, T_BRAND + 2.3));
+    if (fl > 0) glow(cx + R * 0.6, cy + R * 0.4, R * 1.6, 'rgba(185,162,240,A)', 0.35 * fl);
     // slogan
-    if (t >= 35.9 && t < 38.3) {
-      const size = fitSize('YORUMLARINIZI YÖNETMENİN', 700, 1400, 96, -0.022);
-      const L1 = layout('YORUMLARINIZI YÖNETMENİN', 700, size, -0.022);
-      const L2 = layout('DAHA AKILLI YOLU.', 700, size, -0.022);
-      const out = t >= 37.85 ? t - 37.85 : undefined;
-      maskRise(L1, CX, 610, C.label, t - 35.95, out, { stagger: 0.12, dur: 0.75 });
-      maskRise(L2, CX, 610 + size * 1.18, C.p, t - 36.25, out, { stagger: 0.12, dur: 0.75 });
+    if (t >= B6(3.6) && t < 40.4) {
+      const size = fitSize('YORUMLARINIZI YÖNETMENİN', 700, 1400, 90, -0.022);
+      const out = t >= 39.95 ? t - 39.95 : undefined;
+      maskRise(layout('YORUMLARINIZI YÖNETMENİN', 700, size, -0.022), CX, 620, '#FFFFFF', t - B6(3.7), out, { stagger: 0.12, dur: 0.75 });
+      maskRise(layout('DAHA AKILLI YOLU.', 700, size, -0.022), CX, 620 + size * 1.2, '#B9A2F0', t - B6(4.7), out, { stagger: 0.12, dur: 0.75 });
     }
     // QUALYTIQ
-    if (t >= 38.3) {
-      const L = layout('QUALYTIQ', 700, 116, 0.07);
+    if (t >= 40.3) {
+      const L = layout('QUALYTIQ', 700, 112, 0.08);
       const x0 = CX - L.width / 2;
-      const sw = ramp(t, 39.35, 40.25);
-      drawKinetic(L, CX, 640, C.label, (ch) => {
-        const d = ch.i * 0.05;
-        const p = E.outExpo(ramp(t, 38.38 + d, 39.05 + d));
+      const sw = ramp(t, 41.25, 42.15);
+      drawKinetic(L, CX + L.track / 2, 662, '#FFFFFF', (ch) => {
+        const d = ch.i * 0.045;
+        const p = E.outExpo(ramp(t, 40.4 + d, 41.0 + d));
         if (p <= 0) return { a: 0 };
-        // ince mor ışık süpürmesi
         let col;
         if (sw > 0 && sw < 1) {
           const bx = lerp(x0 - 300, x0 + L.width + 300, E.inOutCubic(sw));
-          const cxp = x0 + ch.x + ch.w / 2;
-          const k = Math.exp(-Math.pow((cxp - bx) / 110, 2));
-          if (k > 0.02) col = mixHex(C.label, '#6A3CC8', k * 0.9);
+          const k = Math.exp(-Math.pow((x0 + ch.x + ch.w / 2 - bx) / 110, 2));
+          if (k > 0.02) col = mixHex('#FFFFFF', '#A68AF0', k * 0.95);
         }
-        return { dy: (1 - p) * 120, a: clamp(p * 1.5), color: col };
+        return { dy: (1 - p) * 116, a: clamp(p * 1.5), color: col };
       }, { mask: true });
-      const sub = 'DAHA AKILLI YORUM YÖNETİMİ.';
-      const sp = E.outCubic(ramp(t, 38.95, 39.6));
+      const sp = E.outCubic(ramp(t, 40.95, 41.55));
       ctx.save();
       ctx.globalAlpha = sp;
-      const Ls = layout(sub, 500, 27, 0.26, FT);
-      drawKinetic(Ls, CX + Ls.track / 2, 722 + (1 - sp) * 10, C.label2, null);
+      const Ls = layout('DAHA AKILLI YORUM YÖNETİMİ.', 500, 27, 0.26, FT);
+      drawKinetic(Ls, CX + Ls.track / 2, 746 + (1 - sp) * 10, '#9A9AA8', null);
       ctx.restore();
     }
-    // arka planda çok hafif mor ışık süpürmesi
-    const bs = ramp(t, 39.3, 40.4);
+    // arka planda tek mor ışık süpürmesi
+    const bs = ramp(t, 41.2, 42.3);
     if (bs > 0 && bs < 1) {
       const bx = lerp(-400, W + 400, E.inOutCubic(bs));
-      const g = ctx.createLinearGradient(bx - 360, 0, bx + 360, 0);
-      g.addColorStop(0, 'rgba(90,45,176,0)'); g.addColorStop(0.5, 'rgba(90,45,176,0.045)'); g.addColorStop(1, 'rgba(90,45,176,0)');
-      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+      const g = ctx.createLinearGradient(bx - 380, 0, bx + 380, 0);
+      g.addColorStop(0, 'rgba(139,102,224,0)'); g.addColorStop(0.5, 'rgba(139,102,224,0.07)'); g.addColorStop(1, 'rgba(139,102,224,0)');
+      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
+    grain(t, 0.03);
   }
-  function mixHex(a, b, k) {
+    function mixHex(a, b, k) {
     const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
     const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
     return 'rgb(' + pa.map((v, i) => Math.round(lerp(v, pb[i], k))).join(',') + ')';
@@ -1917,20 +1872,24 @@
     else if (t < 14) scene2(t);
     else if (t < 16.7) scene3(t);
     else if (t < 25) scene4(t);
-    else if (t < 34) scene5(t);
+    else if (t < T_BRAND) scene5(t);
     else scene6(t);
   }
 
   // ses tasarımı için zaman işaretleri
   function cues() {
-    const r = {};
-    if (!S1) buildS1Data();
-    r.s1 = S1.cards.map((c) => ({ t: c.t0, neg: !!(REV[c.ri].neg || REV[c.ri].msg), z: c.z }));
-    r.s5chaos = S5 ? S5.chaos.map((c) => ({ t: c.t0, tf: c.tf })) : [];
-    r.s5stream = S5 ? S5.stream.map((c) => c.t0) : [];
-    return r;
+    if (!S1) { buildS1(); buildS5(); }
+    return {
+      s1: S1.cards.map((c) => ({ t: c.t0, neg: !!(REV[c.ri].neg || REV[c.ri].msg), z: c.z })),
+      s5chaos: S5.chaos.map((c) => ({ t: c.t0, tf: c.tf })),
+      s5stream: S5.stream.map((c) => c.t0),
+      s4flow: S4_FLOW.map((f) => f.te),
+      s4tiles: [0, 1, 2, 3].map((i) => AB(5) + i * 0.08),
+      arrive: ARRIVE.slice(),
+      AB11: AB(11), AB10: AB(10), AB5: AB(5),
+      hizli: T_HIZLI, kontrol: T_KONTROL, brand: T_BRAND,
+    };
   }
-  function buildS1Data() { buildS1(); S5 = null; buildS5(); }
 
   return { W, H, DURATION, FPS, init, render, cues };
 });

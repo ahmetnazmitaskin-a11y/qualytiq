@@ -41,8 +41,8 @@
   </div>
   <div class="bar">
     <button id="toggle">Oynat</button>
-    <input id="seek" type="range" min="0" max="42" step="0.001" value="0" aria-label="Zaman">
-    <span id="time">00.00 / 42.00</span>
+    <input id="seek" type="range" min="0" max="43.5" step="0.001" value="0" aria-label="Zaman">
+    <span id="time">00.00 / 43.50</span>
     <button id="mute">Ses: açık</button>
   </div>
 </div>
@@ -115,7 +115,7 @@
     if (t >= F.DURATION) { offset = F.DURATION - 0.001; F.render(offset); pause(); offset = 0; return; }
     F.render(t);
     seek.value = t;
-    timeEl.textContent = t.toFixed(2).padStart(5, '0') + ' / 42.00';
+    timeEl.textContent = t.toFixed(2).padStart(5, '0') + ' / ' + F.DURATION.toFixed(2);
     requestAnimationFrame(tick);
   }
   toggle.onclick = () => (playing ? pause() : play());
@@ -125,7 +125,7 @@
     offset = parseFloat(seek.value);
     if (playing) { startAt = performance.now(); audio.currentTime = offset; }
     else F.render(offset);
-    timeEl.textContent = offset.toFixed(2).padStart(5, '0') + ' / 42.00';
+    timeEl.textContent = offset.toFixed(2).padStart(5, '0') + ' / ' + F.DURATION.toFixed(2);
   };
   muteBtn.onclick = () => { audio.muted = !audio.muted; muteBtn.textContent = audio.muted ? 'Ses: kapalı' : 'Ses: açık'; if (playing) { offset = current(); startAt = performance.now(); } };
   document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); } });
