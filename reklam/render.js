@@ -135,7 +135,7 @@ async function main() {
     const withAudio = fs.existsSync(audio) && FROM === 0 && TO === DUR;
     const argv = ['-y', '-f', 'concat', '-safe', '0', '-i', list];
     if (withAudio) argv.push('-i', audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '320k', '-ar', '48000');
-    argv.push('-c:v', 'copy', '-movflags', '+faststart', '-metadata', 'title=Qualytiq — Daha akıllı yorum yönetimi', '-metadata', 'comment=Müzik: "Hiding Your Reality" ve "At Launch" — Kevin MacLeod (incompetech.com), CC BY 4.0', path.join(OUT, name));
+    argv.push('-c:v', 'copy', '-movflags', '+faststart', '-metadata', 'title=Qualytiq — Daha akıllı yorum yönetimi', '-metadata', 'comment=Müzik: Holizna "Happy Dance" (CC0, kamu malı), filme göre yeniden düzenlendi', path.join(OUT, name));
     await ffmpeg(argv).done;
     console.log('Hazır:', path.join(OUT, name), withAudio ? '(sesli)' : '(sessiz)');
   } finally {

@@ -2,12 +2,11 @@
 /*
  * Qualytiq reklam filmi — müzik kurgusu ve ses tasarımı.
  *
- *   node ses.js   →  cikti/muzik.wav (48 kHz, 24 bit, stereo, 43,5 sn)
+ *   node ses.js   →  cikti/muzik.wav (48 kHz, 24 bit, stereo, 42 sn)
  *
- * Müzik: Kevin MacLeod, "Hiding Your Reality" ve "At Launch" (CC BY 4.0, bkz. muzik-kaynak/KAYNAKLAR.md).
- * Kesme noktaları parçaların vuruşlarına ve vurgularına göre ölçülmüştür; görsel olaylar
- * (kart varışları, aşamalar, kelimeler) film.js'ten okunur ve efektler o karelere oturur.
- * Efektlerin tonları her bölümdeki müziğin anahtarına göre seçilir (Mi♭ minör, Do minör, Mi majör).
+ * Müzik: Holizna, "Happy Dance" — CC0 (kamu malı; atıf gerekmez, serbestçe değiştirilebilir).
+ * Parça filme göre yeniden yapılandırılır: kesilir, yeniden sıralanır, süzgeçlerle boğulup açılır,
+ * vuruşlarda pompalanır; üzerine filme özel ses tasarımı eklenir. Görsel olaylar film.js'ten okunur.
  */
 'use strict';
 const fs = require('fs');
@@ -272,48 +271,59 @@ function shimmer(b, t0, dur, count, gain, f0 = 2000, f1 = 7000, send = 0.4) {
 
 // ---------------------------------------------------------------- score
 const cues = FILM.cues();
-const AB = (k) => 14.35 + k * 0.5921;
 
-// ===== Müzik kurgusu (Kevin MacLeod, CC BY 4.0 — bkz. muzik-kaynak/KAYNAKLAR.md)
-// Kaynak parçayı 48 kHz stereo Float32'ye çöz.
+// ===== Müzik kurgusu: Holizna, "Happy Dance" (CC0 — kamu malı, bkz. muzik-kaynak/KAYNAKLAR.md)
+// 120 BPM; parçanın vuruşları 0,22 sn'den başlar, film ızgarası 0,5 sn katlarıdır.
+// Parça yeniden yapılandırılır: sorun bölümünde boğuk (alçak geçiren), çözümde açık; DJ tarzı süzgeç
+// yükselişiyle 28. saniyede düşüş; finalde parçanın gerçek kapanışı.
 function decode(file) {
   const { execFileSync } = require('child_process');
   const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '2', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 30 });
   const f = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
   const n = f.length / 2, L = new Float32Array(n), Rr = new Float32Array(n);
   for (let i = 0; i < n; i++) { L[i] = f[2 * i]; Rr[i] = f[2 * i + 1]; }
-  return { L, R: Rr, dur: n / SR };
+  return { L, R: Rr };
 }
-const SRC = path.join(__dirname, 'muzik-kaynak');
-const HYR = decode(path.join(SRC, 'Hiding Your Reality.mp3'));
-const ATL = decode(path.join(SRC, 'At Launch.mp3'));
-// film [t0, t1) aralığına kaynak[t + off] yerleştir; kazanç zarfı gainFn(t)
-function place(trk, t0, t1, off, gainFn = () => 1, fadeIn = 0.006, fadeOut = 0.006) {
+const TRACK = decode(path.join(__dirname, 'muzik-kaynak', 'Holizna - Happy Dance (CC0).mp3'));
+// film [t0, t1) ← parça[t + off]; kazanç ve süzgeç (24 dB/oktav alçak geçiren) zamanın fonksiyonu
+function place(t0, t1, off, o = {}) {
+  const gainFn = o.gain || (() => 1), fcFn = o.fc || null;
   const a = Math.round(t0 * SR), b = Math.min(N, Math.round(t1 * SR));
-  const fi = sec(fadeIn), fo = sec(fadeOut);
+  const fi = sec(o.fadeIn ?? 0.006), fo = sec(o.fadeOut ?? 0.006);
+  const f = [new SVF(), new SVF(), new SVF(), new SVF()];
   for (let k = a; k < b; k++) {
     const t = k / SR, j = Math.round((t + off) * SR);
-    if (j < 0 || j >= trk.L.length) continue;
+    if (j < 0 || j >= TRACK.L.length) continue;
+    let l = TRACK.L[j], r = TRACK.R[j];
+    if (fcFn) {
+      const fc = fcFn(t);
+      if (fc < 19000) { l = f[1].run(f[0].run(l, fc, 0.75).lp, fc, 0.9).lp; r = f[3].run(f[2].run(r, fc, 0.75).lp, fc, 0.9).lp; }
+      else { f[0].run(l, 19000); f[1].run(l, 19000); f[2].run(r, 19000); f[3].run(r, 19000); }
+    }
     let g = gainFn(t);
     if (k - a < fi) g *= (k - a) / fi;
     if (b - k < fo) g *= (b - k) / fo;
-    MUS.L[k] += trk.L[j] * g; MUS.R[k] += trk.R[j] * g;
+    MUS.L[k] += l * g; MUS.R[k] += r * g;
   }
 }
 const smooth = (u) => u * u * (3 - 2 * u);
-// 1) "Hiding Your Reality": kaosa tırmanan giriş; çözülmeden hemen önce kesilir (6,9)
-place(HYR, 0, 6.9, 15.96, (t) => 0.15 + 0.85 * smooth(clamp(t / 3.4)), 0.3, 0.004);
-// 2) aynı parçanın büyük girişi "KAÇIRILAN BİR FIRSAT." ile (71,76 sn → 10,5)
-place(HYR, 10.44, 14.0, 61.26, () => 0.8, 0.008, 0.004);
-// 3) "At Launch": ışıkla başlayan yükseliş (34,99 sn → 14,35)
-place(ATL, 14.345, 25.05, 20.64, () => 1.6, 0.008, 0.1);
-// 4) "At Launch" son 16 saniyesi: dönüşüm + marka; parçanın gerçek finali (181,75 sn → 40,8)
-place(ATL, 24.95, DUR, 140.95, () => 1, 0.1, 0.02);
+const expSweep = (t, t0, t1, f0, f1) => f0 * Math.pow(f1 / f0, smooth(clamp((t - t0) / (t1 - t0))));
+// 1) giriş: boğuk, yavaşça açılan; donma anından (6,9) hemen önce kesilir
+place(0, 6.9, 0.22, { gain: (t) => 0.55 + 0.45 * smooth(clamp(t / 4)), fc: (t) => expSweep(t, 0, 6.9, 380, 2600), fadeIn: 0.25, fadeOut: 0.004 });
+// 2) "KAÇIRILAN BİR FIRSAT." ile geri döner: boğuk ve vuruşlarda nefes alan (pompa)
+place(10.5, 14.0, 14.22, { gain: (t) => 1 - 0.45 * Math.exp(-(((t - 10.5) % 0.5 + 0.5) % 0.5) / 0.12), fc: () => 950, fadeIn: 0.006, fadeOut: 0.004 });
+// 3) ışık + Qualytiq + dönüşüm: kırılma bölümünden ana temaya (17,0'da tam açılır),
+//    25–28 arası kaos dönüşünde yeniden boğulur ve süzgeç yükselişiyle 28,0'da patlar
+place(14.35, 34.05, 63.22, {
+  fc: (t) => (t < 17 ? expSweep(t, 14.35, 17.0, 1400, 19500) : t < 25 ? 20000 : t < 28 ? expSweep(t, 25.0, 27.98, 520, 19500) : 20000),
+  gain: (t) => (t >= 25 && t < 28 ? 0.85 + 0.15 * clamp((t - 25) / 3) : 1),
+  fadeIn: 0.008, fadeOut: 0.1,
+});
+// 4) marka: parçanın gerçek kapanışı (144,22–152,2 → 34,0–42,0)
+place(33.95, DUR, 110.22, { fadeIn: 0.1, fadeOut: 0.02 });
 
-// ===== Ses tasarımı (müziğin altında, ona uyumlu tonlarda)
-const EB_MIN = [75, 78, 80, 82, 85, 87];      // Mi♭ minör pentatonik
-const C_MIN = [72, 75, 77, 79, 82, 84];       // Do minör pentatonik
-const E_MAJ = [76, 78, 80, 83, 85, 88, 90, 92]; // Mi majör pentatonik
+// ===== Ses tasarımı (La majör müziğe uyumlu tonlar)
+const A_PENT = [81, 83, 85, 88, 90, 93, 95, 97]; // La majör pentatonik (A5…)
 
 // Sahne 1 — bildirimler
 (function scene1() {
@@ -325,43 +335,44 @@ const E_MAJ = [76, 78, 80, 83, 85, 88, 90, 92]; // Mi majör pentatonik
     const dens = c.t < 4.3 ? 1 : lerp(0.5, 0.18, clamp((c.t - 4.3) / 2.6));
     const dist = clamp(c.z / 3000);
     const pan = (R() * 2 - 1) * (c.t < 4 ? 0.25 : 0.8);
-    if (k < 3) put(SFX, c.t, bell(mtof([82, 85, 87][k]), 1.8, 0.9), 0.3, [0, 0.3, -0.3][k], 0.35);
-    else if (c.neg) put(SFX, c.t, thunk(mtof(63 + [0, 3, 7][(R() * 3) | 0])), 0.24 * dens * (1 - 0.5 * dist), pan, 0.2);
-    else put(SFX, c.t, bell(mtof(EB_MIN[(R() * EB_MIN.length) | 0] + (R() < 0.3 ? 12 : 0)), 0.8, 0.7), 0.15 * dens * (1 - 0.5 * dist), pan, 0.3);
+    if (k < 3) put(SFX, c.t, bell(mtof([88, 90, 93][k]), 1.8, 0.9), 0.28, [0, 0.3, -0.3][k], 0.35);
+    else if (c.neg) put(SFX, c.t, thunk(mtof([58, 63, 65][(R() * 3) | 0])), 0.22 * dens * (1 - 0.5 * dist), pan, 0.2);
+    else put(SFX, c.t, bell(mtof(A_PENT[(R() * 6) | 0] + (R() < 0.3 ? 12 : 0)), 0.8, 0.7), 0.14 * dens * (1 - 0.5 * dist), pan, 0.3);
     k++;
   }
   put(SFX, 0.98, sweep(0.6, 400, 3000, 1.4, 'swell'), 0.1, 0, 0.3);
-  put(SFX, 2.4, impact(0.45), 0.2, 0, 0.25);
+  put(SFX, 2.4, impact(0.45), 0.22, 0, 0.25);
   put(SFX, 2.25, reverse(0.16, 4000), 0.16, 0, 0.1);
   put(SFX, 4.02, sweep(0.5, 800, 5000, 1.2, 'swell'), 0.08, 0, 0.3);
   for (let i = 0; i < 12; i++) put(SFX, 4.05 + i * 0.032, tick(1800 + i * 90, 0.008), 0.035, (i / 12) * 1.2 - 0.6, 0.1);
-  put(SFX, 5.2, sweep(1.7, 300, 9000, 1.5, 'rise', 1.2), 0.18, 0, 0.2);
+  put(SFX, 4.8, sweep(2.1, 300, 9000, 1.5, 'rise', 1.2), 0.26, 0, 0.2);
+  for (let t = 5.5; t < 6.9; t += 0.125) put(SFX, t, hat(false), 0.1 + 0.12 * (t - 5.5), (t * 8) % 2 > 1 ? 0.3 : -0.3, 0.05);
 })();
 
-// Sahne 2 — ani durma, karanlık ara, büyük giriş, dağınık platformlar
+// Sahne 2 — ani durma, derin mor ara, geri dönüş, dağınık platformlar
 (function scene2() {
-  put(SFX, 7.0, impact(1.4), 0.9, 0, 0.55);
-  put(MUS, 7.0, sub(39, 2.4, 0.005, 1.2), 0.45, 0, 0);
-  // Mi♭ minör karanlık uğultu (müzik yokken)
-  const [dl, dr] = pad([39, 46, 51, 54], 3.6, { att: 0.5, rel: 0.4, fc: 240, fc1: 900 });
-  put2(MUS, 7.0, dl, dr, 0.36, 0.3);
-  for (const t of [7.6, 8.7, 9.25]) { put(MUS, t, sub(49, 0.35, 0.003, 0.09), 0.32); put(MUS, t + 0.16, sub(45, 0.35, 0.003, 0.08), 0.22); }
+  put(SFX, 7.0, impact(1.4), 0.85, 0, 0.55);
+  put(MUS, 7.0, sub(mtof(33), 2.4, 0.005, 1.2), 0.42, 0, 0);
+  const [dl, dr] = pad([45, 52, 57, 60], 3.6, { att: 0.5, rel: 0.4, fc: 240, fc1: 900 }); // La minör uğultu
+  put2(MUS, 7.0, dl, dr, 0.34, 0.3);
+  for (const t of [7.5, 8.5, 9.0]) { put(MUS, t, sub(50, 0.35, 0.003, 0.09), 0.3); put(MUS, t + 0.16, sub(46, 0.35, 0.003, 0.08), 0.2); }
   put(SFX, 7.93, sweep(0.7, 300, 2400, 1.2, 'swell'), 0.1, -0.2, 0.4);
   put(SFX, 8.18, sweep(0.7, 300, 2400, 1.2, 'swell'), 0.1, 0.2, 0.4);
-  put(MUS, 7.9, bell(mtof(75), 2.6, 0.4), 0.07, 0, 0.6);
+  put(MUS, 7.9, bell(mtof(69), 2.6, 0.4), 0.07, 0, 0.6);
   shimmer(SFX, 9.36, 0.6, 140, 0.045, 2500, 9000, 0.5);
   put(SFX, 9.34, sweep(0.9, 6000, 900, 0.9, 'fall'), 0.18, 0, 0.5);
   put(SFX, 9.95, reverse(0.55, 5000), 0.4, 0, 0.3);
   shimmer(SFX, 9.95, 0.5, 90, 0.03, 3000, 8000, 0.3);
-  put(SFX, 10.5, impact(0.9), 0.5, 0, 0.4);
-  put(SFX, 11.02, sweep(0.5, 500, 4000, 1.1, 'swell'), 0.12, 0, 0.3);
-  for (let i = 0; i < 4; i++) put(SFX, 11.06 + i * 0.07, snap(), 0.12, [-0.6, 0.6, -0.5, 0.5][i], 0.2);
-  for (const t of [11.62, 12.46, 13.3]) {
-    put(SFX, t, impact(0.5), 0.38, 0, 0.3);
+  put(SFX, 10.5, impact(0.9), 0.55, 0, 0.4);
+  put(SFX, 11.0, sweep(0.5, 500, 4000, 1.1, 'swell'), 0.12, 0, 0.3);
+  for (let i = 0; i < 4; i++) put(SFX, 11.05 + i * 0.07, snap(), 0.12, [-0.6, 0.6, -0.5, 0.5][i], 0.2);
+  for (const t of [11.5, 12.25, 13.0]) {
+    put(SFX, t, impact(0.55), 0.42, 0, 0.3);
+    put(SFX, t - 0.12, reverse(0.12, 6000), 0.2, 0, 0.1);
     put(SFX, t, sweep(0.25, 6000, 1500, 1.0, 'fall'), 0.18, (t * 3) % 2 > 1 ? 0.4 : -0.4, 0.2);
   }
-  put(SFX, 12.46, tick(5200, 0.02), 0.18, -0.5, 0.4); put(SFX, 12.48, tick(4700, 0.02), 0.18, 0.5, 0.4);
-  put(SFX, 13.1, sweep(0.9, 400, 11000, 1.6, 'rise', 1.3), 0.28, 0, 0.15);
+  put(SFX, 12.25, tick(5200, 0.02), 0.18, -0.5, 0.4); put(SFX, 12.27, tick(4700, 0.02), 0.18, 0.5, 0.4);
+  put(SFX, 12.9, sweep(1.1, 400, 11000, 1.6, 'rise', 1.3), 0.32, 0, 0.15);
 })();
 
 // Sahne 3 — sessizlik, ışık
@@ -372,49 +383,54 @@ const E_MAJ = [76, 78, 80, 83, 85, 88, 90, 92]; // Mi majör pentatonik
     const p = u * 2 - 1;
     wl[i] = x * Math.cos((p + 1) * Math.PI / 4); wr[i] = x * Math.sin((p + 1) * Math.PI / 4);
   }
-  put2(SFX, 14.3, wl, wr, 0.12, 0.6);
+  put2(SFX, 14.3, wl, wr, 0.13, 0.6);
   shimmer(SFX, 14.4, 1.0, 40, 0.02, 3500, 9000, 0.6);
   put(SFX, 16.18, tick(2600, 0.02), 0.08, 0, 0.3);
-  put(SFX, 16.75, reverse(0.5, 6000), 0.22, 0, 0.3);
+  put(SFX, 16.45, reverse(0.55, 6000), 0.3, 0, 0.3);
+  put(SFX, 17.0, impact(0.6), 0.32, 0, 0.35);
 })();
 
-// Sahne 4 — kaynaklar birleşir, boru hattı
+// Sahne 4 — kaynaklar birleşir, boru hattı, imleç tıklaması
 (function scene4() {
   for (const t of cues.s4tiles) put(SFX, t, tick(2400, 0.012), 0.08, -0.6, 0.2);
-  put(SFX, cues.AB5 + 0.35, snap(), 0.12, 0, 0.3);                 // logo çubuğu
+  put(SFX, cues.AB5 + 0.35, snap(), 0.12, 0, 0.3);
   for (const te of cues.s4flow) {
     put(SFX, te, sweep(0.5, 500, 2600, 1.3, 'swell'), 0.035, -0.5, 0.2);
     put(SFX, te + 0.46, tick(1600, 0.02), 0.08, 0, 0.3);
     put(SFX, te + 0.95, snap(), 0.09, 0.6, 0.2);
   }
-  put(SFX, AB(6), sweep(0.45, 1200, 5000, 1.3, 'swell'), 0.07, -0.2, 0.3);
-  put(SFX, AB(7), sweep(0.45, 1200, 5000, 1.3, 'swell'), 0.07, 0.2, 0.3);
-  put(SFX, AB(10), sweep(0.8, 300, 2500, 1.0, 'swell'), 0.1, 0, 0.3);
-  put(SFX, AB(11), tick(1500, 0.025), 0.12, -0.5, 0.3);
+  put(SFX, 17.5, sweep(0.45, 1200, 5000, 1.3, 'swell'), 0.07, -0.2, 0.3);
+  put(SFX, 18.0, sweep(0.45, 1200, 5000, 1.3, 'swell'), 0.07, 0.2, 0.3);
+  put(SFX, cues.AB10, sweep(0.8, 300, 2500, 1.0, 'swell'), 0.1, 0, 0.3);
+  put(SFX, cues.AB11, tick(1500, 0.025), 0.12, -0.5, 0.3);
   cues.arrive.forEach((t, i) => {
     put(SFX, t, tick(1800 + i * 260, 0.014), 0.13, -0.5 + i * 0.25, 0.3);
-    put(SFX, t, bell(mtof(C_MIN[i]), 0.6, 0.5), 0.045, -0.5 + i * 0.25, 0.4);
+    put(SFX, t, bell(mtof(A_PENT[i]), 0.6, 0.5), 0.045, -0.5 + i * 0.25, 0.4);
   });
+  // yapay zekâ yıldızı
+  [81, 85, 88, 93].forEach((m, i) => put(SFX, cues.arrive[1] + i * 0.05, bell(mtof(m + 12), 0.8, 0.5), 0.04, -0.3 + i * 0.2, 0.55));
+  shimmer(SFX, cues.arrive[1], 0.6, 50, 0.022, 4000, 10000, 0.5);
   const a4 = cues.arrive[4];
-  C_MIN.slice(1).forEach((m, i) => put(SFX, a4 + 0.2 + i * 0.06, bell(mtof(m + 12), 0.7, 0.5), 0.035, -0.3 + i * 0.15, 0.5));
-  shimmer(SFX, a4 + 0.2, 0.7, 40, 0.02, 4000, 10000, 0.5);
   { const r = rng(9); for (let t = a4 + 0.5; t < a4 + 1.1; t += 0.035 + r() * 0.03) put(SFX, t, tick(3600 + r() * 900, 0.004), 0.03, 0.2, 0.05); }
-  put(SFX, a4 + 1.12, tick(1700, 0.015), 0.16, 0, 0.1);
-  put(SFX, AB(16.6), reverse(0.55, 7000), 0.3, 0, 0.2);
+  put(SFX, a4 + 1.1, tick(1700, 0.015), 0.2, 0, 0.1);           // imleç tıklaması
+  put(SFX, a4 + 1.22, bell(mtof(88), 0.9, 0.6), 0.07, 0, 0.4);
+  put(SFX, a4 + 1.3, bell(mtof(93), 1.0, 0.6), 0.07, 0, 0.4);
+  put(SFX, 24.5, reverse(0.5, 7000), 0.3, 0, 0.2);
 })();
 
-// Sahne 5 — dönüşüm (Mi majör final bölümünün üstünde)
+// Sahne 5 — dönüşüm, süzgeç yükselişi, düşüş
 (function scene5() {
   put(SFX, 25.0, impact(0.8), 0.45, 0, 0.4);
-  for (const c of cues.s5chaos) put(SFX, c.t, thunk(mtof(64 + [0, 4, 7][(R() * 3) | 0])), 0.08, R() * 1.6 - 0.8, 0.3);
+  for (const c of cues.s5chaos) put(SFX, c.t, thunk(mtof([58, 63, 65][(R() * 3) | 0])), 0.08, R() * 1.6 - 0.8, 0.3);
   put(SFX, 25.6, sweep(0.6, 300, 2200, 1.0, 'swell'), 0.08, 0, 0.4);
   cues.s5chaos.slice().sort((a, b) => a.tf - b.tf).forEach((c, i) => {
-    put(SFX, c.tf + 0.66, bell(mtof(E_MAJ[i % E_MAJ.length]), 0.6, 0.5), 0.06, 0, 0.35);
+    put(SFX, c.tf + 0.66, bell(mtof(A_PENT[i % A_PENT.length]), 0.6, 0.5), 0.055, 0, 0.35);
     put(SFX, c.tf, sweep(0.6, 600, 2400, 1.2, 'swell'), 0.02, R() * 1.2 - 0.6, 0.2);
   });
   for (const t of cues.s5stream) put(SFX, t + 0.75, tick(2800 + R() * 800, 0.006), 0.04, R() - 0.5, 0.2);
+  put(SFX, 26.6, sweep(1.4, 300, 12000, 1.5, 'rise', 1.2), 0.32, 0, 0.2);
   put(SFX, 27.35, reverse(0.65, 6000), 0.28, 0, 0.2);
-  put(SFX, 28.0, impact(1.0), 0.55, 0, 0.4);
+  put(SFX, 28.0, impact(1.0), 0.6, 0, 0.4);
   for (let i = 0; i < 30; i++) put(SFX, 28.05 + Math.pow(i / 30, 0.8) * 0.4, tick(2000 + R() * 1500, 0.006), 0.045, R() * 1.6 - 0.8, 0.15);
   const h = cues.hizli;
   put(SFX, h - 0.02, sweep(0.5, 8000, 800, 0.9, 'fall', 0.7), 0.32, 0, 0.15);
@@ -422,24 +438,26 @@ const E_MAJ = [76, 78, 80, 83, 85, 88, 90, 92]; // Mi majör pentatonik
   for (let i = 0; i < 6; i++) put(SFX, h - 0.03 + i * 0.07, sweep(0.18, 3000, 9000, 2.2, 'swell'), 0.045, 1 - i * 0.35, 0.1);
   const k = cues.kontrol;
   put(SFX, k - 0.2, sweep(0.3, 6000, 1200, 1.0, 'fall'), 0.18, -0.5, 0.15);
-  put(SFX, k, impact(0.7), 0.4, 0, 0.4);
-  for (let i = 0; i < 4; i++) put(SFX, k + 0.45 + i * 0.05, snap(), 0.08, -0.2 + i * 0.12, 0.15);
-  put(SFX, k + 0.78, bell(mtof(88), 0.8, 0.5), 0.06, 0, 0.4);
-  put(SFX, 34.3, reverse(0.3, 4000), 0.15, 0, 0.3);
+  put(SFX, k, impact(0.7), 0.42, 0, 0.4);
+  for (let i = 0; i < 4; i++) put(SFX, k + 0.3 + i * 0.05, snap(), 0.08, -0.2 + i * 0.12, 0.15);
+  put(SFX, k + 1.05, tick(1700, 0.015), 0.2, 0.1, 0.1);           // imleç tıklaması
+  put(SFX, k + 1.12, bell(mtof(88), 0.9, 0.6), 0.07, 0, 0.4);
+  put(SFX, k + 1.2, bell(mtof(93), 1.0, 0.6), 0.07, 0, 0.4);
+  put(SFX, 33.55, sweep(0.5, 3000, 600, 1.0, 'swell'), 0.08, 0, 0.3);
 })();
 
-// Sahne 6 — marka; ses logosu müziğin son Mi majör akoruna oturur
+// Sahne 6 — marka; ses logosu La majör
 (function scene6() {
   const b = cues.brand;
-  put(SFX, b, sweep(0.9, 600, 4500, 1.4, 'fall', 0.6), 0.1, -0.6, 0.5);
-  shimmer(SFX, b + 0.62, 0.8, 30, 0.018, 4000, 9000, 0.6);
-  put(SFX, b + 1.3, snap(), 0.1, 0.2, 0.4);
-  put(SFX, 37.3, sweep(0.8, 400, 2400, 1.0, 'swell'), 0.05, 0, 0.5);
-  put(SFX, 39.95, sweep(0.6, 2400, 400, 1.0, 'swell'), 0.04, 0, 0.5);
-  // QUALYTIQ: Si5 → Mi6 → Sol♯6, alt vuruş
-  put(SFX, 40.5, sub(mtof(28), 1.8, 0.004, 0.7), 0.3, 0, 0);
-  [[0, 83], [0.12, 88], [0.24, 92]].forEach(([d, m], i) => put(SFX, 40.5 + d, bell(mtof(m), 3.2, 0.7), 0.13, [-0.2, 0.2, 0][i], 0.65));
-  put(SFX, 41.25, sweep(1.0, 3000, 9000, 1.8, 'swell'), 0.02, 0, 0.5);
+  put(SFX, b + 0.08, sweep(0.9, 600, 4500, 1.4, 'fall', 0.6), 0.09, -0.6, 0.5);
+  shimmer(SFX, b + 0.72, 0.8, 30, 0.018, 4000, 9000, 0.6);
+  put(SFX, b + 1.38, snap(), 0.1, 0.2, 0.4);
+  put(SFX, 36.0, sweep(0.8, 400, 2400, 1.0, 'swell'), 0.05, 0, 0.5);
+  put(SFX, 37.85, sweep(0.6, 2400, 400, 1.0, 'swell'), 0.04, 0, 0.5);
+  // QUALYTIQ: Mi6 → La6 → Do♯7, alt vuruş
+  put(SFX, 38.4, sub(mtof(33), 1.8, 0.004, 0.7), 0.3, 0, 0);
+  [[0, 88], [0.12, 93], [0.24, 97]].forEach(([d, m], i) => put(SFX, 38.4 + d, bell(mtof(m), 3.2, 0.7), 0.12, [-0.2, 0.2, 0][i], 0.65));
+  put(SFX, 39.3, sweep(1.0, 3000, 9000, 1.8, 'swell'), 0.02, 0, 0.5);
 })();
 
 // ---------------------------------------------------------------- mix
@@ -512,7 +530,7 @@ function limiter(L, Rr, ceiling = 0.85) {
 }
 // ana çıkış: duyulmayan alt uğultuyu temizle (28 Hz, 12 dB/oktav)
 { const hl = new SVF(), hr = new SVF(); for (let k = 0; k < N; k++) { outL[k] = hl.run(outL[k], 28, 0.707).hp; outR[k] = hr.run(outR[k], 28, 0.707).hp; } }
-const GAIN = parseFloat(process.env.SES_KAZANC || '1.3');
+const GAIN = parseFloat(process.env.SES_KAZANC || '1.1');
 for (let k = 0; k < N; k++) { outL[k] *= GAIN; outR[k] *= GAIN; }
 limiter(outL, outR);
 

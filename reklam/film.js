@@ -18,7 +18,7 @@
   'use strict';
 
   const W = 1920, H = 1080, CX = W / 2, CY = H / 2;
-  const DURATION = 43.5, FPS = 60;
+  const DURATION = 42, FPS = 60;
   const TAU = Math.PI * 2;
 
   // ---------------------------------------------------------------- palette
@@ -29,7 +29,7 @@
     pDeep: '#1E0646', pDark: '#2A0A5E', pMid: '#5A2DB0', pSoft: '#8B66E0',
     pTint: '#F3EFFB', pTint2: '#E6DCF7',
     red: '#E5484D',
-    dCard: '#131317', dTile: '#202026', dText: '#F5F5F7', dText2: '#9A9AA3',
+    dCard: '#1C0B3D', dTile: '#2B1655', dText: '#F5F3FB', dText2: '#A79CC4',
   };
 
   // ---------------------------------------------------------------- math
@@ -355,7 +355,7 @@
   const CW = 440, CH = 128, CPAD = 50;
   function drawCard(g, rv, glyphKind, dark, answered) {
     g.save();
-    g.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(30,12,60,0.10)';
+    g.shadowColor = dark ? 'rgba(8,0,24,0.6)' : 'rgba(59,17,128,0.13)';
     g.shadowBlur = 34; g.shadowOffsetY = 12;
     g.beginPath(); g.roundRect(0, 0, CW, CH, 22);
     g.fillStyle = dark ? C.dCard : C.white;
@@ -493,6 +493,65 @@
     ctx.restore();
   }
 
+  const DEEP = '#170638';
+  // derin mor zemin (koyu sahneler)
+  function bgDeep() {
+    ctx.save(); ctx.setTransform(S, 0, 0, S, 0, 0);
+    const g = ctx.createRadialGradient(CX, CY * 0.9, 0, CX, CY, W * 0.7);
+    g.addColorStop(0, '#2A0B5C'); g.addColorStop(0.55, '#170638'); g.addColorStop(1, '#0C0222');
+    ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, H + 20); ctx.restore();
+  }
+  // lavanta-beyaz zemin, köşelerde yumuşak mor ışıltılar (referanstaki aydınlık hava)
+  function bgLight() {
+    ctx.save(); ctx.setTransform(S, 0, 0, S, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#F5F2FC');
+    ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, H + 20);
+    for (const [x, y, r, a] of [[-120, H + 80, 760, 0.10], [W + 160, -120, 700, 0.07]]) {
+      const q = ctx.createRadialGradient(x, y, 0, x, y, r);
+      q.addColorStop(0, `rgba(139,102,224,${a})`); q.addColorStop(1, 'rgba(139,102,224,0)');
+      ctx.fillStyle = q; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+  // parlak, degrade dört köşeli yıldız (yapay zekâ işareti)
+  function sparkle(x, y, size, a = 1, rot = 0) {
+    if (a <= 0.003 || size <= 0.5) return;
+    ctx.save(); ctx.globalAlpha *= a;
+    glow(x, y, size * 2.4, 'rgba(139,102,224,A)', 0.45);
+    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(size / 2, size / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, -1); ctx.quadraticCurveTo(0.12, -0.12, 1, 0); ctx.quadraticCurveTo(0.12, 0.12, 0, 1);
+    ctx.quadraticCurveTo(-0.12, 0.12, -1, 0); ctx.quadraticCurveTo(-0.12, -0.12, 0, -1); ctx.closePath();
+    const g = ctx.createLinearGradient(-0.8, -1, 0.8, 1);
+    g.addColorStop(0, '#C9B6F5'); g.addColorStop(0.45, '#7B4FD8'); g.addColorStop(1, '#3B1180');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+  }
+  // imleç eli: işaret parmağı ucu (x, y)'de; press 0..1 tıklama
+  function cursorHand(x, y, s = 1, press = 0, a = 1) {
+    if (a <= 0.003) return;
+    ctx.save(); ctx.globalAlpha *= a;
+    if (press > 0) {
+      ctx.beginPath(); ctx.arc(x, y, 14 + 26 * press, 0, TAU);
+      ctx.strokeStyle = `rgba(59,17,128,${(0.45 * (1 - press)).toFixed(3)})`; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    const k = s * (1 - 0.12 * Math.sin(Math.min(press, 1) * Math.PI));
+    ctx.translate(x, y); ctx.rotate(-0.28); ctx.scale(k * 2.1, k * 2.1); ctx.translate(-4.5, -1);
+    ctx.shadowColor = 'rgba(59,17,128,0.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.beginPath();
+    ctx.moveTo(3, 2.5); ctx.arcTo(3, 0, 6, 0, 2.6); ctx.arcTo(6, 0, 6, 9, 1.4);
+    ctx.lineTo(6, 8.6); ctx.quadraticCurveTo(7.6, 7.4, 9.2, 8.8); ctx.quadraticCurveTo(10.8, 7.8, 12.3, 9.4);
+    ctx.quadraticCurveTo(14, 8.6, 15.2, 10.4); ctx.lineTo(15.2, 16); ctx.quadraticCurveTo(15.2, 21.5, 10, 21.5);
+    ctx.lineTo(8, 21.5); ctx.quadraticCurveTo(5, 21.5, 3.4, 18.5); ctx.lineTo(0.6, 13.4);
+    ctx.quadraticCurveTo(-0.2, 11.6, 1.3, 11.2); ctx.quadraticCurveTo(2.4, 11, 3, 12.4); ctx.closePath();
+    ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = C.p; ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(9.2, 9.6); ctx.lineTo(9.2, 13.4); ctx.moveTo(12.3, 10.2); ctx.lineTo(12.3, 13.6);
+    ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.restore();
+  }
   function fill(color) {
     ctx.save(); ctx.setTransform(S, 0, 0, S, 0, 0);
     ctx.fillStyle = color; ctx.fillRect(-10, -10, W + 20, H + 20); ctx.restore();
@@ -616,7 +675,7 @@
     return { x: c.x + c.vx * drift, y: c.y + c.vy * drift, z: c.z, rot: c.rot + c.vr * drift };
   }
   function scene1(t) {
-    fill(C.white);
+    bgLight();
     const tm = Math.min(t, S1_FREEZE);
     const cam = s1Camera(tm);
     ctx.save();
@@ -807,7 +866,7 @@
     ctx.fillStyle = mix > 0.5 ? C.dCard : C.white;
     ctx.fill();
     ctx.restore();
-    if (mix > 0 && mix < 1) { rr(0, 0, w, h, 28); ctx.fillStyle = `rgba(19,19,23,${mix})`; ctx.fill(); }
+    if (mix > 0 && mix < 1) { rr(0, 0, w, h, 28); ctx.fillStyle = `rgba(28,11,61,${mix})`; ctx.fill(); }
     rr(0.75, 0.75, w - 1.5, h - 1.5, 28);
     ctx.strokeStyle = mix > 0.5 ? `rgba(229,72,77,${(0.10 + 0.38 * redK).toFixed(3)})` : 'rgba(0,0,0,0.06)';
     ctx.lineWidth = 1.5; ctx.stroke();
@@ -848,7 +907,7 @@
   }
   function s2WindowPos(i, t) {
     const sx = i % 2 ? 1 : -1, sy = i < 2 ? -1 : 1;
-    const spread = 1 + 0.42 * E.inOutCubic(ramp(t, 11.3, 14.0)) + 0.05 * E.outExpo(ramp(t, 12.46, 12.8));
+    const spread = 1 + 0.42 * E.inOutCubic(ramp(t, 11.3, 14.0)) + 0.05 * E.outExpo(ramp(t, 12.25, 12.6));
     return { x: CX + sx * 520 * spread, y: CY + sy * 265 * spread, rot: sx * sy * (0.015 + 0.035 * (spread - 1)) };
   }
   function drawPlatformWindow(x, y, s, rot, gk, dark, cnt, a, cntA = 1) {
@@ -859,7 +918,7 @@
     ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.translate(-w / 2, -h / 2);
     ctx.save();
     ctx.shadowColor = dark ? 'rgba(0,0,0,0.6)' : 'rgba(30,12,60,0.14)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
-    rr(0, 0, w, h, 24); ctx.fillStyle = dark ? '#111115' : '#FFFFFF'; ctx.fill();
+    rr(0, 0, w, h, 24); ctx.fillStyle = dark ? '#1A0A38' : '#FFFFFF'; ctx.fill();
     ctx.restore();
     rr(0.5, 0.5, w - 1, h - 1, 24); ctx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1; ctx.stroke();
     // başlık
@@ -884,16 +943,16 @@
     }
   }
   function scene2(t) {
-    // beyazdan siyaha: kartın arkasından yayılan karanlık
+    // beyazdan derin mora: kartın arkasından yayılan karanlık
     const k = E.inOutCubic(ramp(t, 7.02, 7.5));
-    fill(C.white);
+    bgLight();
     if (k > 0) {
       const R = lerp(60, 1500, k);
       const g = ctx.createRadialGradient(CX, CY, R * 0.6, CX, CY, R);
-      g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = k >= 1 ? '#000' : g; ctx.fillRect(0, 0, W, H);
+      g.addColorStop(0, DEEP); g.addColorStop(1, 'rgba(23,6,56,0)');
+      if (k >= 1) bgDeep(); else { ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     }
-    const hits = [7.0, 10.5, 11.62, 12.46, 13.3];
+    const hits = [7.0, 10.5, 11.5, 12.25, 13.0];
     ctx.save();
     const camS = 1 + 0.06 * E.inOutCubic(ramp(t, 11.0, 14.0)) + punch(t, hits, 0.022, 10);
     const sh = 5 * E.inCubic(ramp(t, 13.2, 14.0));
@@ -955,8 +1014,8 @@
     if (t >= 11.0) {
       // bağlantı çizgileri — 12.25'te kopar
       const pairs = [[0, 1], [1, 3], [3, 2], [2, 0]];
-      const brk = E.outExpo(ramp(t, 12.46, 12.9));
-      const la = ramp(t, 11.25, 11.5) * (1 - ramp(t, 12.8, 13.0));
+      const brk = E.outExpo(ramp(t, 12.25, 12.7));
+      const la = ramp(t, 11.25, 11.5) * (1 - ramp(t, 12.6, 12.8));
       if (la > 0) {
         ctx.save();
         ctx.setLineDash([6, 10]); ctx.lineDashOffset = -t * 40;
@@ -974,12 +1033,12 @@
       for (let i = 0; i < 4; i++) {
         const p = s2WindowPos(i, t);
         const ap = E.outBack(ramp(t, 11.02 + i * 0.07, 11.4 + i * 0.07), 1.6);
-        const el = Math.max(0, t - 11.2), boost = Math.max(0, t - 13.2);
+        const el = Math.max(0, t - 11.2), boost = Math.max(0, t - 12.9);
         const cnt = base[i] + Math.floor(el * rate[i] + boost * boost * rate[i] * 4);
         drawPlatformWindow(p.x, p.y, 0.86 * lerp(0.85, 1, ap), p.rot, i, true, cnt, clamp(ap * 1.4) * 0.92, ramp(t, 11.3, 11.5));
       }
       // yazının arkasında karanlık
-      const da = ramp(t, 11.57, 11.67);
+      const da = ramp(t, 11.45, 11.55);
       if (da > 0) {
         const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 820);
         g.addColorStop(0, `rgba(0,0,0,${0.82 * da})`); g.addColorStop(0.55, `rgba(0,0,0,${0.55 * da})`); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -989,10 +1048,10 @@
     }
     ctx.restore();
     // kırmızı kenar tonu (kaçırılan fırsatlar)
-    const rv = 0.2 * ramp(t, 13.3, 13.6) * (0.7 + 0.3 * Math.sin(t * 9));
+    const rv = 0.2 * ramp(t, 13.0, 13.3) * (0.7 + 0.3 * Math.sin(t * 9));
     if (rv > 0) vignette(rv, '120,10,20');
     vignette(0.55 * k);
-    if (t >= 11.62) {
+    if (t >= 11.5) {
       ctx.save();
       camera(camS, 0.012 * ramp(t, 11.0, 14.0), wobble(t, 1) * sh, wobble(t, 2) * sh);
       s2Phrases(t);
@@ -1001,7 +1060,7 @@
     grain(t, 0.05 * k);
   }
   function s2Phrases(t) {
-      const phrases = [['DAĞINIK PLATFORMLAR.', 11.62, 12.46], ['ZAMAN KAYBI.', 12.46, 13.3], ['KAÇIRILAN FIRSATLAR.', 13.3, 14.01]];
+      const phrases = [['DAĞINIK PLATFORMLAR.', 11.5, 12.25], ['ZAMAN KAYBI.', 12.25, 13.0], ['KAÇIRILAN FIRSATLAR.', 13.0, 14.01]];
       for (const [str, a, b] of phrases) {
         if (t < a || t >= b) continue;
         const size = fitSize(str, 700, 1480, 132, -0.022);
@@ -1046,7 +1105,7 @@
   function s3LightX(t) { return lerp(-160, W + 220, E.inOutCubic(ramp(t, S3_LIGHT[0], S3_LIGHT[1]))); }
   function s3LightY(x) { return 548 + Math.sin((x / W) * Math.PI * 1.4 + 0.4) * 16; }
   function scene3(t) {
-    fill(C.white);
+    bgLight();
     // iz
     const hx = s3LightX(t);
     const fade = 1 - ramp(t, 15.25, 15.75);
@@ -1157,7 +1216,10 @@
     }
     ctx.save();
     ctx.shadowColor = 'rgba(30,8,70,0.28)'; ctx.shadowBlur = size * 0.35; ctx.shadowOffsetY = size * 0.1;
-    rr(x - size / 2, y - size / 2, size, size, size * 0.27); ctx.fillStyle = C.p; ctx.fill();
+    rr(x - size / 2, y - size / 2, size, size, size * 0.27);
+    const ng = ctx.createLinearGradient(x - size / 2, y - size / 2, x + size / 2, y + size / 2);
+    ng.addColorStop(0, '#6A3FCB'); ng.addColorStop(0.55, '#3B1180'); ng.addColorStop(1, '#2A0A5E');
+    ctx.fillStyle = ng; ctx.fill();
     ctx.restore();
     qLogo(ctx, x - size * 0.035, y, size * 0.3, '#fff', ringP, barP);
     ctx.restore();
@@ -1237,8 +1299,8 @@
 
   // ================================================================ SCENE 4
   // Şekil → Qualytiq düğümü; dağınık kaynaklar tek akışta; yanıt boru hattı (16.7–25)
-  // Müzik vuruşları ("At Launch", 101,3 BPM): AB(k) = 14,35 + k · 0,5921
-  const AB = (k) => 14.35 + k * 0.5921;
+  // Müzik ızgarası (120 BPM): ilk evre vuruşlarda, boru hattı 0,75 sn adımlarla
+  const AB = (k) => (k <= 8 ? 14.5 + k * 0.5 : 18.5 + (k - 8) * 0.75);
   const S4N = { x: CX, y: 660, size: 150 };
   const S4_TILE = (i) => ({ x: 300, y: 492 + i * 112 });
   const S4_LIST = { x: 1560, y0: 492, dy: 112, s: 0.66 };
@@ -1252,7 +1314,7 @@
   ];
   const STAGE_X = (i) => 600 + i * 255;
   const TRACK_Y = 610;
-  const ARRIVE = [AB(11.5), AB(12.25), AB(13), AB(13.75), AB(14.5)];
+  const ARRIVE = [21.0, 21.5, 22.0, 22.5, 23.0];
   function s4NodeState(t) {
     // S3'ün şeklinden düğüme, sonra boru hattının başına
     const p = E.inOutCubic(ramp(t, 16.7, 17.25));
@@ -1271,7 +1333,7 @@
     return pts[pts.length - 1];
   }
   function scene4(t) {
-    fill(C.white);
+    bgLight();
     const out1 = E.inOutCubic(ramp(t, AB(9.7), AB(10.4)));
     // ---- 1. evre: kaynaklar → düğüm → düzenli liste
     if (out1 < 1) {
@@ -1397,6 +1459,11 @@
         text(st.s, sx, TRACK_Y + 127, { size: 17, weight: 500, color: C.label2, align: 'center' });
         ctx.restore();
       });
+      // yapay zekâ anı: yazım aşamasının üstünde parlak yıldız
+      {
+        const sp = E.outBack(ramp(t, ARRIVE[1] - 0.05, ARRIVE[1] + 0.3), 2.2), so = E.inCubic(ramp(t, ARRIVE[2] - 0.1, ARRIVE[2] + 0.15));
+        sparkle(STAGE_X(1), TRACK_Y - 190 + so * 120, 84 * sp * (1 - so * 0.7), clamp(sp) * (1 - so), (1 - clamp(sp)) * 0.8);
+      }
       // yazım aşamasında 3 aday
       const cA = ramp(t, ARRIVE[1], ARRIVE[1] + 0.25), cSel = ramp(t, ARRIVE[1] + 0.28, ARRIVE[1] + 0.4), cOut = ramp(t, ARRIVE[2] - 0.05, ARRIVE[2] + 0.2);
       if (cA > 0 && cOut < 1) {
@@ -1449,6 +1516,11 @@
         rr(x, yC - g.fullH / 2, g.w, g.fullH, 18); ctx.fillStyle = '#F8F5FD'; ctx.fill(); ctx.restore();
         drawReplyCard(d, x, yC - g.fullH / 2, g.w, g.rl, g.fullH, g.fullH);
         ctx.restore();
+        const cm = E.inOutCubic(ramp(lt, 0.55, 1.05));
+        if (cm > 0) {
+          const bx = x + 140 + 86, by = yC + g.fullH / 2 - 39;
+          cursorHand(lerp(CX + 520, bx + 6, cm), lerp(1140, by + 8, cm), 1, ramp(lt, 1.1, 1.45), clamp(cm * 3));
+        }
       }
     }
     // Qualytiq düğümü (her iki evrede)
@@ -1466,11 +1538,11 @@
       ctx.restore();
     }
     // siyah iris (S5'e geçiş)
-    const ir = E.inOutExpo(ramp(t, AB(17), 25.0));
+    const ir = E.inOutExpo(ramp(t, 24.6, 25.0));
     if (ir > 0) {
       const sz = lerp(0, 2600, ir);
       ctx.save(); ctx.translate(CX, CY); ctx.rotate(lerp(Math.PI / 4, 0, ir));
-      rr(-sz / 2, -sz / 2, sz, sz, lerp(30, 0, ir) + sz * 0.12); ctx.fillStyle = '#000'; ctx.fill();
+      rr(-sz / 2, -sz / 2, sz, sz, lerp(30, 0, ir) + sz * 0.12); ctx.fillStyle = DEEP; ctx.fill();
       ctx.restore();
     }
   }
@@ -1615,7 +1687,7 @@
     // arka plan: siyah → (dairesel açılış) → beyaz
     const rev = E.inOutCubic(ramp(t, 27.35, 28.0));
     const R = rev * 1400;
-    fill('#000');
+    bgDeep();
     ctx.save();
     const sh = 3 * (1 - ramp(t, 25.6, 26.0));
     camera(1 + punch(t, [25.0, 28.0, T_HIZLI, T_KONTROL], 0.018, 9), 0, wobble(t, 3) * sh, wobble(t, 4) * sh);
@@ -1629,24 +1701,23 @@
       if (R > 0) {
         ctx.save();
         ctx.beginPath(); ctx.arc(CX, CY, R, 0, TAU); ctx.clip();
-        ctx.fillStyle = C.white; ctx.fillRect(0, 0, W, H);
+        bgLight();
         s5FlowWorld(t, 1);
         ctx.restore();
       }
     } else {
-      fill(C.white);
+      bgLight();
       s5FlowWorld(t, 1);
       s5Words(t);
     }
     ctx.restore();
     if (rev < 1) { vignette(0.5 * (1 - rev)); grain(t, 0.045 * (1 - rev)); }
   }
-  // Müzik vuruşları (final bölümü): DÜZENLİ 28,00 · HIZLI 30,37 · KONTROL SİZDE 32,73 · marka 35,10
-  const T_HIZLI = 30.37, T_KONTROL = 32.73, T_BRAND = 35.1;
-  const NAVY = '#0D0F17';
+  // Müzik vuruşları (120 BPM): DÜZENLİ 28 · HIZLI 30 · KONTROL SİZDE 32 · marka 34
+  const T_HIZLI = 30.0, T_KONTROL = 32.0, T_BRAND = 34.0;
   function s5Words(t) {
     const kont = E.inOutQuint(ramp(t, T_KONTROL, T_KONTROL + 0.7));
-    const fin = E.inOutCubic(ramp(t, 34.55, T_BRAND));
+    const fin = E.inOutCubic(ramp(t, 33.55, T_BRAND));
     // ızgara kartları → KONTROL SİZDE'de düzenli bir yığına
     const STACK = { x: CX, y: 720 };
     const order = S5.grid.map((g, i) => i).sort((a, b) => S5.grid[a].d - S5.grid[b].d);
@@ -1757,98 +1828,102 @@
       maskRise(L2, x0 + L.width, 330, C.p, t - T_KONTROL - 0.25, undefined, { stagger: 0.1, align: 'left' });
       ctx.restore();
       // yığının önündeki kartta onay çipi
-      const cp = E.outBack(ramp(t, T_KONTROL + 0.75, T_KONTROL + 1.05), 2);
+      const cp = E.outBack(ramp(t, T_KONTROL + 0.55, T_KONTROL + 0.85), 2);
+      const clicked = t >= T_KONTROL + 1.1;
       if (cp > 0 && fin < 1) {
         ctx.save(); ctx.globalAlpha *= (1 - fin) * clamp(cp);
-        const lbl = 'Onayınızla yayınlandı';
-        const w = measure(lbl, 600, 16) + 58;
-        const x = CX - w / 2, y = STACK.y + 110;
-        rr(x, y, w, 40, 20); ctx.fillStyle = C.p; ctx.fill();
-        glyph(ctx, 'check', x + 14, y + 9, 22, '#fff', 2.6);
-        text(lbl, x + 42, y + 26, { size: 16, weight: 600, color: '#fff' });
+        const lbl = clicked ? 'Onayınızla yayınlandı' : 'Onayla ve yayınla';
+        const w = measure(lbl, 600, 17) + (clicked ? 64 : 44);
+        const x = CX - w / 2, y = STACK.y + 112;
+        rr(x, y, w, 44, 22);
+        const bg = ctx.createLinearGradient(x, y, x + w, y + 44);
+        bg.addColorStop(0, '#5A2DB0'); bg.addColorStop(1, C.p);
+        ctx.fillStyle = bg; ctx.fill();
+        if (clicked) glyph(ctx, 'check', x + 16, y + 10, 23, '#fff', 2.6);
+        text(lbl, x + (clicked ? 46 : 22), y + 28.5, { size: 17, weight: 600, color: '#fff' });
         ctx.restore();
+        const cm = E.inOutCubic(ramp(t, T_KONTROL + 0.6, T_KONTROL + 1.02));
+        cursorHand(lerp(CX + 460, CX + 30, cm), lerp(1130, y + 26, cm), 1, ramp(t, T_KONTROL + 1.05, T_KONTROL + 1.4), clamp(cm * 3) * (1 - fin));
       }
-    }
-    // markaya geçiş: lacivert daire
-    if (fin > 0) {
-      ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, 1250 * E.inOutCubic(fin), 0, TAU); ctx.fillStyle = NAVY; ctx.fill(); ctx.restore();
     }
   }
 
   // ================================================================ SCENE 6
-  // Marka (lacivert zemin, beyaz Q): ışık çizgisi → halka → çubuk → slogan → QUALYTIQ (35,1–43,5)
-  // "At Launch" son cümlesi: 40,55'te doruğa çıkar, 40,8'de biter.
+  // Marka (beyaz zemin, mor Q): ışık çizgisi → halka → çubuk → slogan → QUALYTIQ (34–42)
   function scene6(t) {
-    fill(NAVY);
-    const B6 = (k) => T_BRAND + k * 0.5921;
-    // konum: giriş → slogan → son
-    const tag = E.inOutQuint(ramp(t, B6(3.3), B6(4.3)));
-    const fin = E.inOutQuint(ramp(t, 40.05, 40.6));
-    let R = lerp(lerp(150, 92, tag), 104, fin);
-    let cy = lerp(lerp(CY, 330, tag), 405, fin);
+    bgLight();
+    const tag = E.inOutQuint(ramp(t, 35.75, 36.3));
+    const fin = E.inOutQuint(ramp(t, 37.95, 38.55));
+    const R = lerp(lerp(140, 88, tag), 98, fin);
+    const cy = lerp(lerp(CY, 330, tag), 405, fin);
     const cx = CX - 0.1 * R;
-    // arka mor ışıltı
-    glow(cx, cy, 700, 'rgba(59,17,128,A)', 0.55 * ramp(t, T_BRAND + 0.4, T_BRAND + 1.4));
+    glow(cx, cy, 620, 'rgba(139,102,224,A)', 0.22 * ramp(t, 34.4, 35.4));
     // ışık çizgisi: soldan halkanın alt başlangıcına
     const sy = cy + R * (1 + QL.r) / 2;
-    const hp = E.outExpo(ramp(t, T_BRAND, T_BRAND + 0.7));
+    const hp = E.outExpo(ramp(t, 34.08, 34.8));
     const head = lerp(-40, cx, hp);
-    const tail = lerp(-40, cx, E.inOutCubic(ramp(t, T_BRAND + 0.12, T_BRAND + 0.8)));
-    if (t < T_BRAND + 0.95 && head > tail + 0.5) {
+    const tail = lerp(-40, cx, E.inOutCubic(ramp(t, 34.2, 34.9)));
+    if (t < 35.0 && head > tail + 0.5) {
       const g = ctx.createLinearGradient(tail, 0, head, 0);
-      g.addColorStop(0, 'rgba(139,102,224,0)'); g.addColorStop(1, 'rgba(185,162,240,1)');
+      g.addColorStop(0, 'rgba(59,17,128,0)'); g.addColorStop(1, 'rgba(59,17,128,1)');
       ctx.fillStyle = g; ctx.fillRect(tail, sy - 1.5, head - tail, 3);
-      glow(head, sy, 70, 'rgba(139,102,224,A)', 0.6 * (1 - ramp(t, T_BRAND + 0.7, T_BRAND + 0.95)));
+      glow(head, sy, 70, 'rgba(90,45,176,A)', 0.4 * (1 - ramp(t, 34.75, 35.0)));
     }
-    // logo
-    const ringP = E.inOutCubic(ramp(t, T_BRAND + 0.62, T_BRAND + 1.45));
-    const barP = E.outCubic(ramp(t, T_BRAND + 1.3, T_BRAND + 1.62));
-    qLogo(ctx, cx, cy, R, '#FFFFFF', ringP, barP);
-    // çubuk gelirken mor parlama
-    const fl = ramp(t, T_BRAND + 1.3, T_BRAND + 1.62) * (1 - ramp(t, T_BRAND + 1.62, T_BRAND + 2.3));
-    if (fl > 0) glow(cx + R * 0.6, cy + R * 0.4, R * 1.6, 'rgba(185,162,240,A)', 0.35 * fl);
+    // logo: parlak mor degrade
+    const ringP = E.inOutCubic(ramp(t, 34.72, 35.5));
+    const barP = E.outCubic(ramp(t, 35.38, 35.68));
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(R, R);
+    const lg = ctx.createLinearGradient(-1, -1, 1.2, 1);
+    lg.addColorStop(0, '#7B4FD8'); lg.addColorStop(0.5, '#3B1180'); lg.addColorStop(1, '#250857');
+    ctx.restore();
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(R, R);
+    qLogo(ctx, 0, 0, 1, lg, ringP, barP);
+    ctx.restore();
+    const fl = ramp(t, 35.38, 35.68) * (1 - ramp(t, 35.68, 36.3));
+    if (fl > 0) sparkle(cx + R * 1.15, cy + R * 1.0, 46 * fl, fl, 0.3);
     // slogan
-    if (t >= B6(3.6) && t < 40.4) {
-      const size = fitSize('YORUMLARINIZI YÖNETMENİN', 700, 1400, 90, -0.022);
-      const out = t >= 39.95 ? t - 39.95 : undefined;
-      maskRise(layout('YORUMLARINIZI YÖNETMENİN', 700, size, -0.022), CX, 620, '#FFFFFF', t - B6(3.7), out, { stagger: 0.12, dur: 0.75 });
-      maskRise(layout('DAHA AKILLI YOLU.', 700, size, -0.022), CX, 620 + size * 1.2, '#B9A2F0', t - B6(4.7), out, { stagger: 0.12, dur: 0.75 });
+    if (t >= 35.9 && t < 38.3) {
+      const size = fitSize('YORUMLARINIZI YÖNETMENİN', 700, 1400, 92, -0.022);
+      const out = t >= 37.85 ? t - 37.85 : undefined;
+      maskRise(layout('YORUMLARINIZI YÖNETMENİN', 700, size, -0.022), CX, 612, C.label, t - 36.0, out, { stagger: 0.12, dur: 0.75 });
+      maskRise(layout('DAHA AKILLI YOLU.', 700, size, -0.022), CX, 612 + size * 1.2, C.p, t - 36.5, out, { stagger: 0.12, dur: 0.75 });
     }
     // QUALYTIQ
-    if (t >= 40.3) {
+    if (t >= 38.3) {
       const L = layout('QUALYTIQ', 700, 112, 0.08);
       const x0 = CX - L.width / 2;
-      const sw = ramp(t, 41.25, 42.15);
-      drawKinetic(L, CX + L.track / 2, 662, '#FFFFFF', (ch) => {
+      const sw = ramp(t, 39.3, 40.2);
+      drawKinetic(L, CX + L.track / 2, 662, C.label, (ch) => {
         const d = ch.i * 0.045;
-        const p = E.outExpo(ramp(t, 40.4 + d, 41.0 + d));
+        const p = E.outExpo(ramp(t, 38.4 + d, 39.0 + d));
         if (p <= 0) return { a: 0 };
         let col;
         if (sw > 0 && sw < 1) {
           const bx = lerp(x0 - 300, x0 + L.width + 300, E.inOutCubic(sw));
           const k = Math.exp(-Math.pow((x0 + ch.x + ch.w / 2 - bx) / 110, 2));
-          if (k > 0.02) col = mixHex('#FFFFFF', '#A68AF0', k * 0.95);
+          if (k > 0.02) col = mixHex(C.label, '#7B4FD8', k * 0.95);
         }
         return { dy: (1 - p) * 116, a: clamp(p * 1.5), color: col };
       }, { mask: true });
-      const sp = E.outCubic(ramp(t, 40.95, 41.55));
+      const sp = E.outCubic(ramp(t, 38.95, 39.55));
       ctx.save();
       ctx.globalAlpha = sp;
       const Ls = layout('DAHA AKILLI YORUM YÖNETİMİ.', 500, 27, 0.26, FT);
-      drawKinetic(Ls, CX + Ls.track / 2, 746 + (1 - sp) * 10, '#9A9AA8', null);
+      drawKinetic(Ls, CX + Ls.track / 2, 746 + (1 - sp) * 10, C.label2, null);
       ctx.restore();
     }
-    // arka planda tek mor ışık süpürmesi
-    const bs = ramp(t, 41.2, 42.3);
+    // tek, hafif mor ışık süpürmesi
+    const bs = ramp(t, 39.25, 40.35);
     if (bs > 0 && bs < 1) {
       const bx = lerp(-400, W + 400, E.inOutCubic(bs));
       const g = ctx.createLinearGradient(bx - 380, 0, bx + 380, 0);
       g.addColorStop(0, 'rgba(139,102,224,0)'); g.addColorStop(0.5, 'rgba(139,102,224,0.07)'); g.addColorStop(1, 'rgba(139,102,224,0)');
-      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
-    grain(t, 0.03);
   }
-    function mixHex(a, b, k) {
+  function mixHex(a, b, k) {
     const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
     const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
     return 'rgb(' + pa.map((v, i) => Math.round(lerp(v, pb[i], k))).join(',') + ')';
